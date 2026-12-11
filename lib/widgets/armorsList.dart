@@ -4,9 +4,9 @@
 
 // ignore_for_file: file_names, camel_case_types
 
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../widgets/myCard.dart';
 
 import '../models/armor.dart';
@@ -37,17 +37,12 @@ class armorsListState extends ConsumerState<armorsList> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: <Widget>[
-              const SizedBox(
-                width: 150,
-                child: Text("Name"),
-              ),
+              const SizedBox(width: 150, child: Text("Name")),
               if (MediaQuery.of(context).size.width > 550) ...[
-                const SizedBox(
-                  width: 100,
-                  child: Text("Type"),
-                ),
+                const SizedBox(width: 100, child: Text("Type")),
               ],
               const SizedBox(
                 width: 100,
@@ -59,10 +54,7 @@ class armorsListState extends ConsumerState<armorsList> {
                 ),
               ),
               if (MediaQuery.of(context).size.width > 450) ...[
-                const SizedBox(
-                  width: 75,
-                  child: Text('Integrity'),
-                ),
+                const SizedBox(width: 75, child: Text('Integrity')),
               ],
             ],
           ),
@@ -81,7 +73,10 @@ class armorsListState extends ConsumerState<armorsList> {
               itemCount: widget.armor.length,
               itemBuilder: (BuildContext ctxt, int index) {
                 return ArmorTile(
-                    armor: widget.armor, index: index, context: context);
+                  armor: widget.armor,
+                  index: index,
+                  context: context,
+                );
               },
             ),
           ),
@@ -92,30 +87,25 @@ class armorsListState extends ConsumerState<armorsList> {
   }
 
   void remove(int index) => setState(() {
-        widget.armor.removeAt(index);
+    widget.armor.removeAt(index);
 
-        widget.onArmorChanged(widget.armor);
-      });
+    widget.onArmorChanged(widget.armor);
+  });
 
-  Widget ArmorTile(
-      {required List<Armor> armor,
-      required int index,
-      required BuildContext context}) {
+  Widget ArmorTile({
+    required List<Armor> armor,
+    required int index,
+    required BuildContext context,
+  }) {
     return Ink(
       color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,
       key: ValueKey(index),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          SizedBox(
-            width: 150,
-            child: Text(armor[index].name!),
-          ),
+          SizedBox(width: 150, child: Text(armor[index].name!)),
           if (MediaQuery.of(context).size.width > 550) ...[
-            SizedBox(
-              width: 100,
-              child: Text(armor[index].type),
-            ),
+            SizedBox(width: 100, child: Text(armor[index].type)),
           ],
           SizedBox(
             width: 100,
@@ -141,12 +131,11 @@ class armorsListState extends ConsumerState<armorsList> {
               padding: EdgeInsets.zero,
               hoverColor: Colors.amberAccent,
               splashRadius: 20.0,
-              visualDensity:
-                  const VisualDensity(horizontal: 0.0, vertical: -4.0),
-              icon: const Icon(
-                Icons.delete,
-                color: Colors.black,
+              visualDensity: const VisualDensity(
+                horizontal: 0.0,
+                vertical: -4.0,
               ),
+              icon: const Icon(Icons.delete, color: Colors.black),
               onPressed: () => remove(index),
             ),
           ], //;

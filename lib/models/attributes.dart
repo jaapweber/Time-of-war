@@ -1,15 +1,13 @@
-//import 'package:flutter/material.dart';
-
 class Stat {
   String statName;
   int statValue;
 
   Stat(this.statName, this.statValue);
 
-  Map toJson() => {
-        'statName': statName,
-        'statValue': statValue,
-      };
+  Map<String, dynamic> toJson() => {
+    'statName': statName,
+    'statValue': statValue,
+  };
 
   factory Stat.fromJson(dynamic json) {
     return Stat(json['statName'], json['statValue']);
@@ -21,10 +19,10 @@ class Attributes {
 
   Attributes(this.attributes);
 
-  Map toJson() {
-    List<Map> attributes = this.attributes.map((i) => i.toJson()).toList();
+  Map<String, dynamic> toJson() {
+    List<dynamic> attributes = this.attributes.map((i) => i.toJson()).toList();
 
-    return {'attibutes': attributes};
+    return {'attributes': attributes};
   }
 
   factory Attributes.fromJson(dynamic json) {
@@ -34,16 +32,3 @@ class Attributes {
     return Attributes(attributes);
   }
 }
-
-/*
-var Attributes = [
-  Stat('STR', 5), 
-  Stat('BOD', 5), 
-  Stat('DEX', 5), 
-  Stat('RLF', 5), 
-  Stat('INT', 5),
-  Stat('WIL', 5), 
-  Stat('CHA', 5), 
-  Stat('EDG', 5), 
-  ];
-*/

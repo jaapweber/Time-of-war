@@ -1,6 +1,6 @@
 // ignore_for_file: non_constant_identifier_names, file_names
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../provider/persons_provider.dart';

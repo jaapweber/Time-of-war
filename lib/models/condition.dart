@@ -1,6 +1,3 @@
-// max hitPoitnts = 2x Body
-// max fatigue = 2x Wil
-
 import '../utils/json_validation.dart';
 
 enum Encumberance {
@@ -70,7 +67,7 @@ class Condition {
     this.wounds,
   });
 
-  Map toJson() {
+  Map<String, dynamic> toJson() {
     return {
       'hitPoints': hitPoints,
       'damageReceived': damageReceived,
@@ -137,7 +134,7 @@ class Condition {
       unconsciousCheck: json['unconsciousCheck'],
       knockDown: json['knockDown'],
       knockDownCheck: json['knockDownCheck'],
-      wounds: json['wounds'],
+      wounds: json['wounds'] != null ? List<String>.from(json['wounds']) : [],
     );
   }
 }

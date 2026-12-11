@@ -3,8 +3,9 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../utils/selectGrap.dart';
 
 import '../models/person.dart';
@@ -49,9 +50,10 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
               children: [
                 Row(
                   children: [
-                    Row(children: [
-                      const Text('Dominant Hand'),
-                      Switch(
+                    Row(
+                      children: [
+                        const Text('Dominant Hand'),
+                        Switch(
                           value: offhand,
                           activeThumbColor: Colors.blue,
                           inactiveThumbColor: Colors.green,
@@ -60,16 +62,18 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
                               offhand = value;
                             });
                             widget.attackerStateFunction(
-                                meleeStateModifier(person));
-                          }),
-                      const Text('Off hand'),
-                    ]),
-                    const SizedBox(
-                      width: 13,
+                              meleeStateModifier(person),
+                            );
+                          },
+                        ),
+                        const Text('Off hand'),
+                      ],
                     ),
-                    Row(children: [
-                      const Text('Attacking'),
-                      Switch(
+                    const SizedBox(width: 13),
+                    Row(
+                      children: [
+                        const Text('Attacking'),
+                        Switch(
                           value: isDefending,
                           activeThumbColor: Colors.blue,
                           inactiveThumbColor: Colors.green,
@@ -78,88 +82,113 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
                               isDefending = value;
                             });
                             widget.attackerStateFunction(
-                                meleeStateModifier(person));
-                          }),
-                      const Text('Defending'),
-                    ]),
+                              meleeStateModifier(person),
+                            );
+                          },
+                        ),
+                        const Text('Defending'),
+                      ],
+                    ),
                   ],
                 ),
               ],
             ),
           ],
         ),
-        Row(children: [
-          Row(children: [
-            const Text('Friendly in Melee:'),
-            Switch(
-                // This bool value toggles the switch.
-                value: friendly,
-                activeThumbColor: Colors.green,
-                inactiveThumbColor: Colors.grey,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
-                    friendly = value;
-                  });
-
-                  widget.attackerStateFunction(meleeStateModifier(person));
-                }),
-            Row(children: [
-              const Text('Ranged Weapon'),
-              Switch(
+        Row(
+          children: [
+            Row(
+              children: [
+                const Text('Friendly in Melee:'),
+                Switch(
                   // This bool value toggles the switch.
-                  value: ranged,
+                  value: friendly,
                   activeThumbColor: Colors.green,
                   inactiveThumbColor: Colors.grey,
                   onChanged: (bool value) {
                     // This is called when the user toggles the switch.
                     setState(() {
-                      ranged = value;
+                      friendly = value;
                     });
 
                     widget.attackerStateFunction(meleeStateModifier(person));
-                  }),
-              SizedBox(
-                width: 100,
-                child: SelectGrap(onChanged: (v) {
-                  setState(() {
-                    grapMod = grappleModifier(v);
-                  });
-                  widget.attackerStateFunction(meleeStateModifier(person));
-                }),
-              ),
-            ]),
-          ]),
-        ]),
-        Row(children: [
-          Row(children: [
-            const Text('Blind fire'),
-            Switch(
-                value: blindFire,
-                activeThumbColor: Colors.blue,
-                inactiveThumbColor: Colors.green,
-                onChanged: (bool value) {
-                  setState(() {
-                    blindFire = value;
-                  });
+                  },
+                ),
+                Row(
+                  children: [
+                    const Text('Ranged Weapon'),
+                    Switch(
+                      // This bool value toggles the switch.
+                      value: ranged,
+                      activeThumbColor: Colors.green,
+                      inactiveThumbColor: Colors.grey,
+                      onChanged: (bool value) {
+                        // This is called when the user toggles the switch.
+                        setState(() {
+                          ranged = value;
+                        });
 
-                  widget.attackerStateFunction(meleeStateModifier(person));
-                }),
-          ]),
-          Row(children: [
-            const Text('Attacking from behind'),
-            Switch(
-                value: fromBehind,
-                activeThumbColor: Colors.green,
-                inactiveThumbColor: Colors.grey,
-                onChanged: (bool value) {
-                  setState(() {
-                    fromBehind = value;
-                  });
-                  widget.attackerStateFunction(meleeStateModifier(person));
-                }),
-          ]),
-        ]),
+                        widget.attackerStateFunction(
+                          meleeStateModifier(person),
+                        );
+                      },
+                    ),
+                    SizedBox(
+                      width: 100,
+                      child: SelectGrap(
+                        onChanged: (v) {
+                          setState(() {
+                            grapMod = grappleModifier(v);
+                          });
+                          widget.attackerStateFunction(
+                            meleeStateModifier(person),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            Row(
+              children: [
+                const Text('Blind fire'),
+                Switch(
+                  value: blindFire,
+                  activeThumbColor: Colors.blue,
+                  inactiveThumbColor: Colors.green,
+                  onChanged: (bool value) {
+                    setState(() {
+                      blindFire = value;
+                    });
+
+                    widget.attackerStateFunction(meleeStateModifier(person));
+                  },
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const Text('Attacking from behind'),
+                Switch(
+                  value: fromBehind,
+                  activeThumbColor: Colors.green,
+                  inactiveThumbColor: Colors.grey,
+                  onChanged: (bool value) {
+                    setState(() {
+                      fromBehind = value;
+                    });
+                    widget.attackerStateFunction(meleeStateModifier(person));
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -182,7 +211,8 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
     int fromBehindMod = 0;
     (fromBehind) ? fromBehindMod = 1 : fromBehindMod = 0;
 
-    int meleeStateModifier = 0 +
+    int meleeStateModifier =
+        0 +
         grapMod +
         blindMod +
         rangedMod +
@@ -218,7 +248,7 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
     (attacker.handedNess != null)
         ? handed = describeEnum(attacker.handedNess!)
         : handed =
-            'right'; // get value from enum if no value handedness is right
+              'right'; // get value from enum if no value handedness is right
 
     int handArmMod = 0;
     int rightHandMod = attacker.condition.rightHandModifier;
@@ -229,18 +259,12 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
     if (handed == 'left') {
       (offhand)
           ? handArmMod = (rightArmMod + rightHandMod + 1) * -1
-          : {
-              handArmMod = (leftArmMod + leftHandMod) * -1,
-            };
+          : {handArmMod = (leftArmMod + leftHandMod) * -1};
     }
     if (handed == 'right') {
       (!offhand)
-          ? {
-              handArmMod = (rightArmMod + rightHandMod) * -1,
-            }
-          : {
-              handArmMod = (leftArmMod + leftHandMod + 1) * -1,
-            };
+          ? {handArmMod = (rightArmMod + rightHandMod) * -1}
+          : {handArmMod = (leftArmMod + leftHandMod + 1) * -1};
     }
     if (handed == 'ambidextrous') {
       int ambiMod = min(rightArmMod + rightHandMod, leftArmMod + leftHandMod);

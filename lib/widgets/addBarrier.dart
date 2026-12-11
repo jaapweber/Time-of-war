@@ -1,13 +1,11 @@
 // ignore_for_file: camel_case_types, file_names
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+
 import '../models/armor.dart';
 
 class addBarrier extends StatefulWidget {
-  const addBarrier({
-    super.key,
-    required this.barrier,
-  });
+  const addBarrier({super.key, required this.barrier});
 
   final Function barrier;
 
@@ -61,40 +59,30 @@ class _addBarrierState extends State<addBarrier> {
                 keyboardType: TextInputType.number,
                 controller: _bar,
                 decoration: const InputDecoration(
-                    label: Text(
-                  'BAR',
-                  style: TextStyle(fontSize: 15),
-                )),
+                  label: Text('BAR', style: TextStyle(fontSize: 15)),
+                ),
               ),
             ),
-            const SizedBox(
-              width: 5,
-            ),
+            const SizedBox(width: 5),
             SizedBox(
               width: 60,
               child: TextFormField(
                 keyboardType: TextInputType.number,
                 controller: _interity,
                 decoration: const InputDecoration(
-                    label: Text(
-                  'Integrity',
-                  style: TextStyle(fontSize: 15),
-                )),
+                  label: Text('Integrity', style: TextStyle(fontSize: 15)),
+                ),
               ),
             ),
-            const SizedBox(
-              width: 5,
-            ),
+            const SizedBox(width: 5),
             SizedBox(
               width: 60,
               child: TextFormField(
                 keyboardType: TextInputType.text,
                 controller: _name,
                 decoration: const InputDecoration(
-                    label: Text(
-                  'Name',
-                  style: TextStyle(fontSize: 15),
-                )),
+                  label: Text('Name', style: TextStyle(fontSize: 15)),
+                ),
               ),
             ),
             if (MediaQuery.of(context).size.width > 408) ...[
@@ -120,10 +108,7 @@ class _addBarrierState extends State<addBarrier> {
                 },
                 child: const Row(
                   children: [
-                    Icon(
-                      Icons.add,
-                      color: Colors.amberAccent,
-                    ),
+                    Icon(Icons.add, color: Colors.amberAccent),
                     Text('Add Barrier'),
                   ],
                 ),
@@ -154,10 +139,7 @@ class _addBarrierState extends State<addBarrier> {
               mainAxisAlignment: MainAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.add,
-                  color: Colors.amberAccent,
-                ),
+                Icon(Icons.add, color: Colors.amberAccent),
                 Text('Add Barrier'),
               ],
             ),

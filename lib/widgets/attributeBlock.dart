@@ -1,6 +1,4 @@
-// ignore_for_file: file_names
-
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../models/person.dart';
 import '../widgets/myCard.dart';
 import '../utils/columnBuilder.dart';
@@ -12,230 +10,171 @@ class AttributeBlock extends StatelessWidget {
     super.key,
   });
 
+  String _linkText(int value) {
+    if (value == 0) return '-4';
+    if (value == 1) return '-2';
+    if (value < 4) return '-1';
+    if (value < 7) return '+0';
+    if (value < 10) return '+1';
+    return '+2';
+  }
+
   @override
   Widget build(BuildContext context) {
     return myCard(
-      Column(children: [
-        const Row(
-          children: [
-            SizedBox(
-              width: 40,
-              child: Text(""),
-            ),
-            SizedBox(
-              width: 40,
-              child: Text('Value'),
-            ),
-            SizedBox(
-              width: 30,
-              child: Text(
-                'Link',
-                textAlign: TextAlign.center,
+      Column(
+        children: [
+          const Row(
+            children: [
+              SizedBox(width: 40, child: Text('')),
+              SizedBox(width: 40, child: Text('Value')),
+              SizedBox(
+                width: 30,
+                child: Text('Link', textAlign: TextAlign.center),
               ),
-            ),
-          ],
-        ),
-        ColumnBuilder(
-          itemCount: person.attributes.length,
-          itemBuilder: (BuildContext ctxt, int index) {
-            return Ink(color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Row(children: [
+            ],
+          ),
+          ColumnBuilder(
+            itemCount: person.attributes.length,
+            itemBuilder: (BuildContext ctxt, int index) {
+              final stat = person.attributes[index];
+              return Ink(
+                color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,
+                child: Row(
+                  children: [
                     SizedBox(
-                        width: 40,
-                        child: Text(
-                            textAlign: TextAlign.left,
-                            person.attributes[index].statName)),
+                      width: 40,
+                      child: Text(stat.statName, textAlign: TextAlign.left),
+                    ),
                     SizedBox(
-                        width: 40,
-                        child: Text(
-                          person.attributes[index].statValue.toString(),
-                          textAlign: TextAlign.center,
-                        )),
+                      width: 40,
+                      child: Text(
+                        stat.statValue.toString(),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                     SizedBox(
                       width: 30,
-                      child: (person.attributes[index].statValue == 0)
-                          ? const Text(
-                              '-4',
-                              textAlign: TextAlign.center,
-                            )
-                          : (person.attributes[index].statValue == 1)
-                              ? const Text(
-                                  '-2',
-                                  textAlign: TextAlign.center,
-                                )
-                              : (person.attributes[index].statValue < 4)
-                                  ? const Text(
-                                      '-1',
-                                      textAlign: TextAlign.center,
-                                    )
-                                  : (person.attributes[index].statValue < 7)
-                                      ? const Text(
-                                          '+0',
-                                          textAlign: TextAlign.center,
-                                        )
-                                      : (person.attributes[index].statValue < 10)
-                                          ? const Text(
-                                              '+1',
-                                              textAlign: TextAlign.center,
-                                            )
-                                          : const Text(
-                                              '+2',
-                                              textAlign: TextAlign.center,
-                                            ),
+                      child: Text(
+                        _linkText(stat.statValue),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                  ]),
-                ],
-              ),
-            );
-          },
-        )
-      ]),
-      'Atributes',
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      'Attributes',
     );
   }
 }
 
-class AttributeBlockEdit extends StatelessWidget {
+class AttributeBlockEdit extends StatefulWidget {
   final Person person;
+  final VoidCallback onAttributeChanged;
+
   const AttributeBlockEdit({
     required this.person,
+    required this.onAttributeChanged,
     super.key,
   });
 
   @override
+  State<AttributeBlockEdit> createState() => _AttributeBlockEditState();
+}
+
+class _AttributeBlockEditState extends State<AttributeBlockEdit> {
+  late List<TextEditingController> _controllers;
+
+  @override
+  void initState() {
+    super.initState();
+    _controllers = widget.person.attributes
+        .map((stat) => TextEditingController(text: stat.statValue.toString()))
+        .toList();
+  }
+
+  @override
+  void dispose() {
+    for (final c in _controllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  String _linkText(int value) {
+    if (value == 0) return '-4';
+    if (value == 1) return '-2';
+    if (value < 4) return '-1';
+    if (value < 7) return '+0';
+    if (value < 10) return '+1';
+    return '+2';
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Padding(
-          padding:
-              const EdgeInsets.only(left: 0.0, top: 10, bottom: 7, right: 5),
-          child: Card(
-            shape: BeveledRectangleBorder(
-              //<-- 2. SEE HERE
-              side: const BorderSide(
-                color: Colors.black87,
-                width: 1,
+    return myCard(
+      Column(
+        children: [
+          const Row(
+            children: [
+              SizedBox(width: 45, child: Text('')),
+              SizedBox(width: 50, child: Text('Score')),
+              SizedBox(
+                width: 35,
+                child: Text('Link', textAlign: TextAlign.center),
               ),
-              borderRadius: BorderRadius.circular(20.0),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.only(
-                  left: 20.0, top: 20, bottom: 7, right: 5),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.03,
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.04,
-                        child: const Text('Score'),
-                      ),
-                      SizedBox(
-                        width: MediaQuery.of(context).size.width * 0.03,
-                        child: const Text('Link'),
-                      ),
-                    ],
-                  ),
-                  ColumnBuilder(
-                      itemCount: person.attributes.length,
-                      itemBuilder: (BuildContext ctxt, int index) {
-                        return Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Row(children: [
-                                SizedBox(
-                                    width: MediaQuery.of(context).size.width *
-                                        0.03,
-                                    child: Text(
-                                        textAlign: TextAlign.left,
-                                        person.attributes[index].statName)),
-                                SizedBox(
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.04,
-                                  child: TextField(
-                                    style: const TextStyle(fontSize: 15),
-                                    controller: TextEditingController.fromValue(
-                                      TextEditingValue(
-                                        text: person.attributes[index].statValue
-                                            .toString(),
-                                        selection: TextSelection.collapsed(
-                                            offset: person
-                                                .attributes[index].statValue
-                                                .toString()
-                                                .length),
-                                      ),
-                                    ),
-                                    onChanged: (input) {
-                                      (input.isEmpty) ? input = '0' : {};
-                                      person.attributes[index].statValue =
-                                          int.parse(input);
-                                    },
-                                    decoration: const InputDecoration(
-                                      isDense: true,
-                                      contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 15, vertical: 7),
-                                      //  border: InputBorder.none,
-                                      //    label: Text(
-                                      //  'Attribute',
-                                      //  style: TextStyle(fontSize: 15),
-                                      //)
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.03,
-                                  child: (person.attributes[index].statValue ==
-                                          0)
-                                      ? const Text('-4')
-                                      : (person.attributes[index].statValue ==
-                                              1)
-                                          ? const Text('-2')
-                                          : (person.attributes[index]
-                                                      .statValue <
-                                                  4)
-                                              ? const Text('-1')
-                                              : (person.attributes[index]
-                                                          .statValue <
-                                                      7)
-                                                  ? const Text('+0')
-                                                  : (person.attributes[index]
-                                                              .statValue <
-                                                          10)
-                                                      ? const Text('+1')
-                                                      : const Text('+2'),
-                                )
-                              ])
-                            ]);
-                      })
-                ],
-              ),
-            ),
+            ],
           ),
-        ),
-        Card(
-            color: Colors.black,
-            shape: BeveledRectangleBorder(
-              //<-- 2. SEE HERE
-              side: const BorderSide(
-                color: Colors.black87,
-                width: 1,
-              ),
-              borderRadius: BorderRadius.circular(10.0),
-            ),
-            child: const Padding(
-                padding:
-                    EdgeInsets.only(left: 20.0, top: 7, bottom: 7, right: 20),
-                child: Text('Atributes',
-                    style: TextStyle(
-                      color: Colors.white,
-                    )))),
-      ],
+          ColumnBuilder(
+            itemCount: widget.person.attributes.length,
+            itemBuilder: (BuildContext ctxt, int index) {
+              final stat = widget.person.attributes[index];
+              return Row(
+                children: [
+                  SizedBox(
+                    width: 45,
+                    child: Text(stat.statName, textAlign: TextAlign.left),
+                  ),
+                  SizedBox(
+                    width: 50,
+                    child: TextField(
+                      style: const TextStyle(fontSize: 15),
+                      keyboardType: TextInputType.number,
+                      controller: _controllers[index],
+                      onChanged: (input) {
+                        final parsed = int.tryParse(input) ?? 0;
+                        setState(() {
+                          stat.statValue = parsed;
+                        });
+                        widget.onAttributeChanged();
+                      },
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 7,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 35,
+                    child: Text(
+                      _linkText(stat.statValue),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+      'Attributes',
     );
   }
 }

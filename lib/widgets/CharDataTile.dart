@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
@@ -11,10 +11,7 @@ import './myCard.dart';
 
 class CharDataTile extends ConsumerWidget {
   final String id;
-  const CharDataTile({
-    required this.id,
-    super.key,
-  });
+  const CharDataTile({required this.id, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,71 +21,61 @@ class CharDataTile extends ConsumerWidget {
     Person person = persons[index];
 
     return GestureDetector(
-        onTap: () {
-          Navigator.of(context).pushNamed(
-            CharSheet.routeName,
-            arguments: index,
-          );
-        },
-        child: Card(
-          elevation: 5,
-          child: Padding(
-            padding: const EdgeInsets.all(1),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                //Text(MediaQuery.of(context).size.width.toString()),
-                CharName(person: person),
-                if (MediaQuery.of(context).size.width > 570) ...[
-                  CombatDataBig(context, person, index, ref)
-                ],
-                if (MediaQuery.of(context).size.width <= 570) ...[
-                  CombatDataSmall(context, person, index, ref),
-                ],
-                if (MediaQuery.of(context).size.width > 1187) ...[
-                  WeaponDataTile(
-                    personIndex: index,
-                  )
-                ],
-                if (MediaQuery.of(context).size.width <= 1187 &&
-                    MediaQuery.of(context).size.width > 920) ...[
-                  WeaponDataTileSmall(
-                    personIndex: index,
-                  )
-                ],
-                if (MediaQuery.of(context).size.width <= 920) ...[
-                  const SizedBox(
-                    width: 1,
-                  ),
-                ],
+      onTap: () {
+        Navigator.of(context).pushNamed(CharSheet.routeName, arguments: index);
+      },
+      child: Card(
+        elevation: 5,
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              //Text(MediaQuery.of(context).size.width.toString()),
+              CharName(person: person),
+              if (MediaQuery.of(context).size.width > 570) ...[
+                CombatDataBig(context, person, index, ref),
               ],
-            ),
+              if (MediaQuery.of(context).size.width <= 570) ...[
+                CombatDataSmall(context, person, index, ref),
+              ],
+              if (MediaQuery.of(context).size.width > 1187) ...[
+                WeaponDataTile(personIndex: index),
+              ],
+              if (MediaQuery.of(context).size.width <= 1187 &&
+                  MediaQuery.of(context).size.width > 920) ...[
+                WeaponDataTileSmall(personIndex: index),
+              ],
+              if (MediaQuery.of(context).size.width <= 920) ...[
+                const SizedBox(width: 1),
+              ],
+            ],
           ),
-        ));
+        ),
+      ),
+    );
   }
 }
 
 class CharName extends StatelessWidget {
-  const CharName({
-    super.key,
-    required this.person,
-  });
+  const CharName({super.key, required this.person});
 
   final Person person;
 
   @override
   Widget build(BuildContext context) {
     return myCard(
-        SizedBox(
-          width: 90,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              (person.name != null) ? Text(person.name!) : const Text(''),
-              (person.squad != null) ? Text(person.squad!) : const Text("")
-            ],
-          ),
+      SizedBox(
+        width: 90,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            (person.name != null) ? Text(person.name!) : const Text(''),
+            (person.squad != null) ? Text(person.squad!) : const Text(""),
+          ],
         ),
-        'Character');
+      ),
+      'Character',
+    );
   }
 }

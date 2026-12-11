@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 Widget printWounds(List<String>? wounds) {
   if (wounds == null) {

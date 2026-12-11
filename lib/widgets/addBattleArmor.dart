@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../models/armor.dart';
 import '../data/armor.dart';
@@ -19,53 +19,61 @@ class _addBattleArmorState extends State<addBattleArmor> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(title: const Text('Add armor')),
-        body: Column(crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            Container(
-              margin: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-              child: TextField(
-                controller: queryController,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
-                  hintText: 'Search name',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    borderSide: const BorderSide(color: Colors.amberAccent),
-                  ),
+      appBar: AppBar(title: const Text('Add armor')),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: <Widget>[
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            child: TextField(
+              controller: queryController,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: 'Search name',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: const BorderSide(color: Colors.amberAccent),
                 ),
-                onChanged: searchArmor,
               ),
+              onChanged: searchArmor,
             ),
-            Expanded(
-                child: ListView.builder(
-                    itemCount: widget.myList.length,
-                    itemBuilder: (context, index) {
-                      final armor = widget.myList[index];
-                      return ListTile(
-                        title: (armor.name != null) ? Text(armor.name!) : const Text(""),
-                        trailing: Text(
-                            'BAR: ${armor.armor[0].melee}/${armor.armor[0].ballistic}/${armor.armor[0].energy}/${armor.armor[0].explosive} - Integrity: ${armor.armor[0].integrity}'),
-                        onTap: () {
-                          widget.onAddArmor(armor);
-
-                          Navigator.pop(context);
-                        },
-                      );
-                    })),MaterialButton(
-                    color: Colors.red,
-                    textColor: Colors.white,
-                    child: const Text('Remove Armor'),
-                    onPressed: () {
-                      setState(() {
-                                                  widget.onAddArmor(null);
-
-                        Navigator.pop(context);
-                      });
-                    },
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: widget.myList.length,
+              itemBuilder: (context, index) {
+                final armor = widget.myList[index];
+                return ListTile(
+                  title: (armor.name != null)
+                      ? Text(armor.name!)
+                      : const Text(""),
+                  trailing: Text(
+                    'BAR: ${armor.armor[0].melee}/${armor.armor[0].ballistic}/${armor.armor[0].energy}/${armor.armor[0].explosive} - Integrity: ${armor.armor[0].integrity}',
                   ),
-          ],
-        ));
+                  onTap: () {
+                    widget.onAddArmor(armor);
+
+                    Navigator.pop(context);
+                  },
+                );
+              },
+            ),
+          ),
+          MaterialButton(
+            color: Colors.red,
+            textColor: Colors.white,
+            child: const Text('Remove Armor'),
+            onPressed: () {
+              setState(() {
+                widget.onAddArmor(null);
+
+                Navigator.pop(context);
+              });
+            },
+          ),
+        ],
+      ),
+    );
   }
 
   void searchArmor(String value) {

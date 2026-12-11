@@ -1,7 +1,8 @@
 // ignore_for_file: constant_identifier_names, file_names
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/condition.dart';
 
 import '../models/damage.dart';
@@ -16,7 +17,8 @@ Damage damage = Damage(0, 'B', 0, '', 0, 0, ' ', 0);
 int meleeHitModifier(Damage damage) {
   int newHitModifier = 0;
   (damage.damageType == 'M' && (damage.range == null || damage.range! > 1))
-      ? newHitModifier = 1000 // No hit
+      ? newHitModifier =
+            1000 // No hit
       : {
           // Melee only
         };
@@ -34,19 +36,19 @@ int rangeModifier(int range, Weapon weapon) // needs range! and ranges!
   (range == null)
       ? newHitModifier = 1000
       : (medium == null)
-          ? newHitModifier = 1000
-          : (range <= 1)
-              ? newHitModifier = 1
-              : //  Point blank   -1
-              (range > 1 && range <= short)
-                  ? newHitModifier = 0
-                  : (range > short && range <= medium)
-                      ? newHitModifier = -2
-                      : (range > medium && range <= long)
-                          ? newHitModifier = -4
-                          : (range > long && range <= exterme)
-                              ? newHitModifier = -6
-                              : newHitModifier = 1000;
+      ? newHitModifier = 1000
+      : (range <= 1)
+      ? newHitModifier = 1
+      : //  Point blank   -1
+        (range > 1 && range <= short)
+      ? newHitModifier = 0
+      : (range > short && range <= medium)
+      ? newHitModifier = -2
+      : (range > medium && range <= long)
+      ? newHitModifier = -4
+      : (range > long && range <= exterme)
+      ? newHitModifier = -6
+      : newHitModifier = 1000;
   return newHitModifier;
 }
 
@@ -58,12 +60,12 @@ int getEnumberanceModifier(Person person) {
   (value == Encumberance.normal)
       ? newHitModifier = 0
       : (value == Encumberance.encumbered)
-          ? newHitModifier = -1
-          : (value == Encumberance.veryEncumbered)
-              ? newHitModifier = -2
-              : (value == Encumberance.overloaded)
-                  ? newHitModifier = -3
-                  : {newHitModifier = 0, print('No encumbrance on Char')};
+      ? newHitModifier = -1
+      : (value == Encumberance.veryEncumbered)
+      ? newHitModifier = -2
+      : (value == Encumberance.overloaded)
+      ? newHitModifier = -3
+      : {newHitModifier = 0, print('No encumbrance on Char')};
   return newHitModifier;
 }
 
@@ -178,9 +180,10 @@ Attacker using offhand -1
           children: [
             Row(
               children: [
-                Row(children: [
-                  const Text('Dominant Hand'),
-                  Switch(
+                Row(
+                  children: [
+                    const Text('Dominant Hand'),
+                    Switch(
                       // This bool value toggles the switch.
                       value: offhand,
                       activeThumbColor: Colors.blue,
@@ -193,12 +196,14 @@ Attacker using offhand -1
                           attackerState[6] = value;
                           widget.stateFunction(attackerState);
                         });
-                      }),
-                  const Text('Off hand'),
-                ]),
+                      },
+                    ),
+                    const Text('Off hand'),
+                  ],
+                ),
               ],
             ),
-/*            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            /*            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
              Row(children: [
                 const Text('Walking or treading water:'),
                 Switch(
@@ -282,10 +287,7 @@ Attacker using offhand -1
               (widget.selectedMode == 'Burst' ||
                       widget.selectedMode == 'Suppression' ||
                       widget.selectedMode == 'Controlled')
-                  ? const SizedBox(
-                      width: 40,
-                      height: 20,
-                    )
+                  ? const SizedBox(width: 40, height: 20)
                   : SizedBox(
                       width: 70,
                       child: TextField(
@@ -299,17 +301,19 @@ Attacker using offhand -1
                           });
                         },
                         decoration: InputDecoration(
-                            errorText: errorText,
-                            label: Text(
-                              'Aim (Max: $carefulMax)',
-                              style: const TextStyle(fontSize: 15),
-                            )),
+                          errorText: errorText,
+                          label: Text(
+                            'Aim (Max: $carefulMax)',
+                            style: const TextStyle(fontSize: 15),
+                          ),
+                        ),
                       ),
                     ),
             ],
-            Row(children: [
-              const Text('Defending vs Melee:'),
-              Switch(
+            Row(
+              children: [
+                const Text('Defending vs Melee:'),
+                Switch(
                   // This bool value toggles the switch.
                   value: vsMelee,
                   activeThumbColor: Colors.green,
@@ -322,11 +326,14 @@ Attacker using offhand -1
 
                       vsMelee = value;
                     });
-                  }),
-            ]),
-            Row(children: [
-              const Text('Against 2nd target:'),
-              Switch(
+                  },
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const Text('Against 2nd target:'),
+                Switch(
                   // This bool value toggles the switch.
                   value: target,
                   activeThumbColor: Colors.green,
@@ -339,11 +346,14 @@ Attacker using offhand -1
                       attackerState[8] = value;
                       widget.stateFunction(attackerState);
                     });
-                  }),
-            ]),
-            Row(children: [
-              const Text('Friendly in Melee:'),
-              Switch(
+                  },
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const Text('Friendly in Melee:'),
+                Switch(
                   // This bool value toggles the switch.
                   value: friendly,
                   activeThumbColor: Colors.green,
@@ -355,10 +365,12 @@ Attacker using offhand -1
                       attackerState[9] = value;
                       widget.stateFunction(attackerState);
                     });
-                  }),
-            ]),
+                  },
+                ),
+              ],
+            ),
           ],
-        )
+        ),
       ],
     );
   }
@@ -370,14 +382,14 @@ int targetMovement(int moved) {
   (moved < 10)
       ? newHitModifier = 0
       : (moved >= 10 && moved < 46)
-          ? newHitModifier = -1
-          : (moved >= 46 && moved < 76)
-              ? newHitModifier = -2
-              : (moved >= 76 && moved < 106)
-                  ? newHitModifier = -3
-                  : (moved >= 106 && moved < 150)
-                      ? newHitModifier = -4
-                      : newHitModifier = -5;
+      ? newHitModifier = -1
+      : (moved >= 46 && moved < 76)
+      ? newHitModifier = -2
+      : (moved >= 76 && moved < 106)
+      ? newHitModifier = -3
+      : (moved >= 106 && moved < 150)
+      ? newHitModifier = -4
+      : newHitModifier = -5;
   return newHitModifier;
 }
 
@@ -399,20 +411,20 @@ int getCoverModifier(String value) {
   (value == 'none')
       ? newHitModifier = 0
       : (value == 'light')
-          ? newHitModifier = -1
-          : (value == 'moderate')
-              ? newHitModifier = -2
-              : (value == 'heavy')
-                  ? newHitModifier = -3
-                  : (value == 'full')
-                      ? newHitModifier = -4
-                      : (value == 'blind fire')
-                      ? newHitModifier = -4
-                      : (value == 'indirect with spotter')
-                      ? newHitModifier = -2
-                      : (value == 'indirect w/o spotter')
-                          ? newHitModifier = -4
-                          : {newHitModifier = 0, print('No cover on Char')};
+      ? newHitModifier = -1
+      : (value == 'moderate')
+      ? newHitModifier = -2
+      : (value == 'heavy')
+      ? newHitModifier = -3
+      : (value == 'full')
+      ? newHitModifier = -4
+      : (value == 'blind fire')
+      ? newHitModifier = -4
+      : (value == 'indirect with spotter')
+      ? newHitModifier = -2
+      : (value == 'indirect w/o spotter')
+      ? newHitModifier = -4
+      : {newHitModifier = 0, print('No cover on Char')};
   return newHitModifier;
 }
 
@@ -432,23 +444,20 @@ int getSizeModifier(String value) {
   (value == 'Monstrous')
       ? newHitModifier = 5
       : (value == 'VeryLarge')
-          ? newHitModifier = 3
-          : (value == 'Large')
-              ? newHitModifier = 1
-              : (value == 'Medium')
-                  ? newHitModifier = 0
-                  : (value == 'Small')
-                      ? newHitModifier = -1
-                      : (value == 'VerySmall')
-                          ? newHitModifier = -2
-                          : (value == 'ExtremelySmall')
-                              ? newHitModifier = -3
-                              : (value == 'Tiny')
-                                  ? newHitModifier = -4
-                                  : {
-                                      newHitModifier = 0,
-                                      print('No size on target provided')
-                                    };
+      ? newHitModifier = 3
+      : (value == 'Large')
+      ? newHitModifier = 1
+      : (value == 'Medium')
+      ? newHitModifier = 0
+      : (value == 'Small')
+      ? newHitModifier = -1
+      : (value == 'VerySmall')
+      ? newHitModifier = -2
+      : (value == 'ExtremelySmall')
+      ? newHitModifier = -3
+      : (value == 'Tiny')
+      ? newHitModifier = -4
+      : {newHitModifier = 0, print('No size on target provided')};
   return newHitModifier;
 }
 
@@ -459,21 +468,18 @@ int AimedShotModifier(dropdownvalue)
   (dropdownvalue == 'Head')
       ? newHitModifier = -5
       : (dropdownvalue == 'Chest')
-          ? newHitModifier = -2
-          : (dropdownvalue == 'Abdomen')
-              ? newHitModifier = -3
-              : (dropdownvalue == 'Left arm' || dropdownvalue == 'Right arm')
-                  ? newHitModifier = -3
-                  : (dropdownvalue == 'Left hand' ||
-                          dropdownvalue == 'Right hand')
-                      ? newHitModifier = -5
-                      : (dropdownvalue == 'Left leg' ||
-                              dropdownvalue == 'Right leg')
-                          ? newHitModifier = -3
-                          : (dropdownvalue == 'Right foot' ||
-                                  dropdownvalue == 'Left foot')
-                              ? newHitModifier = -5
-                              : newHitModifier = 0;
+      ? newHitModifier = -2
+      : (dropdownvalue == 'Abdomen')
+      ? newHitModifier = -3
+      : (dropdownvalue == 'Left arm' || dropdownvalue == 'Right arm')
+      ? newHitModifier = -3
+      : (dropdownvalue == 'Left hand' || dropdownvalue == 'Right hand')
+      ? newHitModifier = -5
+      : (dropdownvalue == 'Left leg' || dropdownvalue == 'Right leg')
+      ? newHitModifier = -3
+      : (dropdownvalue == 'Right foot' || dropdownvalue == 'Left foot')
+      ? newHitModifier = -5
+      : newHitModifier = 0;
 
   return newHitModifier;
 }
@@ -540,18 +546,27 @@ class DefenderStatusWidgetState extends ConsumerState<DefenderStatusWidget> {
     // = ModalRoute.of(context)?.settings.arguments as int;
     Person person = ref.watch(personsNotifierProvider)[defenderIndex];
     (ref.watch(personsNotifierProvider)[defenderIndex].condition.prone != null)
-        ? prone =
-            ref.read(personsNotifierProvider)[defenderIndex].condition.prone: prone = false;
+        ? prone = ref
+              .read(personsNotifierProvider)[defenderIndex]
+              .condition
+              .prone
+        : prone = false;
 
     (ref.watch(personsNotifierProvider)[defenderIndex].condition.stunned !=
             null)
-        ? stunned =
-            ref.read(personsNotifierProvider)[defenderIndex].condition.stunned: stunned = false;
+        ? stunned = ref
+              .read(personsNotifierProvider)[defenderIndex]
+              .condition
+              .stunned
+        : stunned = false;
 
     (ref.watch(personsNotifierProvider)[defenderIndex].condition.evading !=
             null)
-        ? evade =
-            ref.read(personsNotifierProvider)[defenderIndex].condition.evading: evade = false;
+        ? evade = ref
+              .read(personsNotifierProvider)[defenderIndex]
+              .condition
+              .evading
+        : evade = false;
 
     List<bool> defenderStatus = [
       jumpDefender,
@@ -566,180 +581,205 @@ class DefenderStatusWidgetState extends ConsumerState<DefenderStatusWidget> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          Row(children: [
-            const Text('Prone / Crawling:'),
-            Switch(
-                // This bool value toggles the switch.
-                value: prone,
-                activeThumbColor: Colors.green,
-                inactiveThumbColor: Colors.grey,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .toggleKnockdown(defenderIndex);
-                    prone = ref
-                        .read(personsNotifierProvider)[defenderIndex]
-                        .condition
-                        .prone;
+        Row(
+          children: [
+            Row(
+              children: [
+                const Text('Prone / Crawling:'),
+                Switch(
+                  // This bool value toggles the switch.
+                  value: prone,
+                  activeThumbColor: Colors.green,
+                  inactiveThumbColor: Colors.grey,
+                  onChanged: (bool value) {
+                    // This is called when the user toggles the switch.
+                    setState(() {
+                      ref
+                          .read(personsNotifierProvider.notifier)
+                          .toggleKnockdown(defenderIndex);
+                      prone = ref
+                          .read(personsNotifierProvider)[defenderIndex]
+                          .condition
+                          .prone;
 
-                    (prone)
-                        ? {
-                            immobile = false,
-                            defenderStatus[3] = false,
-                            jumpDefender = false,
-                            defenderStatus[0] = false
-                          }
-                        : {};
-                    defenderStatus[2] = value;
+                      (prone)
+                          ? {
+                              immobile = false,
+                              defenderStatus[3] = false,
+                              jumpDefender = false,
+                              defenderStatus[0] = false,
+                            }
+                          : {};
+                      defenderStatus[2] = value;
 
-                    widget.defenderStateFunction(defenderStatus);
-                  });
-                }),
-          ]),
-          Row(children: [
-            const Text('Evading:'),
-            Switch(
-                // This bool value toggles the switch.
-                value: evade,
-                activeThumbColor: Colors.green,
-                inactiveThumbColor: Colors.grey,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .setEvading(defenderIndex, value);
-                    evade = ref
-                        .read(personsNotifierProvider)[defenderIndex]
-                        .condition
-                        .evading;
+                      widget.defenderStateFunction(defenderStatus);
+                    });
+                  },
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const Text('Evading:'),
+                Switch(
+                  // This bool value toggles the switch.
+                  value: evade,
+                  activeThumbColor: Colors.green,
+                  inactiveThumbColor: Colors.grey,
+                  onChanged: (bool value) {
+                    // This is called when the user toggles the switch.
+                    setState(() {
+                      ref
+                          .read(personsNotifierProvider.notifier)
+                          .setEvading(defenderIndex, value);
+                      evade = ref
+                          .read(personsNotifierProvider)[defenderIndex]
+                          .condition
+                          .evading;
 
-                    (evade)
-                        ? {
-                            immobile = false,
-                            prone = false,
-                            defenderStatus[2] = false,
-                            defenderStatus[3] = false,
-                            jumpDefender = false,
-                            defenderStatus[0] = false
-                          }
-                        : {};
-                    defenderStatus[6] = value;
-                    widget.defenderStateFunction(defenderStatus);
-                  });
-                }),
-          ]),
-          Row(children: [
-            const Text('Stunned:'),
-            Switch(
-                // This bool value toggles the switch.
-                value: stunned,
-                activeThumbColor: Colors.red,
-                inactiveThumbColor: Colors.green,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .toggleStun(defenderIndex);
-                    stunned = ref
-                        .read(personsNotifierProvider)[defenderIndex]
-                        .condition
-                        .stunned;
+                      (evade)
+                          ? {
+                              immobile = false,
+                              prone = false,
+                              defenderStatus[2] = false,
+                              defenderStatus[3] = false,
+                              jumpDefender = false,
+                              defenderStatus[0] = false,
+                            }
+                          : {};
+                      defenderStatus[6] = value;
+                      widget.defenderStateFunction(defenderStatus);
+                    });
+                  },
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const Text('Stunned:'),
+                Switch(
+                  // This bool value toggles the switch.
+                  value: stunned,
+                  activeThumbColor: Colors.red,
+                  inactiveThumbColor: Colors.green,
+                  onChanged: (bool value) {
+                    // This is called when the user toggles the switch.
+                    setState(() {
+                      ref
+                          .read(personsNotifierProvider.notifier)
+                          .toggleStun(defenderIndex);
+                      stunned = ref
+                          .read(personsNotifierProvider)[defenderIndex]
+                          .condition
+                          .stunned;
 
-                    defenderStatus[5] = value;
-                    widget.defenderStateFunction(defenderStatus);
-                  });
-                }),
-          ]),
-          Row(children: [
-            const Text('Immobile'),
-            Switch(
-                // This bool value toggles the switch.
-                value: immobile,
-                activeThumbColor: Colors.green,
-                inactiveThumbColor: Colors.grey,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
-                    immobile = value;
-                    (immobile)
-                        ? {
-                            prone = false,
-                            evade = false,
-                            jumpDefender = false,
-                            defenderStatus[0] = false,
-                            defenderStatus[2] = false,
-                            defenderStatus[6] = false,
-                          }
-                        : {};
-                    defenderStatus[3] = value;
-                    widget.defenderStateFunction(defenderStatus);
-                  });
-                }),
-          ]),
-        ]),
-        Row(children: [
-          Row(children: [
-            const Text('Jumping, gliding or flying:'),
-            Switch(
-                // This bool value toggles the switch.
-                value: jumpDefender,
-                activeThumbColor: Colors.green,
-                inactiveThumbColor: Colors.grey,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
-                    jumpDefender = value;
-                    (jumpDefender)
-                        ? {
-                            prone = false,
-                            defenderStatus[2] = false,
-                            immobile = false,
-                            defenderStatus[3] = false,
-                          }
-                        : {};
-                    defenderStatus[0] = value;
-                    widget.defenderStateFunction(defenderStatus);
-                  });
-                }),
-          ]),
-          Row(children: [
-            const Text('Attacked from behind'),
-            Switch(
-                // This bool value toggles the switch.
-                value: fromBehind,
-                activeThumbColor: Colors.green,
-                inactiveThumbColor: Colors.grey,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
-                    fromBehind = value;
-                    defenderStatus[1] = value;
-                    widget.defenderStateFunction(defenderStatus);
-                  });
-                }),
-          ]),
-          Row(children: [
-            const Text('Surprised'),
-            Switch(
-                // This bool value toggles the switch.
-                value: surprised,
-                activeThumbColor: Colors.green,
-                inactiveThumbColor: Colors.grey,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
-                    surprised = value;
-                    defenderStatus[4] = value;
-                    widget.defenderStateFunction(defenderStatus);
-                  });
-                }),
-          ]),
-        ]),
+                      defenderStatus[5] = value;
+                      widget.defenderStateFunction(defenderStatus);
+                    });
+                  },
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const Text('Immobile'),
+                Switch(
+                  // This bool value toggles the switch.
+                  value: immobile,
+                  activeThumbColor: Colors.green,
+                  inactiveThumbColor: Colors.grey,
+                  onChanged: (bool value) {
+                    // This is called when the user toggles the switch.
+                    setState(() {
+                      immobile = value;
+                      (immobile)
+                          ? {
+                              prone = false,
+                              evade = false,
+                              jumpDefender = false,
+                              defenderStatus[0] = false,
+                              defenderStatus[2] = false,
+                              defenderStatus[6] = false,
+                            }
+                          : {};
+                      defenderStatus[3] = value;
+                      widget.defenderStateFunction(defenderStatus);
+                    });
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            Row(
+              children: [
+                const Text('Jumping, gliding or flying:'),
+                Switch(
+                  // This bool value toggles the switch.
+                  value: jumpDefender,
+                  activeThumbColor: Colors.green,
+                  inactiveThumbColor: Colors.grey,
+                  onChanged: (bool value) {
+                    // This is called when the user toggles the switch.
+                    setState(() {
+                      jumpDefender = value;
+                      (jumpDefender)
+                          ? {
+                              prone = false,
+                              defenderStatus[2] = false,
+                              immobile = false,
+                              defenderStatus[3] = false,
+                            }
+                          : {};
+                      defenderStatus[0] = value;
+                      widget.defenderStateFunction(defenderStatus);
+                    });
+                  },
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const Text('Attacked from behind'),
+                Switch(
+                  // This bool value toggles the switch.
+                  value: fromBehind,
+                  activeThumbColor: Colors.green,
+                  inactiveThumbColor: Colors.grey,
+                  onChanged: (bool value) {
+                    // This is called when the user toggles the switch.
+                    setState(() {
+                      fromBehind = value;
+                      defenderStatus[1] = value;
+                      widget.defenderStateFunction(defenderStatus);
+                    });
+                  },
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const Text('Surprised'),
+                Switch(
+                  // This bool value toggles the switch.
+                  value: surprised,
+                  activeThumbColor: Colors.green,
+                  inactiveThumbColor: Colors.grey,
+                  onChanged: (bool value) {
+                    // This is called when the user toggles the switch.
+                    setState(() {
+                      surprised = value;
+                      defenderStatus[4] = value;
+                      widget.defenderStateFunction(defenderStatus);
+                    });
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
       ],
     );
   }

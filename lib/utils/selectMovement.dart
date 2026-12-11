@@ -1,10 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class SelectMovement extends StatefulWidget {
-  const SelectMovement({
-    super.key,
-    required this.onChanged,
-  });
+  const SelectMovement({super.key, required this.onChanged});
 
   final Function onChanged;
 
@@ -35,11 +32,10 @@ class _SelectMovementState extends State<SelectMovement> {
       dropdownColor: const Color.fromARGB(250, 255, 214, 64),
       decoration: InputDecoration(
         enabledBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: Colors.white)),
+          borderSide: BorderSide(color: Colors.white),
+        ),
         labelText: 'Movement',
-        labelStyle: Theme.of(context)
-            .textTheme
-            .titleMedium!
+        labelStyle: Theme.of(context).textTheme.titleMedium!
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
       initialValue: dropDownValue,

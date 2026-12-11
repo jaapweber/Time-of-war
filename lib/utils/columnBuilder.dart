@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class ColumnBuilder extends StatelessWidget {
   final IndexedWidgetBuilder itemBuilder;
@@ -30,12 +30,13 @@ class ColumnBuilder extends StatelessWidget {
       crossAxisAlignment: crossAxisAlignment,
       textDirection: textDirection,
       verticalDirection: verticalDirection,
-      children: List.generate(itemCount, (index) => itemBuilder(context, index))
-          .toList(),
+      children: List.generate(
+        itemCount,
+        (index) => itemBuilder(context, index),
+      ).toList(),
     );
   }
 }
-
 
 class RowBuilder extends StatelessWidget {
   final IndexedWidgetBuilder itemBuilder;
@@ -65,8 +66,10 @@ class RowBuilder extends StatelessWidget {
       crossAxisAlignment: crossAxisAlignment,
       textDirection: textDirection,
       verticalDirection: verticalDirection,
-      children: List.generate(itemCount, (index) => itemBuilder(context, index))
-          .toList(),
+      children: List.generate(
+        itemCount,
+        (index) => itemBuilder(context, index),
+      ).toList(),
     );
   }
 }

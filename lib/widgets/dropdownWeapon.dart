@@ -3,7 +3,8 @@
 import '../models/person.dart';
 
 import '../models/weapon.dart';
-import 'package:material_ui/material_ui.dart';
+
+import 'package:flutter/material.dart';
 
 // ignore: must_be_immutable
 class DropdownWeapon extends StatelessWidget {
@@ -35,9 +36,7 @@ class DropdownWeapon extends StatelessWidget {
         loadout.length,
         (index) => DropdownMenuItem(
           value: index.toString(),
-          child: Text(
-            loadout[index],
-          ),
+          child: Text(loadout[index]),
         ),
       );
     }
@@ -45,14 +44,12 @@ class DropdownWeapon extends StatelessWidget {
       children: [
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-              fixedSize: const Size(130, 30),
-              backgroundColor: Colors.amber), //Elevated Button Background
+            fixedSize: const Size(130, 30),
+            backgroundColor: Colors.amber,
+          ), //Elevated Button Background
           onPressed: () {}, //make onPressed callback empty
           child: DropdownButton(
-            style: const TextStyle(
-              fontSize: 15,
-              color: Colors.black,
-            ),
+            style: const TextStyle(fontSize: 15, color: Colors.black),
             value: selectedValue,
             items: dropdownItems,
             underline: Container(),

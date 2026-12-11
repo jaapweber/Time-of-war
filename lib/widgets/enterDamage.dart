@@ -1,12 +1,15 @@
 // ignore_for_file: camel_case_types, file_names
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../models/damage.dart';
 
 class enterDamage extends StatelessWidget {
-  const enterDamage(
-      {super.key, required this.onDamageChanged, required this.damage});
+  const enterDamage({
+    super.key,
+    required this.onDamageChanged,
+    required this.damage,
+  });
 
   final Function onDamageChanged;
   final Damage damage;
@@ -14,147 +17,147 @@ class enterDamage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-        padding: const EdgeInsets.all(5),
-        child: Column(
-          children: [
-            Row(
-              children: <Widget>[
-                SizedBox(
-                  width: 25,
-                  child: TextField(
-                    controller: TextEditingController.fromValue(
-                      TextEditingValue(
-                        text: damage.armorPiercing.toString(),
-                        selection: TextSelection.collapsed(
-                            offset: damage.armorPiercing.toString().length),
+      padding: const EdgeInsets.all(5),
+      child: Column(
+        children: [
+          Row(
+            children: <Widget>[
+              SizedBox(
+                width: 25,
+                child: TextField(
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: damage.armorPiercing.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: damage.armorPiercing.toString().length,
                       ),
                     ),
-                    onChanged: (input) {
-                      (input.isEmpty) ? input = '0' : {};
-                      damage.armorPiercing = int.parse(input);
-                      onDamageChanged(damage);
-                    },
-                    decoration: const InputDecoration(
-                        enabledBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                        label: Text(
-                          'AP',
-                          style: TextStyle(fontSize: 15),
-                        )),
+                  ),
+                  onChanged: (input) {
+                    (input.isEmpty) ? input = '0' : {};
+                    damage.armorPiercing = int.parse(input);
+                    onDamageChanged(damage);
+                  },
+                  decoration: const InputDecoration(
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white),
+                    ),
+                    label: Text('AP', style: TextStyle(fontSize: 15)),
                   ),
                 ),
-                SizedBox(
-                  width: 30,
-                  child: TextField(
-                    controller: TextEditingController.fromValue(
-                      TextEditingValue(
-                        text: damage.damageType.toString(),
-                        selection: TextSelection.collapsed(
-                            offset: damage.damageType.toString().length),
+              ),
+              SizedBox(
+                width: 30,
+                child: TextField(
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: damage.damageType.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: damage.damageType.toString().length,
                       ),
                     ),
-                    onChanged: (String input) {
-                      (input.isEmpty) ? input = '' : {};
-                      damage.damageType = (input);
-                      onDamageChanged(damage);
-                    },
-                    decoration: const InputDecoration(
-                        enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white)),
-                        label: Text(
-                          'Type',
-                          style: TextStyle(fontSize: 15),
-                        )),
+                  ),
+                  onChanged: (String input) {
+                    (input.isEmpty) ? input = '' : {};
+                    damage.damageType = (input);
+                    onDamageChanged(damage);
+                  },
+                  decoration: const InputDecoration(
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white),
+                    ),
+                    label: Text('Type', style: TextStyle(fontSize: 15)),
                   ),
                 ),
-                SizedBox(
-                  width: 50,
-                  child: TextField(
-                    controller: TextEditingController.fromValue(
-                      TextEditingValue(
-                        text: damage.damage.toString(),
-                        selection: TextSelection.collapsed(
-                            offset: damage.damage.toString().length),
+              ),
+              SizedBox(
+                width: 50,
+                child: TextField(
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: damage.damage.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: damage.damage.toString().length,
                       ),
                     ),
-                    onChanged: (String input) {
-                      (input.isEmpty) ? input = '0' : {};
-                      damage.damage = int.parse(input);
-                      onDamageChanged(damage);
-                    },
-                    decoration: const InputDecoration(
-                        enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white)),
-                        label: Text(
-                          'Damage',
-                          style: TextStyle(fontSize: 15),
-                        )),
+                  ),
+                  onChanged: (String input) {
+                    (input.isEmpty) ? input = '0' : {};
+                    damage.damage = int.parse(input);
+                    onDamageChanged(damage);
+                  },
+                  decoration: const InputDecoration(
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white),
+                    ),
+                    label: Text('Damage', style: TextStyle(fontSize: 15)),
                   ),
                 ),
-                SizedBox(
-                  width: 35,
-                  child: TextField(
-                    controller: TextEditingController.fromValue(
-                      TextEditingValue(
-                        text: damage.damageEffect.toString(),
-                        selection: TextSelection.collapsed(
-                            offset: damage.damageEffect.toString().length),
+              ),
+              SizedBox(
+                width: 35,
+                child: TextField(
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: damage.damageEffect.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: damage.damageEffect.toString().length,
                       ),
                     ),
-                    onChanged: (String input) {
-                      (input.isEmpty) ? input = '' : {};
-                      damage.damageEffect = (input);
-                      onDamageChanged(damage);
-                    },
-                    decoration: const InputDecoration(
-                        enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white)),
-                        label: Text(
-                          'Effect',
-                          style: TextStyle(fontSize: 15),
-                        )),
+                  ),
+                  onChanged: (String input) {
+                    (input.isEmpty) ? input = '' : {};
+                    damage.damageEffect = (input);
+                    onDamageChanged(damage);
+                  },
+                  decoration: const InputDecoration(
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white),
+                    ),
+                    label: Text('Effect', style: TextStyle(fontSize: 15)),
                   ),
                 ),
-                SizedBox(
-                  width: 35,
-                  child: TextField(
-                    controller: TextEditingController.fromValue(
-                      TextEditingValue(
-                        text: damage.MoS.toString(),
-                        selection: TextSelection.collapsed(
-                            offset: damage.MoS.toString().length),
+              ),
+              SizedBox(
+                width: 35,
+                child: TextField(
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: damage.MoS.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: damage.MoS.toString().length,
                       ),
                     ),
-                    //controller: TextEditingController(text: damage.damageEffect.toString()),
-                    onChanged: (String input) {
-                      (input.isEmpty) ? input = '0' : {};
-                      damage.MoS = int.parse(input);
-                      onDamageChanged(damage);
-                    },
-                    decoration: const InputDecoration(
-                        enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white)),
-                        label: Text(
-                          'MoS',
-                          style: TextStyle(fontSize: 15),
-                        )),
+                  ),
+                  //controller: TextEditingController(text: damage.damageEffect.toString()),
+                  onChanged: (String input) {
+                    (input.isEmpty) ? input = '0' : {};
+                    damage.MoS = int.parse(input);
+                    onDamageChanged(damage);
+                  },
+                  decoration: const InputDecoration(
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white),
+                    ),
+                    label: Text('MoS', style: TextStyle(fontSize: 15)),
                   ),
                 ),
-              ],
-            ),
-          ],
-        ));
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
 class enterDamageSmall extends StatelessWidget {
-  const enterDamageSmall(
-      {super.key,
-      required this.onDamageChanged,
-      required this.damage,
-      //required this.context
-      });
+  const enterDamageSmall({
+    super.key,
+    required this.onDamageChanged,
+    required this.damage,
+    //required this.context
+  });
 
   final Function onDamageChanged;
   final Damage damage;
@@ -163,66 +166,66 @@ class enterDamageSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-        padding: const EdgeInsets.all(5),
-        child: Column(
-          children: [
-            Row(
-              children: <Widget>[
-                SizedBox(
-                  width: 25,
-                  child: TextField(
-                    controller: TextEditingController.fromValue(
-                      TextEditingValue(
-                        text: damage.armorPiercing.toString(),
-                        selection: TextSelection.collapsed(
-                            offset: damage.armorPiercing.toString().length),
+      padding: const EdgeInsets.all(5),
+      child: Column(
+        children: [
+          Row(
+            children: <Widget>[
+              SizedBox(
+                width: 25,
+                child: TextField(
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: damage.armorPiercing.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: damage.armorPiercing.toString().length,
                       ),
                     ),
-                    onChanged: (input) {
-                      (input.isEmpty) ? input = '0' : {};
-                      damage.armorPiercing = int.parse(input);
-                      onDamageChanged(damage);
-                    },
-                    decoration: const InputDecoration(
-                        enabledBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                        label: Text(
-                          'AP',
-                          style: TextStyle(fontSize: 15),
-                        )),
+                  ),
+                  onChanged: (input) {
+                    (input.isEmpty) ? input = '0' : {};
+                    damage.armorPiercing = int.parse(input);
+                    onDamageChanged(damage);
+                  },
+                  decoration: const InputDecoration(
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white),
+                    ),
+                    label: Text('AP', style: TextStyle(fontSize: 15)),
                   ),
                 ),
-                selectType(context),
-                SizedBox(
-                  width: 50,
-                  child: TextField(
-                    controller: TextEditingController.fromValue(
-                      TextEditingValue(
-                        text: damage.damage.toString(),
-                        selection: TextSelection.collapsed(
-                            offset: damage.damage.toString().length),
+              ),
+              selectType(context),
+              SizedBox(
+                width: 50,
+                child: TextField(
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: damage.damage.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: damage.damage.toString().length,
                       ),
                     ),
-                    onChanged: (String input) {
-                      (input.isEmpty) ? input = '0' : {};
-                      damage.damage = int.parse(input);
-                      onDamageChanged(damage);
-                    },
-                    decoration: const InputDecoration(
-                        enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white)),
-                        label: Text(
-                          'Damage',
-                          style: TextStyle(fontSize: 15),
-                        )),
+                  ),
+                  onChanged: (String input) {
+                    (input.isEmpty) ? input = '0' : {};
+                    damage.damage = int.parse(input);
+                    onDamageChanged(damage);
+                  },
+                  decoration: const InputDecoration(
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white),
+                    ),
+                    label: Text('Damage', style: TextStyle(fontSize: 15)),
                   ),
                 ),
-                selectEffect(context),
-              ],
-            ),
-          ],
-        ));
+              ),
+              selectEffect(context),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Widget selectEffect(BuildContext context) {
@@ -230,37 +233,43 @@ class enterDamageSmall extends StatelessWidget {
     List<String> listitems = [' ', 'A', 'B', 'S', 'D'];
 
     return SizedBox(
-        width: 50,
-        child: DropdownButtonFormField<String>(
-          decoration: InputDecoration(
-              enabledBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.white)),
-              labelText: 'Effect',
-              labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
-                  fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0))),
-          style: TextStyle(fontSize: 15, color: Colors.black),
-          initialValue: (damage.damageType == null) ? ' ' : damage.damageEffect,
-          onChanged: (newValue) {
-            (newValue == null)
-                ? damage.damageEffect = ''
-                : damage.damageEffect = newValue;
+      width: 50,
+      child: DropdownButtonFormField<String>(
+        decoration: InputDecoration(
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Colors.white),
+          ),
+          labelText: 'Effect',
+          labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
+            fontSize: 15,
+            color: const Color.fromARGB(160, 0, 0, 0),
+          ),
+        ),
+        style: TextStyle(fontSize: 15, color: Colors.black),
+        initialValue: (damage.damageType == null) ? ' ' : damage.damageEffect,
+        onChanged: (newValue) {
+          (newValue == null)
+              ? damage.damageEffect = ''
+              : damage.damageEffect = newValue;
 
-            onDamageChanged(damage);
-          },
-          items: listitems.map<DropdownMenuItem<String>>((value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: Text(
-                value,
-                style: const TextStyle(fontSize: 15.0),
-              ),
-            );
-          }).toList(),
-          dropdownColor: const Color.fromARGB(
-              250, 255, 214, 64), //dropdown background color
-          //underline: Container(), //remove underline
-          isExpanded: true, //make true to make width 100%
-        ));
+          onDamageChanged(damage);
+        },
+        items: listitems.map<DropdownMenuItem<String>>((value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(value, style: const TextStyle(fontSize: 15.0)),
+          );
+        }).toList(),
+        dropdownColor: const Color.fromARGB(
+          250,
+          255,
+          214,
+          64,
+        ), //dropdown background color
+        //underline: Container(), //remove underline
+        isExpanded: true, //make true to make width 100%
+      ),
+    );
   }
 
   Widget selectType(BuildContext context) {
@@ -268,42 +277,52 @@ class enterDamageSmall extends StatelessWidget {
     List<String> listitems = ['M', 'B', 'E', 'X'];
 
     return SizedBox(
-        width: 50,
-        child: DropdownButtonFormField<String>(
-          decoration: InputDecoration(
-              enabledBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.white)),
-              labelText: 'Type',
-              labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
-                  fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0))),
-          style: TextStyle(fontSize: 15, color: Colors.black),
-          initialValue: (damage.damageType == ' ') ? 'B' : damage.damageType,
-          onChanged: (newValue) {
-            (newValue == null || newValue == ' ' || damage.damageType == ' ')
-                ? damage.damageType = 'B'
-                : damage.damageType = newValue;
+      width: 50,
+      child: DropdownButtonFormField<String>(
+        decoration: InputDecoration(
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Colors.white),
+          ),
+          labelText: 'Type',
+          labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
+            fontSize: 15,
+            color: const Color.fromARGB(160, 0, 0, 0),
+          ),
+        ),
+        style: TextStyle(fontSize: 15, color: Colors.black),
+        initialValue: (damage.damageType == ' ') ? 'B' : damage.damageType,
+        onChanged: (newValue) {
+          (newValue == null || newValue == ' ' || damage.damageType == ' ')
+              ? damage.damageType = 'B'
+              : damage.damageType = newValue;
 
-            onDamageChanged(damage);
-          },
-          items: listitems.map<DropdownMenuItem<String>>((value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: Text(
-                value,
-                style: const TextStyle(fontSize: 15.0),
-              ),
-            );
-          }).toList(),
-          dropdownColor: const Color.fromARGB(
-              250, 255, 214, 64), //dropdown background color
-          //underline: Container(), //remove underline
-          isExpanded: true, //make true to make width 100%
-        ));
+          onDamageChanged(damage);
+        },
+        items: listitems.map<DropdownMenuItem<String>>((value) {
+          return DropdownMenuItem<String>(
+            value: value,
+            child: Text(value, style: const TextStyle(fontSize: 15.0)),
+          );
+        }).toList(),
+        dropdownColor: const Color.fromARGB(
+          250,
+          255,
+          214,
+          64,
+        ), //dropdown background color
+        //underline: Container(), //remove underline
+        isExpanded: true, //make true to make width 100%
+      ),
+    );
   }
 }
 
 class enterMoS extends StatefulWidget {
-  const enterMoS({super.key, required this.onChanged, required this.inputDamage});
+  const enterMoS({
+    super.key,
+    required this.onChanged,
+    required this.inputDamage,
+  });
 
   final Function onChanged;
   final Damage inputDamage;
@@ -315,7 +334,7 @@ class enterMoS extends StatefulWidget {
 class _enterMoSState extends State<enterMoS> {
   @override
   Widget build(BuildContext context) {
-  Damage damage = Damage(
+    Damage damage = Damage(
       widget.inputDamage.armorPiercing,
       widget.inputDamage.damageType,
       widget.inputDamage.damage,
@@ -323,50 +342,52 @@ class _enterMoSState extends State<enterMoS> {
       widget.inputDamage.range,
       widget.inputDamage.MoS,
       widget.inputDamage.fireMode,
-      widget.inputDamage.shotsFired);
+      widget.inputDamage.shotsFired,
+    );
 
     return Padding(
-        padding: const EdgeInsets.all(5),
-        child: Column(
-          children: [
-            Row(
-              children: <Widget>[
-                SizedBox(
-                  width: 55,
-                  child: TextField(
-                    keyboardType: TextInputType.numberWithOptions(signed: true),
-                    controller: TextEditingController.fromValue(
-                      TextEditingValue(
-                        text: damage.MoS.toString(),
-                        selection: TextSelection.collapsed(
-                            offset: damage.MoS.toString().length),
+      padding: const EdgeInsets.all(5),
+      child: Column(
+        children: [
+          Row(
+            children: <Widget>[
+              SizedBox(
+                width: 55,
+                child: TextField(
+                  keyboardType: TextInputType.numberWithOptions(signed: true),
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: damage.MoS.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: damage.MoS.toString().length,
                       ),
                     ),
-                    onChanged: (String input) {
-              (input.isEmpty || input == '-') ? {} : {
-                setState(() {
-                  
-                damage.MoS = int.parse(input);
-              widget.onChanged(damage);
-              
-                })
-              };  
-                    },
-                    decoration: const InputDecoration(
-                        enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white)),
-                        label: Text(
-                          'MoS',
-                          style: TextStyle(fontSize: 15),
-                        )),
+                  ),
+                  onChanged: (String input) {
+                    (input.isEmpty || input == '-')
+                        ? {}
+                        : {
+                            setState(() {
+                              damage.MoS = int.parse(input);
+                              widget.onChanged(damage);
+                            }),
+                          };
+                  },
+                  decoration: const InputDecoration(
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white),
+                    ),
+                    label: Text('MoS', style: TextStyle(fontSize: 15)),
                   ),
                 ),
-              ],
-            ),
-          ],
-        ));
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
 
-/*
+    /*
     return Row(
       children: <Widget>[
         SizedBox(
@@ -402,8 +423,11 @@ class _enterMoSState extends State<enterMoS> {
 }
 
 class enterRange extends StatelessWidget {
-  const enterRange(
-      {super.key, required this.onRangeChanged, required this.damage});
+  const enterRange({
+    super.key,
+    required this.onRangeChanged,
+    required this.damage,
+  });
 
   final Function onRangeChanged;
   final Damage damage;
@@ -411,39 +435,40 @@ class enterRange extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-        padding: const EdgeInsets.all(5),
-        child: Column(
-          children: [
-            Row(
-              children: <Widget>[
-                SizedBox(
-                  width: 35,
-                  child: TextField(
-                    controller: TextEditingController.fromValue(
-                      TextEditingValue(
-                        text: damage.range.toString(),
-                        selection: TextSelection.collapsed(
-                            offset: damage.range.toString().length),
+      padding: const EdgeInsets.all(5),
+      child: Column(
+        children: [
+          Row(
+            children: <Widget>[
+              SizedBox(
+                width: 35,
+                child: TextField(
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: damage.range.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: damage.range.toString().length,
                       ),
                     ),
-                    onChanged: (String input) {
-                      (input.isEmpty) ? input = '0' : {};
-                      damage.range = int.parse(input);
-                      onRangeChanged(damage);
-                    },
-                    decoration: const InputDecoration(
-                        enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white)),
-                        label: Text(
-                          'Range',
-                          style: TextStyle(fontSize: 15),
-                        )),
+                  ),
+                  onChanged: (String input) {
+                    (input.isEmpty) ? input = '0' : {};
+                    damage.range = int.parse(input);
+                    onRangeChanged(damage);
+                  },
+                  decoration: const InputDecoration(
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white),
+                    ),
+                    label: Text('Range', style: TextStyle(fontSize: 15)),
                   ),
                 ),
-              ],
-            ),
-          ],
-        ));
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -456,43 +481,41 @@ class enterDefenseTN extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-        padding: const EdgeInsets.all(5),
-        child: Column(
-          children: [
-            Row(
-              children: <Widget>[
-                SizedBox(
-                  width: 55,
-                  child: TextField(
-                    keyboardType: TextInputType.numberWithOptions(signed: true),
-                    controller: TextEditingController.fromValue(
-                      TextEditingValue(
-                        text: tn.toString(),
-                        selection: TextSelection.collapsed(
-                            offset: tn.toString().length),
+      padding: const EdgeInsets.all(5),
+      child: Column(
+        children: [
+          Row(
+            children: <Widget>[
+              SizedBox(
+                width: 55,
+                child: TextField(
+                  keyboardType: TextInputType.numberWithOptions(signed: true),
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: tn.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: tn.toString().length,
                       ),
                     ),
-                    onChanged: (String input) {
-                      (input.isEmpty || input == '-')
-                          ? {}
-                          : {
-                              tn = int.parse(input),
-                              onChanged(tn),
-                            };
-                    },
-                    decoration: const InputDecoration(
-                        enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white)),
-                        label: Text(
-                          'Def. Mod.',
-                          style: TextStyle(fontSize: 15),
-                        )),
+                  ),
+                  onChanged: (String input) {
+                    (input.isEmpty || input == '-')
+                        ? {}
+                        : {tn = int.parse(input), onChanged(tn)};
+                  },
+                  decoration: const InputDecoration(
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white),
+                    ),
+                    label: Text('Def. Mod.', style: TextStyle(fontSize: 15)),
                   ),
                 ),
-              ],
-            ),
-          ],
-        ));
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -505,39 +528,40 @@ class enterOwnTN extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-        padding: const EdgeInsets.all(5),
-        child: Column(
-          children: [
-            Row(
-              children: <Widget>[
-                SizedBox(
-                  width: 55,
-                  child: TextField(
-                    controller: TextEditingController.fromValue(
-                      TextEditingValue(
-                        text: tn.toString(),
-                        selection: TextSelection.collapsed(
-                            offset: tn.toString().length),
+      padding: const EdgeInsets.all(5),
+      child: Column(
+        children: [
+          Row(
+            children: <Widget>[
+              SizedBox(
+                width: 55,
+                child: TextField(
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: tn.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: tn.toString().length,
                       ),
                     ),
-                    onChanged: (String input) {
-                      (input.isEmpty) ? input = '0' : {};
-                      tn = int.parse(input);
-                      onChanged(tn);
-                    },
-                    decoration: const InputDecoration(
-                        enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white)),
-                        label: Text(
-                          'Def. Mod.',
-                          style: TextStyle(fontSize: 15),
-                        )),
+                  ),
+                  onChanged: (String input) {
+                    (input.isEmpty) ? input = '0' : {};
+                    tn = int.parse(input);
+                    onChanged(tn);
+                  },
+                  decoration: const InputDecoration(
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white),
+                    ),
+                    label: Text('Def. Mod.', style: TextStyle(fontSize: 15)),
                   ),
                 ),
-              ],
-            ),
-          ],
-        ));
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -557,15 +581,15 @@ class enterBurstDamage extends StatelessWidget {
   int shots;
   int shotsPerMeter;
 
-// burst ==> shots mod recoil, max shots == burst --> MoS --> extra damage op basis van shots // no careful aim, no aimed shot
-// single ==> no mod
-// controlled ==> 2/3 shots --> mod -1, aimed shot allowed, not carefull aim
-// suppression total shots mod recoil + -6 +#shots per meter max 5 shots // all targets passing throught during the turn
-//
+  // burst ==> shots mod recoil, max shots == burst --> MoS --> extra damage op basis van shots // no careful aim, no aimed shot
+  // single ==> no mod
+  // controlled ==> 2/3 shots --> mod -1, aimed shot allowed, not carefull aim
+  // suppression total shots mod recoil + -6 +#shots per meter max 5 shots // all targets passing throught during the turn
+  //
 
-// max == burstRating van het wapen of mode
-// shots, return
-// #shots per meter voor suppression return
+  // max == burstRating van het wapen of mode
+  // shots, return
+  // #shots per meter voor suppression return
   @override
   Widget build(BuildContext context) {
     int max = 0;
@@ -575,61 +599,66 @@ class enterBurstDamage extends StatelessWidget {
     (mode == 'Suppression') ? max = burstRating * 2 : {};
 
     return Padding(
-        padding: const EdgeInsets.all(5),
-        child: Column(
-          children: [
-            Row(
-              children: <Widget>[
+      padding: const EdgeInsets.all(5),
+      child: Column(
+        children: [
+          Row(
+            children: <Widget>[
+              SizedBox(
+                width: 60,
+                child: TextField(
+                  controller: TextEditingController.fromValue(
+                    TextEditingValue(
+                      text: shots.toString(),
+                      selection: TextSelection.collapsed(
+                        offset: shots.toString().length,
+                      ),
+                    ),
+                  ),
+                  onChanged: (input) {
+                    (input.isEmpty) ? input = '0' : {};
+                    shots = int.parse(input);
+                    (mode != 'Suppression') ? shotsPerMeter = 0 : {};
+                    onShotsChanged(shots, shotsPerMeter);
+                  },
+                  decoration: InputDecoration(
+                    label: Text(
+                      '# (Max $max)',
+                      style: const TextStyle(fontSize: 15),
+                    ),
+                  ),
+                ),
+              ),
+              if (mode == 'Suppression') ...[
                 SizedBox(
-                  width: 60,
+                  width: 70,
                   child: TextField(
                     controller: TextEditingController.fromValue(
                       TextEditingValue(
-                        text: shots.toString(),
+                        text: shotsPerMeter.toString(),
                         selection: TextSelection.collapsed(
-                            offset: shots.toString().length),
-                      ),
-                    ),
-                    onChanged: (input) {
-                      (input.isEmpty) ? input = '0' : {};
-                      shots = int.parse(input);
-                      (mode != 'Suppression') ? shotsPerMeter = 0 : {};
-                      onShotsChanged(shots, shotsPerMeter);
-                    },
-                    decoration: InputDecoration(
-                        label: Text(
-                      '# (Max $max)',
-                      style: const TextStyle(fontSize: 15),
-                    )),
-                  ),
-                ),
-                if (mode == 'Suppression') ...[
-                  SizedBox(
-                    width: 70,
-                    child: TextField(
-                      controller: TextEditingController.fromValue(
-                        TextEditingValue(
-                          text: shotsPerMeter.toString(),
-                          selection: TextSelection.collapsed(
-                              offset: shotsPerMeter.toString().length),
+                          offset: shotsPerMeter.toString().length,
                         ),
                       ),
-                      onChanged: (String input) {
-                        (input.isEmpty) ? input = '0' : {};
-                        shotsPerMeter = int.parse(input);
-                        onShotsChanged(shots, shotsPerMeter);
-                      },
-                      decoration: const InputDecoration(
-                          label: Text(
+                    ),
+                    onChanged: (String input) {
+                      (input.isEmpty) ? input = '0' : {};
+                      shotsPerMeter = int.parse(input);
+                      onShotsChanged(shots, shotsPerMeter);
+                    },
+                    decoration: const InputDecoration(
+                      label: Text(
                         'P/M (Max 5)',
                         style: TextStyle(fontSize: 15),
-                      )),
+                      ),
                     ),
                   ),
-                ],
+                ),
               ],
-            ),
-          ],
-        ));
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }

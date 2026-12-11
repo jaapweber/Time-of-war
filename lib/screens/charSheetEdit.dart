@@ -1,63 +1,73 @@
-// toevoegen Armor
-
 // ignore_for_file: file_names
 
-import 'dart:io';
 import 'dart:convert';
-
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:path_provider/path_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../widgets/addTrait.dart';
-import '../widgets/addBattleArmor.dart';
-import '../widgets/myCard.dart';
-import '../widgets/combatDataWidget.dart';
-import '../widgets/addArmor.dart';
-import '../widgets/addSkill.dart';
-import '../widgets/addWeapon.dart';
+import '../models/person.dart';
+import '../provider/persons_provider.dart';
 import '../utils/download_file.dart';
+import '../widgets/addArmor.dart';
+import '../widgets/addBattleArmor.dart';
+import '../widgets/addSkill.dart';
+import '../widgets/addTrait.dart';
+import '../widgets/addWeapon.dart';
+import '../widgets/armorsList.dart';
 import '../widgets/attributeBlock.dart';
+import '../widgets/combatDataWidget.dart';
+import '../widgets/myCard.dart';
 import '../widgets/skillsList.dart';
 import '../widgets/traitList.dart';
 import '../widgets/weaponDataTile.dart';
-import '../widgets/armorsList.dart';
-
-import '../models/person.dart';
-
-import '../provider/persons_provider.dart';
 
 class CharSheetEdit extends ConsumerStatefulWidget {
-  CharSheetEdit({super.key});
+  const CharSheetEdit({super.key});
 
-  final CounterStorage storage = CounterStorage();
   static const routeName = '/CharSheetEdit';
+
   @override
   ConsumerState<CharSheetEdit> createState() => CharSheetEditState();
 }
 
 class CharSheetEditState extends ConsumerState<CharSheetEdit> {
+  late TextEditingController _nameController;
+  bool _initialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      final personIndex = ModalRoute.of(context)!.settings.arguments as int;
+      final person = ref.read(personsNotifierProvider)[personIndex];
+      _nameController = TextEditingController(text: person.name ?? '');
+      _initialized = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  void _savePerson(int personIndex, Person person) {
+    ref.read(personsNotifierProvider.notifier).updatePerson(personIndex, person);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final personIndex = ModalRoute.of(context)?.settings.arguments as int;
-    Person person = ref.watch(personsNotifierProvider)[personIndex];
+    final personIndex = ModalRoute.of(context)!.settings.arguments as int;
+    final Person person = ref.watch(personsNotifierProvider)[personIndex];
 
     return Scaffold(
       appBar: AppBar(
         title: TextField(
           style: const TextStyle(fontSize: 15),
-          controller: TextEditingController.fromValue(
-            TextEditingValue(
-              text: person.name.toString(),
-              selection: TextSelection.collapsed(
-                offset: person.name.toString().length,
-              ),
-            ),
-          ),
+          controller: _nameController,
           onChanged: (input) {
-            (input.isEmpty) ? input = '-' : {};
-            person.name = (input);
+            person.name = input.isEmpty ? '-' : input;
+            _savePerson(personIndex, person);
           },
           decoration: const InputDecoration(
             isDense: true,
@@ -65,25 +75,17 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
           ),
         ),
         actions: <Widget>[
-          (kIsWeb)
-              ? TextButton(
-                  child: const Text(
-                    "Download",
-                    style: TextStyle(color: Colors.black),
-                  ),
-                  onPressed: () {
-                    var player = person.toJson();
-                    var data = jsonEncode(player);
-                    downloadTextFile(data, '${person.name}.txt');
-                  },
-                )
-              : IconButton(
-                  icon: const Icon(Icons.save),
-                  onPressed: () => {
-                    print('pressed'),
-                    widget.storage.writeCounter(person, context),
-                  },
-                ),
+          if (kIsWeb)
+            TextButton(
+              child: const Text(
+                'Export JSON',
+                style: TextStyle(color: Colors.black),
+              ),
+              onPressed: () {
+                final data = jsonEncode(person.toJson());
+                downloadTextFile(data, '${person.name ?? "character"}.json');
+              },
+            ),
         ],
       ),
       body: SingleChildScrollView(
@@ -99,16 +101,18 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AttributeBlockEdit(person: person),
+                AttributeBlockEdit(
+                  person: person,
+                  onAttributeChanged: () => _savePerson(personIndex, person),
+                ),
                 Column(
                   children: [
                     TraitsListEdit(
                       traits: person.traits,
                       personIndex: personIndex,
                       onTraitChanged: (traits) {
-                        setState(() {
-                          person.traits = traits;
-                        });
+                        person.traits = traits;
+                        _savePerson(personIndex, person);
                       },
                     ),
                     TextButton(
@@ -118,9 +122,8 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                           builder: (context) {
                             return addTrait(
                               onAddTrait: (value) {
-                                setState(() {
-                                  person.traits.add(value);
-                                });
+                                person.traits = [...person.traits, value];
+                                _savePerson(personIndex, person);
                               },
                             );
                           },
@@ -151,19 +154,13 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
               children: [
                 SizedBox(
                   width: MediaQuery.of(context).size.width * 0.60,
-                  child: Row(
-                    children: [
-                      armorsList(
-                        //personIndex: personIndex,
-                        armor: person.armor,
-                        title: 'Armor',
-                        onArmorChanged: (armor) {
-                          setState(() {
-                            person.armor = armor;
-                          });
-                        },
-                      ),
-                    ],
+                  child: armorsList(
+                    armor: person.armor,
+                    title: 'Armor',
+                    onArmorChanged: (armor) {
+                      person.armor = armor;
+                      _savePerson(personIndex, person);
+                    },
                   ),
                 ),
                 TextButton(
@@ -173,9 +170,8 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                       builder: (context) {
                         return AddArmor(
                           onAddArmor: (armor) {
-                            setState(() {
-                              person.armor.add(armor);
-                            });
+                            person.armor = [...person.armor, armor];
+                            _savePerson(personIndex, person);
                           },
                         );
                       },
@@ -191,9 +187,8 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                     person: person,
                     personIndex: personIndex,
                     onWeaponChanged: (weapons) {
-                      setState(() {
-                        person.weapons = weapons;
-                      });
+                      person.weapons = weapons;
+                      _savePerson(personIndex, person);
                     },
                   ),
                 ),
@@ -204,9 +199,8 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                       builder: (context) {
                         return addWeapon(
                           onAddWeapon: (weapon) {
-                            setState(() {
-                              person.weapons.add(weapon);
-                            });
+                            person.weapons = [...person.weapons, weapon];
+                            _savePerson(personIndex, person);
                           },
                         );
                       },
@@ -218,261 +212,14 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                 ),
               ],
             ),
-            // Apply Clan Mechwarrior Field type
-            Row(
-              children: [
-                TextButton(
-                  onPressed: () {
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Gunnery / \'Mech (Ballistic)',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Gunnery / \'Mech (Missile)',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Leadership',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Navigation',
-                          tn: 6,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Piloting',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Sensor Operations',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Tactics',
-                          tn: 8,
-                          personIndex: personIndex,
-                        );
-
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          tn: 7,
-                          skillName: 'Gunnery / \'Mech (Laser)',
-                          personIndex: personIndex,
-                        );
-                  },
-                  child: const Text('Apply Clan Mechwarrior field'),
-                ),
-                TextButton(
-                  onPressed: () {
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Gunnery / \'Mech (Ballistic)',
-                          tn: 8,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Gunnery / \'Mech (Missile)',
-                          tn: 8,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Leadership',
-                          tn: 8,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Navigation',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Piloting',
-                          tn: 8,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Sensor Operations',
-                          tn: 8,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Tactics',
-                          tn: 9,
-                          personIndex: personIndex,
-                        );
-
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          tn: 8,
-                          skillName: 'Gunnery / \'Mech (Laser)',
-                          personIndex: personIndex,
-                        );
-                  },
-                  child: const Text('Reset Clan Mechwarrior field'),
-                ),
-              ],
-            ),
-            // Apply Clan Elemental Field type
-            Row(
-              children: [
-                TextButton(
-                  onPressed: () {
-                    // Climbing Gunnery/Battlesuit Melee Weapons Piloting/Battlesuit Sensor Operations Small Arms Tactics/Infantry
-                    // Simple-Basic Skills receive a TN of 6, Simple-Advanced Skills get a TN of 7, Complex-Basic Skills have a TN of 7 and Complex-Advanced have TN 8.
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Gunnery / BA',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Climbing',
-                          tn: 6,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Meleen Weapons',
-                          tn: 6,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Small Arms',
-                          tn: 6,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Piloting',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Sensor Operations',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Tactics',
-                          tn: 8,
-                          personIndex: personIndex,
-                        );
-                  },
-                  child: const Text('Apply Clan Elemental field'),
-                ),
-                TextButton(
-                  onPressed: () {
-                    // Climbing Gunnery/Battlesuit Melee Weapons Piloting/Battlesuit Sensor Operations Small Arms Tactics/Infantry
-                    // Simple-Basic Skills receive a TN of 6, Simple-Advanced Skills get a TN of 7, Complex-Basic Skills have a TN of 7 and Complex-Advanced have TN 8.
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Gunnery / BA',
-                          tn: 8,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Climbing',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Meleen Weapons',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Small Arms',
-                          tn: 7,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Piloting',
-                          tn: 8,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Sensor Operations',
-                          tn: 8,
-                          personIndex: personIndex,
-                        );
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .changeTNSkill(
-                          skillName: 'Tactics',
-                          tn: 9,
-                          personIndex: personIndex,
-                        );
-                  },
-                  child: const Text('Reset Clan Elemental field'),
-                ),
-              ],
-            ),
             SizedBox(
               width: MediaQuery.of(context).size.width * 0.58,
               child: SkillsListEdit(
                 person: person,
                 personIndex: personIndex,
                 onSkillChanged: (value) {
-                  setState(() {
-                    person.skills = value;
-                  });
+                  person.skills = value;
+                  _savePerson(personIndex, person);
                 },
               ),
             ),
@@ -483,9 +230,8 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                   builder: (context) {
                     return addSkill(
                       onaddSkill: (value) {
-                        setState(() {
-                          person.skills.add(value);
-                        });
+                        person.skills = [...person.skills, value];
+                        _savePerson(personIndex, person);
                       },
                     );
                   },
@@ -499,8 +245,8 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                 Text(
                   (person.battleArmor != null &&
                           person.battleArmor?.name != null)
-                      ? "${person.battleArmor!.name!} - BAR: ${person.battleArmor!.armor[0].melee}/${person.battleArmor!.armor[0].ballistic}/${person.battleArmor!.armor[0].energy}/${person.battleArmor!.armor[0].explosive} - Integrity: ${person.battleArmor!.armor[0].integrity}"
-                      : "Select Battle Ammor",
+                      ? '${person.battleArmor!.name!} - BAR: ${person.battleArmor!.armor[0].melee}/${person.battleArmor!.armor[0].ballistic}/${person.battleArmor!.armor[0].energy}/${person.battleArmor!.armor[0].explosive} - Integrity: ${person.battleArmor!.armor[0].integrity}'
+                      : 'Select Battle Armor',
                 ),
                 'Battle Armor',
               ),
@@ -512,9 +258,8 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                   builder: (context) {
                     return addBattleArmor(
                       onAddArmor: (armor) {
-                        setState(() {
-                          person.battleArmor = armor;
-                        });
+                        person.battleArmor = armor;
+                        _savePerson(personIndex, person);
                       },
                     );
                   },
@@ -526,7 +271,7 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
             ),
             SizedBox(
               width: MediaQuery.of(context).size.width * 0.60,
-              child: myCard(mainbody(person), 'XP'),
+              child: myCard(_buildXpSummary(person), 'XP'),
             ),
           ],
         ),
@@ -539,72 +284,28 @@ int getSkillXp(int level, Person p) {
   bool slow = p.traits.any((element) => element.traitName == 'Slow Learner');
   bool fast = p.traits.any((element) => element.traitName == 'Fast Learner');
   double multiplier = 1.0;
-  (slow) ? multiplier = 1.1 : {};
-  (fast) ? multiplier = 0.9 : {};
+  if (slow) multiplier = 1.1;
+  if (fast) multiplier = 0.9;
 
-  if (level == 0) {
-    return (20 * multiplier).round();
-  }
-  if (level == 1) {
-    return (30 * multiplier).round();
-  }
-  if (level == 2) {
-    return (50 * multiplier).round();
-  }
-  if (level == 3) {
-    return (80 * multiplier).round();
-  }
-  if (level == 4) {
-    return (120 * multiplier).round();
-  }
-  if (level == 5) {
-    return (170 * multiplier).round();
-  }
-  if (level == 6) {
-    return (230 * multiplier).round();
-  }
-  if (level == 7) {
-    return (300 * multiplier).round();
-  }
-  if (level == 8) {
-    return (380 * multiplier).round();
-  }
-  if (level == 9) {
-    return (470 * multiplier).round();
-  }
-  if (level == 10) {
-    return (570 * multiplier).round();
-  }
-  return 0;
+  const baseXp = [20, 30, 50, 80, 120, 170, 230, 300, 380, 470, 570];
+  if (level < 0 || level >= baseXp.length) return 0;
+  return (baseXp[level] * multiplier).round();
 }
 
-Widget mainbody(Person p) {
-  int attxp = 0;
-  int traitxp = 0;
-  int skillxp = 0;
-  int t = 0;
-  int a = 0;
-  int s = 0;
-  while (p.traits.length > t) {
-    if (p.traits[t].traitValue != null) {
-      traitxp = traitxp + (p.traits[t].traitValue! * 100);
-    }
-    t++;
-  }
-
-  while (p.skills.length > s) {
-    if (p.skills[s].skillLevel != null) {
-      skillxp = skillxp + getSkillXp(p.skills[s].skillLevel!, p);
-    }
-    s++;
-  }
-
-  while (p.attributes.length > a) {
-    attxp = attxp + (p.attributes[a].statValue * 100);
-    a++;
-  }
+Widget _buildXpSummary(Person p) {
+  int attxp = p.attributes.fold(0, (sum, stat) => sum + (stat.statValue * 100));
+  int traitxp = p.traits.fold(
+    0,
+    (sum, trait) => sum + ((trait.traitValue ?? 0) * 100),
+  );
+  int skillxp = p.skills.fold(
+    0,
+    (sum, skill) =>
+        sum + (skill.skillLevel != null ? getSkillXp(skill.skillLevel!, p) : 0),
+  );
 
   return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text('Attributes: $attxp'),
       Text('Trait: $traitxp'),
@@ -612,63 +313,4 @@ Widget mainbody(Person p) {
       Text('Total XP: ${skillxp + traitxp + attxp}'),
     ],
   );
-}
-
-class CounterStorage {
-  List<Person> players = [];
-  String fileName = 'defaultchar';
-
-  Future<String> get _localPath async {
-    final directory = await getApplicationDocumentsDirectory();
-
-    return directory.path;
-  }
-
-  Future<File> get _localFile async {
-    final path = await _localPath;
-
-    return File('$path/$fileName.txt');
-  }
-
-  Future<String> readCounter() async {
-    try {
-      final file = await _localFile;
-
-      // Read the file
-      final contents = await file.readAsString();
-
-      return contents;
-    } catch (e) {
-      // If encountering an error, return 0
-      print('error');
-      return '0';
-    }
-  }
-
-  //Future<File>
-  Future<void> writeCounter(Person p1, BuildContext context) async {
-    (p1.name != null) ? fileName = p1.name! : {};
-    String path = await _localPath;
-    final file = await _localFile;
-    var player = p1.toJson();
-    //players.add(p1);
-    //print(players[0].name);
-    //players //convert list data  to json
-    //    .map(
-    //     (player) => player.toJson(),
-    //    )
-    //    .toList();
-
-    file.writeAsStringSync(
-      jsonEncode(player),
-    ); //write (the whole list) to json file
-
-    showDialog(
-      context: context,
-      builder: (context) =>
-          AlertDialog(title: const Text('File location'), content: Text(path)),
-    );
-  }
-  // Write the file
-  //return file.writeAsString('${p1.name}');
 }
