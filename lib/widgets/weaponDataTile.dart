@@ -17,11 +17,7 @@ import '../screens/ranged.dart';
 import 'myCard.dart';
 
 class MeleeWeaponDataTile extends ConsumerWidget {
-  int personIndex;
-
-  int maLink = 0;
-  int strDam = 0;
-  int matn = 0;
+  final int personIndex;
 
   MeleeWeaponDataTile({super.key, required this.personIndex});
 
@@ -29,9 +25,13 @@ class MeleeWeaponDataTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     Person person = ref.watch(personsNotifierProvider)[personIndex];
 
-// Get Martial Arts info:
-    int maIndex = person.skills
-        .indexWhere((element) => element.skillName == 'Martial Arts');
+    // Get Martial Arts info:
+    int maIndex = person.skills.indexWhere(
+      (element) => element.skillName == 'Martial Arts',
+    );
+    int maLink = 0;
+    int strDam = 0;
+    int matn = 0;
 
     if (maIndex != -1) {
       String? maLink2 = person.skills[maIndex].link2;
@@ -39,8 +39,8 @@ class MeleeWeaponDataTile extends ConsumerWidget {
       int linkMod2 = 0;
       (person.skills[maIndex].link2 != null)
           ? linkMod2 = ref
-              .read(personsNotifierProvider.notifier)
-              .getAttributeModifier(maLink2!, person)
+                .read(personsNotifierProvider.notifier)
+                .getAttributeModifier(maLink2!, person)
           : linkMod2 = 0;
       int linkMod1 = ref
           .read(personsNotifierProvider.notifier)
@@ -55,20 +55,25 @@ class MeleeWeaponDataTile extends ConsumerWidget {
     return Stack(
       children: [
         Padding(
-          padding:
-              const EdgeInsets.only(left: 0.0, top: 10, bottom: 7, right: 5),
+          padding: const EdgeInsets.only(
+            left: 0.0,
+            top: 10,
+            bottom: 7,
+            right: 5,
+          ),
           child: Card(
             shape: BeveledRectangleBorder(
               //<-- 2. SEE HERE
-              side: const BorderSide(
-                color: Colors.black87,
-                width: 1,
-              ),
+              side: const BorderSide(color: Colors.black87, width: 1),
               borderRadius: BorderRadius.circular(20.0),
             ),
             child: Padding(
               padding: const EdgeInsets.only(
-                  left: 20.0, top: 25, bottom: 7, right: 5),
+                left: 20.0,
+                top: 25,
+                bottom: 7,
+                right: 5,
+              ),
               child: Column(
                 children: [
                   Row(
@@ -101,22 +106,24 @@ class MeleeWeaponDataTile extends ConsumerWidget {
                       int skillint = 0;
                       int tn = 0;
                       String skillLevel;
-                      Skill mySkill =
-                          findSkillFromData(person.weapons[index].weaponSkill);
+                      Skill mySkill = findSkillFromData(
+                        person.weapons[index].weaponSkill,
+                      );
 
-                      int skillIndex = person.skills.indexWhere((element) =>
-                          element.skillName ==
-                          person.weapons[index].weaponSkill);
+                      int skillIndex = person.skills.indexWhere(
+                        (element) =>
+                            element.skillName ==
+                            person.weapons[index].weaponSkill,
+                      );
 
                       (skillIndex == -1)
                           ? skillint = -1
                           : (person.skills[skillIndex].skillLevel == null)
-                              ? skillint = 0
-                              : {
-                                  skillint =
-                                      person.skills[skillIndex].skillLevel!,
-                                  tn = person.skills[skillIndex].targetNumber
-                                };
+                          ? skillint = 0
+                          : {
+                              skillint = person.skills[skillIndex].skillLevel!,
+                              tn = person.skills[skillIndex].targetNumber,
+                            };
                       String link1 = mySkill.link1;
                       String? link2 = mySkill.link2;
                       int linkModifier1 = ref
@@ -125,8 +132,8 @@ class MeleeWeaponDataTile extends ConsumerWidget {
                       int linkModifier2 = 0;
                       (link2 != null)
                           ? linkModifier2 = ref
-                              .read(personsNotifierProvider.notifier)
-                              .getAttributeModifier(link2, person)
+                                .read(personsNotifierProvider.notifier)
+                                .getAttributeModifier(link2, person)
                           : linkModifier2 = 0;
                       int link = linkModifier1 + linkModifier2;
                       (skillint == -1)
@@ -138,18 +145,21 @@ class MeleeWeaponDataTile extends ConsumerWidget {
                                     null ||
                                 person.skills[skillIndex].specialisation ==
                                     ''); // Skill is specialised
-                        bool usesSpecSkill = (person
-                                .skills[skillIndex].specialisation ==
-                            person.weapons[index]
-                                .weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
+                        bool usesSpecSkill =
+                            (person.skills[skillIndex].specialisation ==
+                            person.weapons[index].weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
                         (hasSpecSkill)
                             ? (usesSpecSkill)
-                                ? skillint = skillint + 1
-                                : skillint = skillint - 1
+                                  ? skillint = skillint + 1
+                                  : skillint = skillint - 1
                             : {};
                       }
 
-                      return Ink(color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,key: ValueKey(index),
+                      return Ink(
+                        color: (index % 2 == 0)
+                            ? Colors.grey[200]
+                            : Colors.white,
+                        key: ValueKey(index),
                         child: Row(
                           children: <Widget>[
                             SizedBox(
@@ -167,20 +177,25 @@ class MeleeWeaponDataTile extends ConsumerWidget {
                                   : Text(link.toString()),
                             ),
                             SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.05,
-                                child: Row(
-                                  children: [
-                                    Text(person.weapons[index].armorPiercing
-                                        .toString()),
-                                    Text(person.weapons[index].damageType),
-                                    Text(
-                                        '/${person.weapons[index].damage.toString()}'),
-                                    (person.weapons[index].damageEffect != null)
-                                        ? Text(
-                                            person.weapons[index].damageEffect!)
-                                        : const Text(''),
-                                  ],
-                                )),
+                              width: MediaQuery.of(context).size.width * 0.05,
+                              child: Row(
+                                children: [
+                                  Text(
+                                    person.weapons[index].armorPiercing
+                                        .toString(),
+                                  ),
+                                  Text(person.weapons[index].damageType),
+                                  Text(
+                                    '/${person.weapons[index].damage.toString()}',
+                                  ),
+                                  (person.weapons[index].damageEffect != null)
+                                      ? Text(
+                                          person.weapons[index].damageEffect!,
+                                        )
+                                      : const Text(''),
+                                ],
+                              ),
+                            ),
                             SizedBox(
                               width: MediaQuery.of(context).size.width * 0.12,
                               child: Text('$tn'),
@@ -199,9 +214,11 @@ class MeleeWeaponDataTile extends ConsumerWidget {
                         ),
                         SizedBox(
                           width: MediaQuery.of(context).size.width * 0.05,
-                          child: Text((person.skills[maIndex].skillLevel! >= 0)
-                              ? '+${person.skills[maIndex].skillLevel}'
-                              : person.skills[maIndex].skillLevel.toString()),
+                          child: Text(
+                            (person.skills[maIndex].skillLevel! >= 0)
+                                ? '+${person.skills[maIndex].skillLevel}'
+                                : person.skills[maIndex].skillLevel.toString(),
+                          ),
                         ),
                         SizedBox(
                           width: MediaQuery.of(context).size.width * 0.03,
@@ -227,20 +244,12 @@ class MeleeWeaponDataTile extends ConsumerWidget {
           color: Colors.black,
           shape: BeveledRectangleBorder(
             //<-- 2. SEE HERE
-            side: const BorderSide(
-              color: Colors.black87,
-              width: 1,
-            ),
+            side: const BorderSide(color: Colors.black87, width: 1),
             borderRadius: BorderRadius.circular(10.0),
           ),
           child: const Padding(
             padding: EdgeInsets.only(left: 20.0, top: 7, bottom: 7, right: 20),
-            child: Text(
-              'Weapons',
-              style: TextStyle(
-                color: Colors.white,
-              ),
-            ),
+            child: Text('Weapons', style: TextStyle(color: Colors.white)),
           ),
         ),
       ],
@@ -257,138 +266,141 @@ class WeaponDataTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     Person person = ref.watch(personsNotifierProvider)[personIndex];
     return GestureDetector(
-        onTap: () {
-          Navigator.of(context).pushNamed(
-            RangedCombatFire.routeName,
-            arguments: personIndex,
-          );
-        },
-        child: myCard(
-            Column(
-              children: [
-                const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    SizedBox(
-                      width: 250, //MediaQuery.of(context).size.width * 0.17,
-                      child: Text("Weapon"),
-                    ),
-                    SizedBox(
-                      width: 70, //MediaQuery.of(context).size.width * 0.05,
-                      child: Text("Modifier"),
-                    ),
-                    SizedBox(
-                      width: 50, //MediaQuery.of(context).size.width * 0.03,
-                      child: Text("Link"),
-                    ),
-                    SizedBox(
-                      width: 70, //MediaQuery.of(context).size.width * 0.05,
-                      child: Text("AP/BD"),
-                    ),
-                    SizedBox(
-                      width: 150, //MediaQuery.of(context).size.width * 0.12,
-                      child: Text('Range'),
-                    ),
-                  ],
+      onTap: () {
+        Navigator.of(context)
+            .pushNamed(RangedCombatFire.routeName, arguments: personIndex);
+      },
+      child: myCard(
+        Column(
+          children: [
+            const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SizedBox(
+                  width: 250, //MediaQuery.of(context).size.width * 0.17,
+                  child: Text("Weapon"),
                 ),
-                ColumnBuilder(
-                  itemCount: person.weapons.length,
-                  itemBuilder: (BuildContext ctxt, int index) {
-                    int skillint = 0;
-                    String skillLevel;
-                    Skill mySkill =
-                        findSkillFromData(person.weapons[index].weaponSkill);
-
-                    int skillIndex = person.skills.indexWhere((element) =>
-                        element.skillName == person.weapons[index].weaponSkill);
-
-                    (skillIndex == -1)
-                        ? skillint = -1
-                        : (person.skills[skillIndex].skillLevel == null)
-                            ? skillint = 0
-                            : skillint = person.skills[skillIndex].skillLevel!;
-                    String link1 = mySkill.link1;
-                    String? link2 = mySkill.link2;
-                    int linkModifier1 = ref
-                        .read(personsNotifierProvider.notifier)
-                        .getAttributeModifier(link1, person);
-                    int linkModifier2 = 0;
-                    (link2 != null)
-                        ? linkModifier2 = ref
-                            .read(personsNotifierProvider.notifier)
-                            .getAttributeModifier(link2, person)
-                        : linkModifier2 = 0;
-                    int link = linkModifier1 + linkModifier2;
-                    (skillint == -1)
-                        ? skillLevel = 'No skill'
-                        : skillLevel = '+$skillint';
-                    if (skillint != -1) {
-                      bool hasSpecSkill =
-                          !(person.skills[skillIndex].specialisation == null ||
-                              person.skills[skillIndex].specialisation ==
-                                  ''); // Skill is specialised
-                      bool usesSpecSkill = (person
-                              .skills[skillIndex].specialisation ==
-                          person.weapons[index]
-                              .weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
-                      (hasSpecSkill)
-                          ? (usesSpecSkill)
-                              ? skillint = skillint + 1
-                              : skillint = skillint - 1
-                          : {};
-                    }
-
-                    return Ink(color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,key: ValueKey(index),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: <Widget>[
-                          SizedBox(
-                            width:
-                                250, //MediaQuery.of(context).size.width * 0.17,
-                            child: Text(person.weapons[index].weaponName),
-                          ),
-                          SizedBox(
-                            width: 70, //MediaQuery.of(context).size.width * 0.05,
-                            child: Text('$skillLevel '),
-                          ),
-                          SizedBox(
-                            width: 50, //MediaQuery.of(context).size.width * 0.03,
-                            child: (link >= 0)
-                                ? Text('+$link')
-                                : Text(link.toString()),
-                          ),
-                          SizedBox(
-                              width:
-                                  70, // MediaQuery.of(context).size.width * 0.05,
-                              child: Row(
-                                children: [
-                                  Text(person.weapons[index].armorPiercing
-                                      .toString()),
-                                  Text(person.weapons[index].damageType),
-                                  Text(
-                                      '/${person.weapons[index].damage.toString()}'),
-                                  (person.weapons[index].damageEffect != null)
-                                      ? Text(person.weapons[index].damageEffect!)
-                                      : const Text(''),
-                                ],
-                              )),
-                          SizedBox(
-                            width:
-                                150, //MediaQuery.of(context).size.width * 0.12,
-                            child: (person.weapons[index].rangeMedium != null)
-                                ? Text(
-                                    '[ ${person.weapons[index].rangeShort} / ${person.weapons[index].rangeMedium} / ${person.weapons[index].rangeLong} / ${person.weapons[index].rangeExtreme} ]')
-                                : const Text('[ Melee ]'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                SizedBox(
+                  width: 70, //MediaQuery.of(context).size.width * 0.05,
+                  child: Text("Modifier"),
+                ),
+                SizedBox(
+                  width: 50, //MediaQuery.of(context).size.width * 0.03,
+                  child: Text("Link"),
+                ),
+                SizedBox(
+                  width: 70, //MediaQuery.of(context).size.width * 0.05,
+                  child: Text("AP/BD"),
+                ),
+                SizedBox(
+                  width: 150, //MediaQuery.of(context).size.width * 0.12,
+                  child: Text('Range'),
                 ),
               ],
             ),
-            'Weapons'));
+            ColumnBuilder(
+              itemCount: person.weapons.length,
+              itemBuilder: (BuildContext ctxt, int index) {
+                int skillint = 0;
+                String skillLevel;
+                Skill mySkill = findSkillFromData(
+                  person.weapons[index].weaponSkill,
+                );
+
+                int skillIndex = person.skills.indexWhere(
+                  (element) =>
+                      element.skillName == person.weapons[index].weaponSkill,
+                );
+
+                (skillIndex == -1)
+                    ? skillint = -1
+                    : (person.skills[skillIndex].skillLevel == null)
+                    ? skillint = 0
+                    : skillint = person.skills[skillIndex].skillLevel!;
+                String link1 = mySkill.link1;
+                String? link2 = mySkill.link2;
+                int linkModifier1 = ref
+                    .read(personsNotifierProvider.notifier)
+                    .getAttributeModifier(link1, person);
+                int linkModifier2 = 0;
+                (link2 != null)
+                    ? linkModifier2 = ref
+                          .read(personsNotifierProvider.notifier)
+                          .getAttributeModifier(link2, person)
+                    : linkModifier2 = 0;
+                int link = linkModifier1 + linkModifier2;
+                (skillint == -1)
+                    ? skillLevel = 'No skill'
+                    : skillLevel = '+$skillint';
+                if (skillint != -1) {
+                  bool hasSpecSkill =
+                      !(person.skills[skillIndex].specialisation == null ||
+                          person.skills[skillIndex].specialisation ==
+                              ''); // Skill is specialised
+                  bool usesSpecSkill =
+                      (person.skills[skillIndex].specialisation ==
+                      person.weapons[index].weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
+                  (hasSpecSkill)
+                      ? (usesSpecSkill)
+                            ? skillint = skillint + 1
+                            : skillint = skillint - 1
+                      : {};
+                }
+
+                return Ink(
+                  color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,
+                  key: ValueKey(index),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: <Widget>[
+                      SizedBox(
+                        width: 250, //MediaQuery.of(context).size.width * 0.17,
+                        child: Text(person.weapons[index].weaponName),
+                      ),
+                      SizedBox(
+                        width: 70, //MediaQuery.of(context).size.width * 0.05,
+                        child: Text('$skillLevel '),
+                      ),
+                      SizedBox(
+                        width: 50, //MediaQuery.of(context).size.width * 0.03,
+                        child: (link >= 0)
+                            ? Text('+$link')
+                            : Text(link.toString()),
+                      ),
+                      SizedBox(
+                        width: 70, // MediaQuery.of(context).size.width * 0.05,
+                        child: Row(
+                          children: [
+                            Text(
+                              person.weapons[index].armorPiercing.toString(),
+                            ),
+                            Text(person.weapons[index].damageType),
+                            Text('/${person.weapons[index].damage.toString()}'),
+                            (person.weapons[index].damageEffect != null)
+                                ? Text(person.weapons[index].damageEffect!)
+                                : const Text(''),
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        width: 150, //MediaQuery.of(context).size.width * 0.12,
+                        child: (person.weapons[index].rangeMedium != null)
+                            ? Text(
+                                '[ ${person.weapons[index].rangeShort} / ${person.weapons[index].rangeMedium} / ${person.weapons[index].rangeLong} / ${person.weapons[index].rangeExtreme} ]',
+                              )
+                            : const Text('[ Melee ]'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        'Weapons',
+      ),
+    );
   }
 }
 
@@ -401,124 +413,127 @@ class WeaponDataTileMedium extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     Person person = ref.watch(personsNotifierProvider)[personIndex];
     return GestureDetector(
-        onTap: () {
-          Navigator.of(context).pushNamed(
-            RangedCombatFire.routeName,
-            arguments: personIndex,
-          );
-        },
-        child: myCard(
-            Column(
-              children: [
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    SizedBox(
-                      width: 250, //MediaQuery.of(context).size.width * 0.17,
-                      child: Text("Weapon"),
-                    ),
-                    SizedBox(
-                      width: 70, //MediaQuery.of(context).size.width * 0.05,
-                      child: Text("Roll"),
-                    ),
-                    SizedBox(
-                      width: 150, //MediaQuery.of(context).size.width * 0.12,
-                      child: Text('Range'),
-                    ),
-                  ],
+      onTap: () {
+        Navigator.of(context)
+            .pushNamed(RangedCombatFire.routeName, arguments: personIndex);
+      },
+      child: myCard(
+        Column(
+          children: [
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SizedBox(
+                  width: 250, //MediaQuery.of(context).size.width * 0.17,
+                  child: Text("Weapon"),
                 ),
-                ColumnBuilder(
-                  itemCount: person.weapons.length,
-                  itemBuilder: (BuildContext ctxt, int index) {
-                    int skillint = 0;
-                    String skillLevel;
-                    Skill mySkill =
-                        findSkillFromData(person.weapons[index].weaponSkill);
-
-                    int skillIndex = person.skills.indexWhere((element) =>
-                        element.skillName == person.weapons[index].weaponSkill);
-
-                    (skillIndex == -1)
-                        ? skillint = -1
-                        : (person.skills[skillIndex].skillLevel == null)
-                            ? skillint = 0
-                            : skillint = person.skills[skillIndex].skillLevel!;
-                    String link1 = mySkill.link1;
-                    String? link2 = mySkill.link2;
-                    int linkModifier1 = ref
-                        .read(personsNotifierProvider.notifier)
-                        .getAttributeModifier(link1, person);
-                    int linkModifier2 = 0;
-                    (link2 != null)
-                        ? linkModifier2 = ref
-                            .read(personsNotifierProvider.notifier)
-                            .getAttributeModifier(link2, person)
-                        : linkModifier2 = 0;
-                    int link = linkModifier1 + linkModifier2;
-                    (skillint == -1)
-                        ? skillLevel = '3D6'
-                        : skillLevel = '+$skillint';
-                    if (skillint != -1) {
-                      bool hasSpecSkill =
-                          !(person.skills[skillIndex].specialisation == null ||
-                              person.skills[skillIndex].specialisation ==
-                                  ''); // Skill is specialised
-                      bool usesSpecSkill = (person
-                              .skills[skillIndex].specialisation ==
-                          person.weapons[index]
-                              .weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
-                      (hasSpecSkill)
-                          ? (usesSpecSkill)
-                              ? skillint = skillint + 1
-                              : skillint = skillint - 1
-                          : {};
-                    }
-                    String roll = '';
-                    int temp;
-                    if (skillint == -1 && link == 0) {
-                      roll = '3D6';
-                    }
-                    if (skillint == -1 && link < 0) {
-                      roll = '3D6 $link';
-                    }
-                    if (skillint == -1 && link > 0) {
-                      roll = '3D6 +$link';
-                    }
-                    if (skillint != -1) {
-                      roll = '+${link + skillint}';
-                    }
-
-                    return Ink(color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,key: ValueKey(index),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: <Widget>[
-                          SizedBox(
-                            width:
-                                250, //MediaQuery.of(context).size.width * 0.17,
-                            child: Text(person.weapons[index].weaponName),
-                          ),
-                          SizedBox(
-                            width: 70, //MediaQuery.of(context).size.width * 0.05,
-                            child: Text(roll),
-                          ),
-                          SizedBox(
-                            width:
-                                150, //MediaQuery.of(context).size.width * 0.12,
-                            child: (person.weapons[index].rangeMedium != null)
-                                ? Text(
-                                    '[ ${person.weapons[index].rangeShort} / ${person.weapons[index].rangeMedium} / ${person.weapons[index].rangeLong} / ${person.weapons[index].rangeExtreme} ]')
-                                : const Text('[ Melee ]'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                SizedBox(
+                  width: 70, //MediaQuery.of(context).size.width * 0.05,
+                  child: Text("Roll"),
+                ),
+                SizedBox(
+                  width: 150, //MediaQuery.of(context).size.width * 0.12,
+                  child: Text('Range'),
                 ),
               ],
             ),
-            'Weapons'));
+            ColumnBuilder(
+              itemCount: person.weapons.length,
+              itemBuilder: (BuildContext ctxt, int index) {
+                int skillint = 0;
+                String skillLevel;
+                Skill mySkill = findSkillFromData(
+                  person.weapons[index].weaponSkill,
+                );
+
+                int skillIndex = person.skills.indexWhere(
+                  (element) =>
+                      element.skillName == person.weapons[index].weaponSkill,
+                );
+
+                (skillIndex == -1)
+                    ? skillint = -1
+                    : (person.skills[skillIndex].skillLevel == null)
+                    ? skillint = 0
+                    : skillint = person.skills[skillIndex].skillLevel!;
+                String link1 = mySkill.link1;
+                String? link2 = mySkill.link2;
+                int linkModifier1 = ref
+                    .read(personsNotifierProvider.notifier)
+                    .getAttributeModifier(link1, person);
+                int linkModifier2 = 0;
+                (link2 != null)
+                    ? linkModifier2 = ref
+                          .read(personsNotifierProvider.notifier)
+                          .getAttributeModifier(link2, person)
+                    : linkModifier2 = 0;
+                int link = linkModifier1 + linkModifier2;
+                (skillint == -1)
+                    ? skillLevel = '3D6'
+                    : skillLevel = '+$skillint';
+                if (skillint != -1) {
+                  bool hasSpecSkill =
+                      !(person.skills[skillIndex].specialisation == null ||
+                          person.skills[skillIndex].specialisation ==
+                              ''); // Skill is specialised
+                  bool usesSpecSkill =
+                      (person.skills[skillIndex].specialisation ==
+                      person.weapons[index].weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
+                  (hasSpecSkill)
+                      ? (usesSpecSkill)
+                            ? skillint = skillint + 1
+                            : skillint = skillint - 1
+                      : {};
+                }
+                String roll = '';
+                int temp;
+                if (skillint == -1 && link == 0) {
+                  roll = '3D6';
+                }
+                if (skillint == -1 && link < 0) {
+                  roll = '3D6 $link';
+                }
+                if (skillint == -1 && link > 0) {
+                  roll = '3D6 +$link';
+                }
+                if (skillint != -1) {
+                  roll = '+${link + skillint}';
+                }
+
+                return Ink(
+                  color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,
+                  key: ValueKey(index),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: <Widget>[
+                      SizedBox(
+                        width: 250, //MediaQuery.of(context).size.width * 0.17,
+                        child: Text(person.weapons[index].weaponName),
+                      ),
+                      SizedBox(
+                        width: 70, //MediaQuery.of(context).size.width * 0.05,
+                        child: Text(roll),
+                      ),
+                      SizedBox(
+                        width: 150, //MediaQuery.of(context).size.width * 0.12,
+                        child: (person.weapons[index].rangeMedium != null)
+                            ? Text(
+                                '[ ${person.weapons[index].rangeShort} / ${person.weapons[index].rangeMedium} / ${person.weapons[index].rangeLong} / ${person.weapons[index].rangeExtreme} ]',
+                              )
+                            : const Text('[ Melee ]'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        'Weapons',
+      ),
+    );
   }
 }
 
@@ -532,49 +547,51 @@ class WeaponDataTileSmall extends ConsumerWidget {
     Person person = ref.watch(personsNotifierProvider)[personIndex];
     return GestureDetector(
       onTap: () {
-        Navigator.of(context).pushNamed(
-          RangedCombatFire.routeName,
-          arguments: personIndex,
-        );
+        Navigator.of(context)
+            .pushNamed(RangedCombatFire.routeName, arguments: personIndex);
       },
       child: myCard(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  SizedBox(width: 200, child: Text("Weapon")),
-                  Text('Range'),
-                ],
-              ),
-              ColumnBuilder(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                itemCount: person.weapons.length,
-                itemBuilder: (BuildContext ctxt, int index) {
-                  return Ink(color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,key: ValueKey(index),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                            width: 200,
-                            child: Text(person.weapons[index].weaponName)),
-                        (person.weapons[index].rangeMedium != null)
-                            ? Text(
-                                '[${person.weapons[index].rangeShort}/${person.weapons[index].rangeMedium}/${person.weapons[index].rangeLong}/${person.weapons[index].rangeExtreme}]')
-                            : const Text('[ Melee ]'),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-          'Weapons'),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SizedBox(width: 200, child: Text("Weapon")),
+                Text('Range'),
+              ],
+            ),
+            ColumnBuilder(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              itemCount: person.weapons.length,
+              itemBuilder: (BuildContext ctxt, int index) {
+                return Ink(
+                  color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,
+                  key: ValueKey(index),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 200,
+                        child: Text(person.weapons[index].weaponName),
+                      ),
+                      (person.weapons[index].rangeMedium != null)
+                          ? Text(
+                              '[${person.weapons[index].rangeShort}/${person.weapons[index].rangeMedium}/${person.weapons[index].rangeLong}/${person.weapons[index].rangeExtreme}]',
+                            )
+                          : const Text('[ Melee ]'),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        'Weapons',
+      ),
     );
   }
 }
-
 
 class WeaponDataTileXSmall extends ConsumerWidget {
   int personIndex;
@@ -586,50 +603,54 @@ class WeaponDataTileXSmall extends ConsumerWidget {
     Person person = ref.watch(personsNotifierProvider)[personIndex];
     return GestureDetector(
       onTap: () {
-        Navigator.of(context).pushNamed(
-          RangedCombatFire
-.routeName,
-          arguments: personIndex,
-        );
+        Navigator.of(context)
+            .pushNamed(RangedCombatFire.routeName, arguments: personIndex);
       },
       child: myCard(
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  SizedBox(width: 150, child: Text("Weapon")),
-                  Text('Range', overflow: TextOverflow.ellipsis,),
-                ],
-              ),
-              ColumnBuilder(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                itemCount: person.weapons.length,
-                itemBuilder: (BuildContext ctxt, int index) {
-                  return Ink(color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,key: ValueKey(index),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                            width: 150,
-                            child: Text(person.weapons[index].weaponName, overflow: TextOverflow.ellipsis,),),
-                        (person.weapons[index].rangeMedium != null)
-                            ? Text(
-                                '[${person.weapons[index].rangeShort}/${person.weapons[index].rangeMedium}/${person.weapons[index].rangeLong}/${person.weapons[index].rangeExtreme}]')
-                            : const Text('[ Melee ]'),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-          'Weapons'),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SizedBox(width: 150, child: Text("Weapon")),
+                Text('Range', overflow: TextOverflow.ellipsis),
+              ],
+            ),
+            ColumnBuilder(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              itemCount: person.weapons.length,
+              itemBuilder: (BuildContext ctxt, int index) {
+                return Ink(
+                  color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,
+                  key: ValueKey(index),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 150,
+                        child: Text(
+                          person.weapons[index].weaponName,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      (person.weapons[index].rangeMedium != null)
+                          ? Text(
+                              '[${person.weapons[index].rangeShort}/${person.weapons[index].rangeMedium}/${person.weapons[index].rangeLong}/${person.weapons[index].rangeExtreme}]',
+                            )
+                          : const Text('[ Melee ]'),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        'Weapons',
+      ),
     );
   }
 }
-
 
 class WeaponDataTileEdit extends ConsumerStatefulWidget {
   int personIndex;
@@ -648,31 +669,30 @@ class WeaponDataTileEdit extends ConsumerStatefulWidget {
 }
 
 class WeaponDataTileEditState extends ConsumerState<WeaponDataTileEdit> {
-  void remove(
-    int index,
-  ) =>
-      setState(() {
-        widget.person.weapons.removeAt(index);
-        widget.onWeaponChanged(widget.person.weapons);
-      });
+  void remove(int index) => setState(() {
+    widget.person.weapons.removeAt(index);
+    widget.onWeaponChanged(widget.person.weapons);
+  });
 
-  Widget weaponTile(
-      {required Person person,
-      required int personIndex,
-      required int index,
-      required BuildContext context}) {
+  Widget weaponTile({
+    required Person person,
+    required int personIndex,
+    required int index,
+    required BuildContext context,
+  }) {
     int skillint = 0;
     String skillLevel;
     Skill mySkill = findSkillFromData(person.weapons[index].weaponSkill);
 
     int skillIndex = person.skills.indexWhere(
-        (element) => element.skillName == person.weapons[index].weaponSkill);
+      (element) => element.skillName == person.weapons[index].weaponSkill,
+    );
 
     (skillIndex == -1)
         ? skillint = -1
         : (person.skills[skillIndex].skillLevel == null)
-            ? skillint = 0
-            : skillint = person.skills[skillIndex].skillLevel!;
+        ? skillint = 0
+        : skillint = person.skills[skillIndex].skillLevel!;
     String link1 = mySkill.link1;
     String? link2 = mySkill.link2;
     int linkModifier1 = ref
@@ -681,26 +701,29 @@ class WeaponDataTileEditState extends ConsumerState<WeaponDataTileEdit> {
     int linkModifier2 = 0;
     (link2 != null)
         ? linkModifier2 = ref
-            .read(personsNotifierProvider.notifier)
-            .getAttributeModifier(link2, person)
+              .read(personsNotifierProvider.notifier)
+              .getAttributeModifier(link2, person)
         : linkModifier2 = 0;
     int link = linkModifier1 + linkModifier2;
     (skillint == -1) ? skillLevel = 'Untrained' : skillLevel = '+$skillint';
     if (skillint != -1) {
-      bool hasSpecSkill = !(person.skills[skillIndex].specialisation == null ||
-          person.skills[skillIndex].specialisation ==
-              ''); // Skill is specialised
-      bool usesSpecSkill = (person.skills[skillIndex].specialisation ==
-          person.weapons[index]
-              .weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
+      bool hasSpecSkill =
+          !(person.skills[skillIndex].specialisation == null ||
+              person.skills[skillIndex].specialisation ==
+                  ''); // Skill is specialised
+      bool usesSpecSkill =
+          (person.skills[skillIndex].specialisation ==
+          person.weapons[index].weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
       (hasSpecSkill)
           ? (usesSpecSkill)
-              ? skillint = skillint + 1
-              : skillint = skillint - 1
+                ? skillint = skillint + 1
+                : skillint = skillint - 1
           : {};
     }
 
-    return Ink(color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,key: ValueKey(index),
+    return Ink(
+      color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,
+      key: ValueKey(index),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         key: ValueKey(index),
@@ -734,7 +757,8 @@ class WeaponDataTileEditState extends ConsumerState<WeaponDataTileEdit> {
             width: MediaQuery.of(context).size.width * 0.12,
             child: (person.weapons[index].rangeMedium != null)
                 ? Text(
-                    '[ ${person.weapons[index].rangeShort} / ${person.weapons[index].rangeMedium} / ${person.weapons[index].rangeLong} / ${person.weapons[index].rangeExtreme} ]')
+                    '[ ${person.weapons[index].rangeShort} / ${person.weapons[index].rangeMedium} / ${person.weapons[index].rangeLong} / ${person.weapons[index].rangeExtreme} ]',
+                  )
                 : const Text('[ Melee ]'),
           ),
           IconButton(
@@ -744,10 +768,7 @@ class WeaponDataTileEditState extends ConsumerState<WeaponDataTileEdit> {
             splashRadius: 20.0,
             padding: EdgeInsets.zero,
             visualDensity: const VisualDensity(horizontal: 0.0, vertical: -4.0),
-            icon: const Icon(
-              Icons.delete,
-              color: Colors.black,
-            ),
+            icon: const Icon(Icons.delete, color: Colors.black),
             onPressed: () => remove(index),
           ),
         ],
@@ -762,20 +783,25 @@ class WeaponDataTileEditState extends ConsumerState<WeaponDataTileEdit> {
     return Stack(
       children: [
         Padding(
-          padding:
-              const EdgeInsets.only(left: 0.0, top: 10, bottom: 7, right: 5),
+          padding: const EdgeInsets.only(
+            left: 0.0,
+            top: 10,
+            bottom: 7,
+            right: 5,
+          ),
           child: Card(
             shape: BeveledRectangleBorder(
               //<-- 2. SEE HERE
-              side: const BorderSide(
-                color: Colors.black87,
-                width: 1,
-              ),
+              side: const BorderSide(color: Colors.black87, width: 1),
               borderRadius: BorderRadius.circular(20.0),
             ),
             child: Padding(
               padding: const EdgeInsets.only(
-                  left: 20.0, top: 20, bottom: 7, right: 5),
+                left: 20.0,
+                top: 20,
+                bottom: 7,
+                right: 5,
+              ),
               child: Column(
                 children: [
                   Row(
@@ -816,10 +842,11 @@ class WeaponDataTileEditState extends ConsumerState<WeaponDataTileEdit> {
                       itemCount: widget.person.weapons.length,
                       itemBuilder: (BuildContext ctxt, int index) {
                         return weaponTile(
-                            person: person,
-                            personIndex: widget.personIndex,
-                            index: index,
-                            context: context);
+                          person: person,
+                          personIndex: widget.personIndex,
+                          index: index,
+                          context: context,
+                        );
                       },
                     ),
                   ),
@@ -832,20 +859,12 @@ class WeaponDataTileEditState extends ConsumerState<WeaponDataTileEdit> {
           color: Colors.black,
           shape: BeveledRectangleBorder(
             //<-- 2. SEE HERE
-            side: const BorderSide(
-              color: Colors.black87,
-              width: 1,
-            ),
+            side: const BorderSide(color: Colors.black87, width: 1),
             borderRadius: BorderRadius.circular(10.0),
           ),
           child: const Padding(
             padding: EdgeInsets.only(left: 20.0, top: 7, bottom: 7, right: 20),
-            child: Text(
-              'Weapons',
-              style: TextStyle(
-                color: Colors.white,
-              ),
-            ),
+            child: Text('Weapons', style: TextStyle(color: Colors.white)),
           ),
         ),
       ],
@@ -861,83 +880,89 @@ class WeaponCalculationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return myCard(
-  Column(
-            children: [
-              const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  SizedBox(
-                    width: 250, //MediaQuery.of(context).size.width * 0.17,
-                    child: Text("Weapon", overflow: TextOverflow.ellipsis,),
-                  ),
-                  SizedBox(
-                    width: 150, //MediaQuery.of(context).size.width * 0.05,
-                    child: Text("Skill", overflow: TextOverflow.ellipsis,),
-                  ),
-                  SizedBox(
-                    width: 70, //MediaQuery.of(context).size.width * 0.05,
-                    child: Text("AP/BD", overflow: TextOverflow.ellipsis,),
-                  ),
-                  SizedBox(
-                    width: 130, //MediaQuery.of(context).size.width * 0.12,
-                    child: Text('Range', overflow: TextOverflow.ellipsis,),
-                  ),
-                ],
+      Column(
+        children: [
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              SizedBox(
+                width: 250, //MediaQuery.of(context).size.width * 0.17,
+                child: Text("Weapon", overflow: TextOverflow.ellipsis),
               ),
-              ColumnBuilder(
-                itemCount: weapons.length,
-                itemBuilder: (BuildContext ctxt, int index) {
-                  return Ink(color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,key: ValueKey(index),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: <Widget>[
-                        SizedBox(
-                          width: 250, //MediaQuery.of(context).size.width * 0.17,
-                          child: Text(
-                            weapons[index].weaponName,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        SizedBox(
-                          width: 150, //MediaQuery.of(context).size.width * 0.05,
-                          child: Text(
-                            weapons[index].weaponSkill,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        SizedBox(
-                            width: 70, // MediaQuery.of(context).size.width * 0.05,
-                            child: Row(
-                              children: [
-                                (weapons[index].damageEffect != null)
-                                    ? 
-                                Text('${weapons[index].armorPiercing}${weapons[index].damageType}/${weapons[index].damage}${weapons[index].damageEffect!}', overflow: TextOverflow.ellipsis,
-                          )
-                                    : Text('${weapons[index].armorPiercing}${weapons[index].damageType}/${weapons[index].damage}', overflow: TextOverflow.ellipsis,
-                          )
-                              ],
-                            )),
-                        SizedBox(
-                          width: 130, //MediaQuery.of(context).size.width * 0.12,
-                          child: (weapons[index].rangeMedium != null)
-                              ? Text(
-                                  '[${weapons[index].rangeShort}/${weapons[index].rangeMedium}/${weapons[index].rangeLong}/${weapons[index].rangeExtreme}]', overflow: TextOverflow.ellipsis
-                                  ,)
-                              : const Text('[ Melee ]'),
-                        ),
-                      ],
-                    ),
-                  );
-                },
+              SizedBox(
+                width: 150, //MediaQuery.of(context).size.width * 0.05,
+                child: Text("Skill", overflow: TextOverflow.ellipsis),
+              ),
+              SizedBox(
+                width: 70, //MediaQuery.of(context).size.width * 0.05,
+                child: Text("AP/BD", overflow: TextOverflow.ellipsis),
+              ),
+              SizedBox(
+                width: 130, //MediaQuery.of(context).size.width * 0.12,
+                child: Text('Range', overflow: TextOverflow.ellipsis),
               ),
             ],
-          
-        ),
-        'Weapons');
+          ),
+          ColumnBuilder(
+            itemCount: weapons.length,
+            itemBuilder: (BuildContext ctxt, int index) {
+              return Ink(
+                color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,
+                key: ValueKey(index),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: <Widget>[
+                    SizedBox(
+                      width: 250, //MediaQuery.of(context).size.width * 0.17,
+                      child: Text(
+                        weapons[index].weaponName,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 150, //MediaQuery.of(context).size.width * 0.05,
+                      child: Text(
+                        weapons[index].weaponSkill,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 70, // MediaQuery.of(context).size.width * 0.05,
+                      child: Row(
+                        children: [
+                          (weapons[index].damageEffect != null)
+                              ? Text(
+                                  '${weapons[index].armorPiercing}${weapons[index].damageType}/${weapons[index].damage}${weapons[index].damageEffect!}',
+                                  overflow: TextOverflow.ellipsis,
+                                )
+                              : Text(
+                                  '${weapons[index].armorPiercing}${weapons[index].damageType}/${weapons[index].damage}',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      width: 130, //MediaQuery.of(context).size.width * 0.12,
+                      child: (weapons[index].rangeMedium != null)
+                          ? Text(
+                              '[${weapons[index].rangeShort}/${weapons[index].rangeMedium}/${weapons[index].rangeLong}/${weapons[index].rangeExtreme}]',
+                              overflow: TextOverflow.ellipsis,
+                            )
+                          : const Text('[ Melee ]'),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      'Weapons',
+    );
   }
 }
-
 
 class WeaponCalculationTileSmall extends StatelessWidget {
   WeaponCalculationTileSmall({super.key, required this.weapons});
@@ -947,69 +972,77 @@ class WeaponCalculationTileSmall extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return myCard(
-        Column(
-          children: [
-            const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                SizedBox(
-                  width: 100, //MediaQuery.of(context).size.width * 0.17,
-                  child: Text("Weapon", overflow: TextOverflow.ellipsis,),
-                ), SizedBox(
-                        width: 5,),
-                SizedBox(
-                  width: 60, //MediaQuery.of(context).size.width * 0.05,
-                  child: Text("AP/BD", overflow: TextOverflow.ellipsis,),
-                ),
-                SizedBox(
-                  width: 140, //MediaQuery.of(context).size.width * 0.12,
-                  child: Text('Range', overflow: TextOverflow.ellipsis,),
-                ),
-              ],
-            ),
-            ColumnBuilder(
-              itemCount: weapons.length,
-              itemBuilder: (BuildContext ctxt, int index) {
-                return Ink(color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,key: ValueKey(index),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: <Widget>[
-                      SizedBox(
-                        width: 100, //MediaQuery.of(context).size.width * 0.17,
-                        child: Text(
-                          weapons[index].weaponName,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+      Column(
+        children: [
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              SizedBox(
+                width: 100, //MediaQuery.of(context).size.width * 0.17,
+                child: Text("Weapon", overflow: TextOverflow.ellipsis),
+              ),
+              SizedBox(width: 5),
+              SizedBox(
+                width: 60, //MediaQuery.of(context).size.width * 0.05,
+                child: Text("AP/BD", overflow: TextOverflow.ellipsis),
+              ),
+              SizedBox(
+                width: 140, //MediaQuery.of(context).size.width * 0.12,
+                child: Text('Range', overflow: TextOverflow.ellipsis),
+              ),
+            ],
+          ),
+          ColumnBuilder(
+            itemCount: weapons.length,
+            itemBuilder: (BuildContext ctxt, int index) {
+              return Ink(
+                color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,
+                key: ValueKey(index),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: <Widget>[
+                    SizedBox(
+                      width: 100, //MediaQuery.of(context).size.width * 0.17,
+                      child: Text(
+                        weapons[index].weaponName,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                       const SizedBox(
-                          width: 5,),
-                      SizedBox(
-                          width: 60, // MediaQuery.of(context).size.width * 0.05,
-                          child: Row(
-                            children: [
-                              (weapons[index].damageEffect != null)
-                                  ? 
-                              Text('${weapons[index].armorPiercing}${weapons[index].damageType}/${weapons[index].damage}${weapons[index].damageEffect!}', overflow: TextOverflow.ellipsis,
-                        )
-                                  : Text('${weapons[index].armorPiercing}${weapons[index].damageType}/${weapons[index].damage}', overflow: TextOverflow.ellipsis,
-                        )
-                            ],
-                          )),
-                      SizedBox(
-                        width: 140, //MediaQuery.of(context).size.width * 0.12,
-                        child: (weapons[index].rangeMedium != null)
-                            ? Text(
-                                '[${weapons[index].rangeShort}/${weapons[index].rangeMedium}/${weapons[index].rangeLong}/${weapons[index].rangeExtreme}]', overflow: TextOverflow.ellipsis,)
-                            : const Text('[ Melee ]'),
+                    ),
+                    const SizedBox(width: 5),
+                    SizedBox(
+                      width: 60, // MediaQuery.of(context).size.width * 0.05,
+                      child: Row(
+                        children: [
+                          (weapons[index].damageEffect != null)
+                              ? Text(
+                                  '${weapons[index].armorPiercing}${weapons[index].damageType}/${weapons[index].damage}${weapons[index].damageEffect!}',
+                                  overflow: TextOverflow.ellipsis,
+                                )
+                              : Text(
+                                  '${weapons[index].armorPiercing}${weapons[index].damageType}/${weapons[index].damage}',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                        ],
                       ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-        'Weapons');
+                    ),
+                    SizedBox(
+                      width: 140, //MediaQuery.of(context).size.width * 0.12,
+                      child: (weapons[index].rangeMedium != null)
+                          ? Text(
+                              '[${weapons[index].rangeShort}/${weapons[index].rangeMedium}/${weapons[index].rangeLong}/${weapons[index].rangeExtreme}]',
+                              overflow: TextOverflow.ellipsis,
+                            )
+                          : const Text('[ Melee ]'),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      'Weapons',
+    );
   }
 }
