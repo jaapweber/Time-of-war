@@ -7,7 +7,6 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:universal_html/html.dart' as webFile;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 
@@ -18,6 +17,7 @@ import '../widgets/combatDataWidget.dart';
 import '../widgets/addArmor.dart';
 import '../widgets/addSkill.dart';
 import '../widgets/addWeapon.dart';
+import '../utils/download_file.dart';
 import '../widgets/attributeBlock.dart';
 import '../widgets/skillsList.dart';
 import '../widgets/traitList.dart';
@@ -74,14 +74,7 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                   onPressed: () {
                     var player = person.toJson();
                     var data = jsonEncode(player);
-                    var blob = webFile.Blob([data], 'text/plain', 'native');
-
-                    webFile.AnchorElement(
-                        href: webFile.Url.createObjectUrlFromBlob(blob)
-                            .toString(),
-                      )
-                      ..setAttribute("download", "${person.name}.txt")
-                      ..click();
+                    downloadTextFile(data, '${person.name}.txt');
                   },
                 )
               : IconButton(

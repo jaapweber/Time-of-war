@@ -10,8 +10,6 @@ import '../screens/calculator.dart';
 import '../screens/damage.dart';
 
 import '../widgets/combatDataWidget.dart';
-// https://pub.dev/packages/standard_dialogs voor andere manier om een dialog aan te maken met andere keuzes!!
-
 import '../provider/persons_provider.dart';
 
 import '../widgets/attributeBlock.dart';

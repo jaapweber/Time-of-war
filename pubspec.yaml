@@ -38,10 +38,9 @@ dependencies:
 
   uuid: any
   flutter_riverpod: any
-  universal_html: any
   path_provider: any
   file_picker: any
-  standard_dialogs: any
+  web: ^1.1.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
