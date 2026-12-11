@@ -27,12 +27,19 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Analyze code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test
+
       - name: Build web application
-        run: flutter build web --base-href /Time-of-war/
+        run: flutter build web --release --base-href /Time-of-war/
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
