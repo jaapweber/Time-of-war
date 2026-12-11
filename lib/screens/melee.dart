@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:time_of_war/utils/selectChar.dart';
+
+import '../utils/selectChar.dart';
 
 import '../data/skills.dart';
 import '../models/damage.dart';
@@ -22,10 +23,7 @@ import '../models/person.dart';
 class MeleeSheet extends ConsumerStatefulWidget {
   final int args;
 
-  const MeleeSheet(
-    this.args, {
-    Key? key,
-  }) : super(key: key);
+  const MeleeSheet(this.args, {super.key});
 
   static const routeName = '/MeleeSheet';
   @override
@@ -33,7 +31,7 @@ class MeleeSheet extends ConsumerStatefulWidget {
 }
 
 class MeleeSheetState extends ConsumerState<MeleeSheet> {
-//  Damage attackerDamage = Damage(0, 'B', 0, ' ', 0, 0, ' ', 0);
+  //  Damage attackerDamage = Damage(0, 'B', 0, ' ', 0, 0, ' ', 0);
   Damage defenderDamage = Damage(0, 'B', 0, ' ', 0, 0, ' ', 0);
   Damage outgoingDamage = Damage(0, 'B', 0, ' ', 0, 0, ' ', 0);
 
@@ -101,9 +99,9 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     List<Person> persons = ref.watch(personsNotifierProvider);
 
     // if statement om ervoor te zorgen dat als van popje wordt gewisseld de damage en wapen selectie wordt gereset
-    if (!(persons[attackerIndex]
-            .weapons
-            .any((item) => item.weaponName == _selectedWeapon) ||
+    if (!(persons[attackerIndex].weapons.any(
+          (item) => item.weaponName == _selectedWeapon,
+        ) ||
         _selectedWeapon == "Martial Arts" ||
         _selectedWeapon == 'Select Weapon')) {
       _selectedWeapon = 'Select Weapon';
@@ -112,12 +110,14 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Melee'),
-      ),
+      appBar: AppBar(title: const Text('Melee')),
       body: SingleChildScrollView(
-        padding:
-            const EdgeInsets.only(left: 10.0, right: 8.0, top: 16, bottom: 5.0),
+        padding: const EdgeInsets.only(
+          left: 10.0,
+          right: 8.0,
+          top: 16,
+          bottom: 5.0,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -126,312 +126,340 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 myCard(
-                    SizedBox(
-                      width: 220,
-                      child: SelectChar(
-                          onChanged: (v) {
-                            setState(() {
-                              attackerIndex = v;
-                              toHit = calculateToHitModifiers(persons);
-                            });
-                          },
-                          index: attackerIndex),
+                  SizedBox(
+                    width: 220,
+                    child: SelectChar(
+                      onChanged: (v) {
+                        setState(() {
+                          attackerIndex = v;
+                          toHit = calculateToHitModifiers(persons);
+                        });
+                      },
+                      index: attackerIndex,
                     ),
-                    'Attacker'),
+                  ),
+                  'Attacker',
+                ),
                 if (MediaQuery.of(context).size.width > 583) ...[
-                  CombatDataWidget(personIndex: attackerIndex)
+                  CombatDataWidget(personIndex: attackerIndex),
                 ],
               ],
             ),
             if (MediaQuery.of(context).size.width <= 583) ...[
-              CombatDataWidget(personIndex: attackerIndex)
+              CombatDataWidget(personIndex: attackerIndex),
             ],
             if (MediaQuery.of(context).size.width > 440) ...[
               Row(
                 children: [
                   myCard(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                width: 60,
-                                child: TextField(
-                                  controller: TextEditingController.fromValue(
-                                    TextEditingValue(
-                                      text: movement.toString(),
-                                      selection: TextSelection.collapsed(
-                                          offset: movement.toString().length),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 60,
+                              child: TextField(
+                                controller: TextEditingController.fromValue(
+                                  TextEditingValue(
+                                    text: movement.toString(),
+                                    selection: TextSelection.collapsed(
+                                      offset: movement.toString().length,
                                     ),
                                   ),
-                                  onChanged: (input) {
-                                    (input.isEmpty) ? input = '0' : {};
-                                    setState(() {
-                                      movement = int.parse(input);
-                                      attackerDefenseModifier =
-                                          calculateDefenseModifier(persons);
+                                ),
+                                onChanged: (input) {
+                                  (input.isEmpty) ? input = '0' : {};
+                                  setState(() {
+                                    movement = int.parse(input);
+                                    attackerDefenseModifier =
+                                        calculateDefenseModifier(persons);
 
-                                      //defenderDistance = int.parse(input);
-                                    });
-                                  },
-                                  decoration: const InputDecoration(
-                                      enabledBorder: UnderlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: Colors.white)),
-                                      label: Text(
-                                        'Movement',
-                                        style: TextStyle(fontSize: 15),
-                                      )),
+                                    //defenderDistance = int.parse(input);
+                                  });
+                                },
+                                decoration: const InputDecoration(
+                                  enabledBorder: UnderlineInputBorder(
+                                    borderSide: BorderSide(color: Colors.white),
+                                  ),
+                                  label: Text(
+                                    'Movement',
+                                    style: TextStyle(fontSize: 15),
+                                  ),
                                 ),
                               ),
-                              const SizedBox(
-                                width: 10,
-                              ),
-                              SizedBox(
-                                width: 140,
-                                child: SelectMovement(onChanged: (v) {
+                            ),
+                            const SizedBox(width: 10),
+                            SizedBox(
+                              width: 140,
+                              child: SelectMovement(
+                                onChanged: (v) {
                                   attackerMove = v;
                                   setState(() {
                                     toHit = calculateToHitModifiers(persons);
                                     outgoingDamage.MoS = -3;
                                   });
-                                }),
+                                },
                               ),
-                              SizedBox(
-                                width: 135,
-                                child: SelectSize(
-                                  onChanged: (v) {
-                                    attackerSize = v;
-                                  },
-                                  size: attackerSize,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Text('Stunned:'),
-                                Switch(
-                                    // This bool value toggles the switch.
-                                    value: attackerStunned,
-                                    activeThumbColor: Colors.red,
-                                    inactiveThumbColor: Colors.green,
-                                    onChanged: (bool value) {
-                                      // This is called when the user toggles the switch.
-                                      setState(() {
-                                        ref
-                                            .read(personsNotifierProvider
-                                                .notifier)
-                                            .toggleStun(attackerIndex);
-                                        attackerStunned = ref
-                                            .read(personsNotifierProvider)[
-                                                attackerIndex]
-                                            .condition
-                                            .stunned;
-                                      });
-                                    }),
-                                const Text('Surprised:'),
-                                Switch(
-                                    // This bool value toggles the switch.
-                                    value: attackerSurprised,
-                                    activeThumbColor: Colors.red,
-                                    inactiveThumbColor: Colors.green,
-                                    onChanged: (bool value) {
-                                      // This is called when the user toggles the switch.
-                                      setState(() {
-                                        attackerSurprised = value;
-                                      });
-                                      toHit = calculateToHitModifiers(persons);
-                                    }),
-                                const SizedBox(
-                                  width: 40,
-                                ),
-                                enterOwnTN(
-                                    // Doet nu niets...
-                                    onChanged: (int value) {
-                                      setState(() {
-                                        attackerTN = value;
-                                      });
-                                    },
-                                    tn: calculateDefenseModifier(persons)),
-                              ]),
-                        ],
-                      ),
-                      "My Data"),
-                  myOutlineCard(// attacker state
-                      Padding(
-                          padding: const EdgeInsets.only(
-                              left: 20.0, top: 5, bottom: 7, right: 20),
-                          child: MeleeStatusWidget(
-                              attackerIndex: attackerIndex,
-                              attackerStateFunction: (v) {
-                                setState(() {
-                                                                print('Melee status: $v');
-
-                                  attackerDefenseModifier = v;
-                                  toHit = calculateToHitModifiers(persons);
-                                  //widget.stateFunction([
-                                  //  outgoingDamage,
-                                  //  dropDownValue,
-                                  //  calculateDefenseModifiers()
-                                  //]
-                                  //);
-                                });
-                              }))),
-                ],
-              ),
-            ],
-            if (MediaQuery.of(context).size.width <= 440) ...[
-              myCard(
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            width: 60,
-                            child: TextField(
-                              controller: TextEditingController.fromValue(
-                                TextEditingValue(
-                                  text: movement.toString(),
-                                  selection: TextSelection.collapsed(
-                                      offset: movement.toString().length),
-                                ),
-                              ),
-                              onChanged: (input) {
-                                (input.isEmpty) ? input = '0' : {};
-                                setState(() {
-                                  movement = int.parse(input);
-                                  //defenderDistance = int.parse(input);
-                                });
-                              },
-                              decoration: const InputDecoration(
-                                  enabledBorder: UnderlineInputBorder(
-                                      borderSide:
-                                          BorderSide(color: Colors.white)),
-                                  label: Text(
-                                    'Movement',
-                                    style: TextStyle(fontSize: 15),
-                                  )),
                             ),
-                          ),
-                          const SizedBox(
-                            width: 10,
-                          ),
-                          SizedBox(
-                            width: 140,
-                            child: SelectMovement(onChanged: (v) {
-                              attackerMove = v;
-                            }),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            width: 135,
-                            child: SelectSize(
-                              onChanged: (v) {
-                                attackerSize = v;
-                              },
-                              size: attackerSize,
+                            SizedBox(
+                              width: 135,
+                              child: SelectSize(
+                                onChanged: (v) {
+                                  attackerSize = v;
+                                },
+                                size: attackerSize,
+                              ),
                             ),
-                          ),
-                          enterOwnTN(
-                              // doet nu niets
-                              onChanged: (int value) {
-                                setState(() {
-                                  attackerTN = value;
-                                });
-                              },
-                              tn: calculateDefenseModifier(
-                                persons,
-                              )),
-                        ],
-                      ),
-                      Row(
+                          ],
+                        ),
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Text('Stunned:'),
                             Switch(
-                                // This bool value toggles the switch.
-                                value: attackerStunned,
-                                activeThumbColor: Colors.red,
-                                inactiveThumbColor: Colors.green,
-                                onChanged: (bool value) {
-                                  // This is called when the user toggles the switch.
-                                  setState(() {
-                                    ref
-                                        .read(personsNotifierProvider.notifier)
-                                        .toggleStun(attackerIndex);
-                                    attackerStunned = ref
-                                        .read(personsNotifierProvider)[
-                                            attackerIndex]
-                                        .condition
-                                        .stunned;
-                                  });
-                                }),
+                              // This bool value toggles the switch.
+                              value: attackerStunned,
+                              activeThumbColor: Colors.red,
+                              inactiveThumbColor: Colors.green,
+                              onChanged: (bool value) {
+                                // This is called when the user toggles the switch.
+                                setState(() {
+                                  ref
+                                      .read(personsNotifierProvider.notifier)
+                                      .toggleStun(attackerIndex);
+                                  attackerStunned = ref
+                                      .read(
+                                        personsNotifierProvider,
+                                      )[attackerIndex]
+                                      .condition
+                                      .stunned;
+                                });
+                              },
+                            ),
                             const Text('Surprised:'),
                             Switch(
-                                // This bool value toggles the switch.
-                                value: attackerSurprised,
-                                activeThumbColor: Colors.red,
-                                inactiveThumbColor: Colors.green,
-                                onChanged: (bool value) {
-                                  // This is called when the user toggles the switch.
-                                  setState(() {
-                                    attackerSurprised = value;
-                                  });
-                                  toHit = calculateToHitModifiers(persons);
-                                }),
-                          ]),
-                    ],
+                              // This bool value toggles the switch.
+                              value: attackerSurprised,
+                              activeThumbColor: Colors.red,
+                              inactiveThumbColor: Colors.green,
+                              onChanged: (bool value) {
+                                // This is called when the user toggles the switch.
+                                setState(() {
+                                  attackerSurprised = value;
+                                });
+                                toHit = calculateToHitModifiers(persons);
+                              },
+                            ),
+                            const SizedBox(width: 40),
+                            enterOwnTN(
+                              // Doet nu niets...
+                              onChanged: (int value) {
+                                setState(() {
+                                  attackerTN = value;
+                                });
+                              },
+                              tn: calculateDefenseModifier(persons),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    "My Data",
                   ),
-                  "My Data"),
-              myOutlineCard(// attacker state
-                  Padding(
+                  myOutlineCard(
+                    // attacker state
+                    Padding(
                       padding: const EdgeInsets.only(
-                          left: 20.0, top: 5, bottom: 7, right: 20),
+                        left: 20.0,
+                        top: 5,
+                        bottom: 7,
+                        right: 20,
+                      ),
                       child: MeleeStatusWidget(
-                          attackerIndex: attackerIndex,
-                          attackerStateFunction: (int v) {
-                            setState(() {
-                              print('Melee status: $v');
-                              attackerDefenseModifier = v;
-                              toHit = calculateToHitModifiers(persons);
-                            });
-                          }))),
+                        attackerIndex: attackerIndex,
+                        attackerStateFunction: (v) {
+                          setState(() {
+                            print('Melee status: $v');
+
+                            attackerDefenseModifier = v;
+                            toHit = calculateToHitModifiers(persons);
+                            //widget.stateFunction([
+                            //  outgoingDamage,
+                            //  dropDownValue,
+                            //  calculateDefenseModifiers()
+                            //]
+                            //);
+                          });
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
-            myOutlineCard(addBarrier(
-              barrier: (wall) {
-                ref
-                    .watch(personsNotifierProvider.notifier)
-                    .addBarrier(attackerIndex, wall);
-              },
-            )),
+            if (MediaQuery.of(context).size.width <= 440) ...[
+              myCard(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 60,
+                          child: TextField(
+                            controller: TextEditingController.fromValue(
+                              TextEditingValue(
+                                text: movement.toString(),
+                                selection: TextSelection.collapsed(
+                                  offset: movement.toString().length,
+                                ),
+                              ),
+                            ),
+                            onChanged: (input) {
+                              (input.isEmpty) ? input = '0' : {};
+                              setState(() {
+                                movement = int.parse(input);
+                                //defenderDistance = int.parse(input);
+                              });
+                            },
+                            decoration: const InputDecoration(
+                              enabledBorder: UnderlineInputBorder(
+                                borderSide: BorderSide(color: Colors.white),
+                              ),
+                              label: Text(
+                                'Movement',
+                                style: TextStyle(fontSize: 15),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        SizedBox(
+                          width: 140,
+                          child: SelectMovement(
+                            onChanged: (v) {
+                              attackerMove = v;
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 135,
+                          child: SelectSize(
+                            onChanged: (v) {
+                              attackerSize = v;
+                            },
+                            size: attackerSize,
+                          ),
+                        ),
+                        enterOwnTN(
+                          // doet nu niets
+                          onChanged: (int value) {
+                            setState(() {
+                              attackerTN = value;
+                            });
+                          },
+                          tn: calculateDefenseModifier(persons),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('Stunned:'),
+                        Switch(
+                          // This bool value toggles the switch.
+                          value: attackerStunned,
+                          activeThumbColor: Colors.red,
+                          inactiveThumbColor: Colors.green,
+                          onChanged: (bool value) {
+                            // This is called when the user toggles the switch.
+                            setState(() {
+                              ref
+                                  .read(personsNotifierProvider.notifier)
+                                  .toggleStun(attackerIndex);
+                              attackerStunned = ref
+                                  .read(personsNotifierProvider)[attackerIndex]
+                                  .condition
+                                  .stunned;
+                            });
+                          },
+                        ),
+                        const Text('Surprised:'),
+                        Switch(
+                          // This bool value toggles the switch.
+                          value: attackerSurprised,
+                          activeThumbColor: Colors.red,
+                          inactiveThumbColor: Colors.green,
+                          onChanged: (bool value) {
+                            // This is called when the user toggles the switch.
+                            setState(() {
+                              attackerSurprised = value;
+                            });
+                            toHit = calculateToHitModifiers(persons);
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                "My Data",
+              ),
+              myOutlineCard(
+                // attacker state
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: 20.0,
+                    top: 5,
+                    bottom: 7,
+                    right: 20,
+                  ),
+                  child: MeleeStatusWidget(
+                    attackerIndex: attackerIndex,
+                    attackerStateFunction: (int v) {
+                      setState(() {
+                        print('Melee status: $v');
+                        attackerDefenseModifier = v;
+                        toHit = calculateToHitModifiers(persons);
+                      });
+                    },
+                  ),
+                ),
+              ),
+            ],
+            myOutlineCard(
+              addBarrier(
+                barrier: (wall) {
+                  ref
+                      .watch(personsNotifierProvider.notifier)
+                      .addBarrier(attackerIndex, wall);
+                },
+              ),
+            ),
             myCard(
-                SizedBox(
-                  width: 530,
-                  child: Column(children: [
+              SizedBox(
+                width: 530,
+                child: Column(
+                  children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
                             selectMeleeWeapon(attackerIndex),
-                            const SizedBox(
-                              width: 20,
-                            ),
+                            const SizedBox(width: 20),
                             enterDamageSmall(
                               damage: outgoingDamage,
                               onDamageChanged: (Damage damage) {
@@ -444,153 +472,167 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                     ),
                     if (_selectedWeapon != 'Select Weapon' &&
                         _selectedWeapon != 'Martial Arts') ...[
-                      Row(children: [
-                        Text(
-                            'Skill: ${persons[attackerIndex].weapons[persons[attackerIndex].weapons.indexWhere((element) => element.weaponName == _selectedWeapon)].weaponSkill}'),
-                      ])
+                      Row(
+                        children: [
+                          Text(
+                            'Skill: ${persons[attackerIndex].weapons[persons[attackerIndex].weapons.indexWhere((element) => element.weaponName == _selectedWeapon)].weaponSkill}',
+                          ),
+                        ],
+                      ),
                     ],
                     if (_selectedWeapon == 'Martial Arts') ...[
-                      const Row(children: [
-                        Text('Skill: Martial Arts'),
-                      ]),
+                      const Row(children: [Text('Skill: Martial Arts')]),
                     ],
-                    Row(children: [
-                      const Text('Aimed Shot:'),
-                      ...[
-                        (_selectedMode == 'Burst' ||
-                                _selectedMode == 'Suppression')
-                            ? const Text('Not allowed')
-                            : Switch(
-                                value: aimed,
-                                activeThumbColor: Colors.green,
-                                inactiveThumbColor: Colors.grey,
-                                onChanged: (bool value) {
-                                  setState(() {
-                                    aimed = value;
-                                    toHit = calculateToHitModifiers(persons);
-                                  });
-                                }),
-                      ],
-                      Container(
-                        color: Colors.transparent,
-                        padding: const EdgeInsets.only(left: 15),
-                        child: Theme(
-                          data: Theme.of(context).copyWith(
-                            splashColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            hoverColor: Colors.transparent,
-                          ),
-                          child: DropdownButton<String>(
-                            focusColor: Colors.transparent,
-                            underline: Container(color: Colors.transparent),
-                            dropdownColor: Colors.amberAccent,
-                            value: dropDownValue,
-                            onChanged: (v) {
-                              setState(() {
-                                dropDownValue = v!;
-                                toHit = calculateToHitModifiers(persons);
-                              });
-                            },
-                            items: <String>[
-                              'Location',
-                              'Head',
-                              'Chest',
-                              'Abdomen',
-                              'Left arm',
-                              'Right arm',
-                              'Right hand',
-                              'Left hand',
-                              'Left leg',
-                              'Right leg',
-                              'Left foot',
-                              'Right foot',
-                            ].map((String value) {
-                              return DropdownMenuItem<String>(
-                                value: value,
-                                child: Text(
-                                  value,
-                                  style: const TextStyle(fontSize: 14.0),
+                    Row(
+                      children: [
+                        const Text('Aimed Shot:'),
+                        ...[
+                          (_selectedMode == 'Burst' ||
+                                  _selectedMode == 'Suppression')
+                              ? const Text('Not allowed')
+                              : Switch(
+                                  value: aimed,
+                                  activeThumbColor: Colors.green,
+                                  inactiveThumbColor: Colors.grey,
+                                  onChanged: (bool value) {
+                                    setState(() {
+                                      aimed = value;
+                                      toHit = calculateToHitModifiers(persons);
+                                    });
+                                  },
                                 ),
-                              );
-                            }).toList(),
+                        ],
+                        Container(
+                          color: Colors.transparent,
+                          padding: const EdgeInsets.only(left: 15),
+                          child: Theme(
+                            data: Theme.of(context).copyWith(
+                              splashColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                            ),
+                            child: DropdownButton<String>(
+                              focusColor: Colors.transparent,
+                              underline: Container(color: Colors.transparent),
+                              dropdownColor: Colors.amberAccent,
+                              value: dropDownValue,
+                              onChanged: (v) {
+                                setState(() {
+                                  dropDownValue = v!;
+                                  toHit = calculateToHitModifiers(persons);
+                                });
+                              },
+                              items:
+                                  <String>[
+                                    'Location',
+                                    'Head',
+                                    'Chest',
+                                    'Abdomen',
+                                    'Left arm',
+                                    'Right arm',
+                                    'Right hand',
+                                    'Left hand',
+                                    'Left leg',
+                                    'Right leg',
+                                    'Left foot',
+                                    'Right foot',
+                                  ].map((String value) {
+                                    return DropdownMenuItem<String>(
+                                      value: value,
+                                      child: Text(
+                                        value,
+                                        style: const TextStyle(fontSize: 14.0),
+                                      ),
+                                    );
+                                  }).toList(),
+                            ),
                           ),
                         ),
-                      ),
-                      /*(toHit >= 0)
+                        /*(toHit >= 0)
                           ? Text('TN $targetNumber: Roll +${toHit}')
                           : (toHit < -500)
                               ? const Text('Miss')
                               : Text('TN $targetNumber: Roll ${toHit}'),*/
-                    ]),
-                  ]),
-                ),
-                'Weapon'),
-            myCard(
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        (toHit >= 0)
-                            ? Text('TN: $targetNumber, Roll +$toHit')
-                            : (toHit < -500)
-                                ? const Text('Miss')
-                                : Text('TN $targetNumber: Roll $toHit'),
                       ],
                     ),
-                    Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          //const Text('MoS: '),
-                          enterMoS(
-                              onChanged: (Damage damage) {
-                                updateDamage(damage);
-                              },
-                              inputDamage: outgoingDamage),
-                        ]),
                   ],
                 ),
-                'To Hit'),
+              ),
+              'Weapon',
+            ),
             myCard(
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                        width: 220,
-                        child: SelectChar(
-                          onChanged: () {},
-                        )),
-                    enterDefenseTN(
-                        onChanged: (int value) {
-                          setState(() {
-                            targetDefenseModifier = value;
-                            toHit = calculateToHitModifiers(persons);
-                          });
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      (toHit >= 0)
+                          ? Text('TN: $targetNumber, Roll +$toHit')
+                          : (toHit < -500)
+                          ? const Text('Miss')
+                          : Text('TN $targetNumber: Roll $toHit'),
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      //const Text('MoS: '),
+                      enterMoS(
+                        onChanged: (Damage damage) {
+                          updateDamage(damage);
                         },
-                        tn: targetDefenseModifier),
-                    Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          //const Text('MoS: '),
-                          enterMoS(
-                              onChanged: (Damage damage) {
-                                updateDefenderDamage(damage);
-                              },
-                              inputDamage: defenderDamage),
-                        ]),
-                  ],
-                ),
-                'Target Data'),
+                        inputDamage: outgoingDamage,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              'To Hit',
+            ),
             myCard(
-                Text(meleeResult(
-                    outgoingDamage.MoS!,
-                    defenderDamage.MoS!,
-                    persons[attackerIndex].attributes[0].statValue,
-                    persons[defenderIndex].attributes[0].statValue)),
-                'Result'),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(width: 220, child: SelectChar(onChanged: () {})),
+                  enterDefenseTN(
+                    onChanged: (int value) {
+                      setState(() {
+                        targetDefenseModifier = value;
+                        toHit = calculateToHitModifiers(persons);
+                      });
+                    },
+                    tn: targetDefenseModifier,
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      //const Text('MoS: '),
+                      enterMoS(
+                        onChanged: (Damage damage) {
+                          updateDefenderDamage(damage);
+                        },
+                        inputDamage: defenderDamage,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              'Target Data',
+            ),
+            myCard(
+              Text(
+                meleeResult(
+                  outgoingDamage.MoS!,
+                  defenderDamage.MoS!,
+                  persons[attackerIndex].attributes[0].statValue,
+                  persons[defenderIndex].attributes[0].statValue,
+                ),
+              ),
+              'Result',
+            ),
           ],
         ),
       ),
@@ -598,7 +640,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
   }
 
   int calculateDefenseModifier(List<Person> persons) {
-// Movement defense modifier
+    // Movement defense modifier
     int moveOwnDefenseModifier = 0;
     switch (attackerMove) {
       case 'Stand':
@@ -664,18 +706,19 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
           builder: (context) => AlertDialog(
             title: const Text('Immobile'),
             content: Text(
-                'Unable to defend against melee.\n Defense failed with a MoS of -3'),
+              'Unable to defend against melee.\n Defense failed with a MoS of -3',
+            ),
             actions: [
               TextButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Text('Failed')),
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: const Text('Failed'),
+              ),
             ],
           ),
         );
         return -1000;
-        break;
       case 'Prone':
         moveAttackModifier = 0;
         break;
@@ -706,7 +749,8 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     // Burst Weapons
     int burstMod = 0; // only Single shot allowed in code
 
-    int total = targetDefenseModifier +
+    int total =
+        targetDefenseModifier +
         attackersurprisedMod +
         moveAttackModifier +
         skillRoll +
@@ -729,8 +773,9 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       weaponNames.add(weaponList[i].weaponName);
       i++;
     }
-    int ma = person.skills
-        .indexWhere((element) => element.skillName == 'Martial Arts');
+    int ma = person.skills.indexWhere(
+      (element) => element.skillName == 'Martial Arts',
+    );
     if (ma != -1) {
       weaponNames.add('Martial Arts');
     }
@@ -749,44 +794,46 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
             toHit = calculateToHitModifiers(persons);
             targetNumber = 8;
           } else {
-            var weaponIndex = weaponList
-                .indexWhere((element) => element.weaponName == _selectedWeapon);
+            var weaponIndex = weaponList.indexWhere(
+              (element) => element.weaponName == _selectedWeapon,
+            );
             outgoingDamage.damage = weaponList[weaponIndex].damage;
             outgoingDamage.armorPiercing =
                 weaponList[weaponIndex].armorPiercing;
             (weaponList[weaponIndex].damageEffect == null)
                 ? outgoingDamage.damageEffect = ' '
                 : outgoingDamage.damageEffect =
-                    weaponList[weaponIndex].damageEffect;
+                      weaponList[weaponIndex].damageEffect;
             outgoingDamage.damageType = weaponList[weaponIndex].damageType;
             outgoingDamage.MoS = 0;
             selectedweaponIndex = weaponIndex;
             toHit = calculateToHitModifiers(persons);
             //shots = 0;
             //shotsPerMeter = 0;
-            targetNumber =
-                findSkillFromData(weaponList[weaponIndex].weaponSkill)
-                    .targetNumber;
+            targetNumber = findSkillFromData(
+              weaponList[weaponIndex].weaponSkill,
+            ).targetNumber;
           }
         });
       },
       items: weaponNames.map<DropdownMenuItem<String>>((value) {
         return DropdownMenuItem<String>(
           value: value,
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 14.0),
-          ),
+          child: Text(value, style: const TextStyle(fontSize: 14.0)),
         );
       }).toList(),
-      dropdownColor:
-          const Color.fromARGB(250, 255, 214, 64), //dropdown background color
+      dropdownColor: const Color.fromARGB(
+        250,
+        255,
+        214,
+        64,
+      ), //dropdown background color
       underline: Container(), //remove underline
       isExpanded: false, //make true to make width 100%
     );
   }
 
-// Returns weaponskill + stat modifiers + specilisation modifier
+  // Returns weaponskill + stat modifiers + specilisation modifier
   int GetWeaponMods(int attackerIndex, int weaponIndex) {
     Person person = ref.read(personsNotifierProvider)[attackerIndex];
 
@@ -794,13 +841,14 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     int weaponRoll = 0;
     Skill mySkill = findSkillFromData(person.weapons[weaponIndex].weaponSkill);
 
-    int skillIndex = person.skills.indexWhere((element) =>
-        element.skillName == person.weapons[weaponIndex].weaponSkill);
+    int skillIndex = person.skills.indexWhere(
+      (element) => element.skillName == person.weapons[weaponIndex].weaponSkill,
+    );
     (skillIndex == -1)
         ? skillint = -1
         : (person.skills[skillIndex].skillLevel == null)
-            ? skillint = 0
-            : skillint = person.skills[skillIndex].skillLevel!;
+        ? skillint = 0
+        : skillint = person.skills[skillIndex].skillLevel!;
     String link1 = mySkill.link1;
     String? link2 = mySkill.link2;
 
@@ -810,24 +858,25 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     int linkModifier2 = 0;
     (link2 != null)
         ? linkModifier2 = ref
-            .read(personsNotifierProvider.notifier)
-            .getAttributeModifier(link2, person)
+              .read(personsNotifierProvider.notifier)
+              .getAttributeModifier(link2, person)
         : linkModifier2 = 0;
     int link = linkModifier1 + linkModifier2;
 
     (skillint == -1) ? weaponRoll = -4 + link : weaponRoll = skillint + link;
 
     if (skillint != -1) {
-      bool hasSpecSkill = !(person.skills[skillIndex].specialisation == null ||
-          person.skills[skillIndex].specialisation ==
-              ''); // Skill is specialised
-      bool usesSpecSkill = (person.skills[skillIndex].specialisation ==
-          person.weapons[weaponIndex]
-              .weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
+      bool hasSpecSkill =
+          !(person.skills[skillIndex].specialisation == null ||
+              person.skills[skillIndex].specialisation ==
+                  ''); // Skill is specialised
+      bool usesSpecSkill =
+          (person.skills[skillIndex].specialisation ==
+          person.weapons[weaponIndex].weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
       (hasSpecSkill)
           ? (usesSpecSkill)
-              ? weaponRoll = weaponRoll + 1
-              : weaponRoll = weaponRoll - 1
+                ? weaponRoll = weaponRoll + 1
+                : weaponRoll = weaponRoll - 1
           : {};
     }
 
@@ -835,7 +884,11 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
   }
 
   String meleeResult(
-      int attackerMoS, int defenderMoS, int attackStr, int targetStr) {
+    int attackerMoS,
+    int defenderMoS,
+    int attackStr,
+    int targetStr,
+  ) {
     String text = "";
     int attackerNettoMoS = attackerMoS - defenderMoS;
     int attackStrDam = (attackStr / 4).round();

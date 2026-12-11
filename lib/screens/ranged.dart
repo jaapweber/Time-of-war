@@ -1,13 +1,11 @@
 // ignore_for_file: file_names, non_constant_identifier_names
 
-
 // TODO: Remove Armor on hit location,
 // TODO: remove apply hit
 // myCard met outgoing damage zoals calulator
 
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,12 +32,10 @@ import '../widgets/enterDamage.dart';
 import '../widgets/weaponDataTile.dart';
 import '../widgets/takeFire.dart';
 import '../widgets/myCard.dart';
-import 'package:time_of_war/utils/TakePersonalDamage.dart';
+import '../utils/TakePersonalDamage.dart';
 
 class RangedCombatFire extends ConsumerStatefulWidget {
-  const RangedCombatFire({
-    Key? key,
-  }) : super(key: key);
+  const RangedCombatFire({super.key});
 
   static const routeName = '/RangedCombatFire';
   @override
@@ -48,7 +44,7 @@ class RangedCombatFire extends ConsumerStatefulWidget {
 
 class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   Damage totalDamage = Damage(0, 'B', 0, ' ', 0, 0, ' ', 0);
-  var _selectedValue;
+  String? _selectedValue;
   var _selectedAttacker;
   int selectedweaponIndex = 0;
   String? _selectedWeapon = 'Select Weapon';
@@ -65,7 +61,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   int? attackerIndex;
   int attackerTN = 0;
 
-// attacker state
+  // attacker state
   bool offhand = false;
   bool vsMelee = false;
   bool target = false;
@@ -99,7 +95,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     return null;
   }
 
-// defender state
+  // defender state
   //bool jumpDefender = false;
   bool fromBehind = false;
   //bool prone = false;
@@ -141,13 +137,12 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
             ref.read(personsNotifierProvider)[defenderIndex].condition.stunned
         : stunned = false;*/
 
-    (ref.watch(personsNotifierProvider)[attackerIndex!].condition.stunned !=
-            null)
-        ? attackerStunned =
-            ref.read(personsNotifierProvider)[attackerIndex!].condition.stunned
-        : attackerStunned = false;
+    attackerStunned = ref
+        .read(personsNotifierProvider)[attackerIndex!]
+        .condition
+        .stunned;
 
-/*    (ref.watch(personsNotifierProvider)[defenderIndex].condition.evading !=
+    /*    (ref.watch(personsNotifierProvider)[defenderIndex].condition.evading !=
             null)
         ? evade =
             ref.read(personsNotifierProvider)[defenderIndex].condition.evading
@@ -173,11 +168,11 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       });
     }
 
-//TO DO aanpassen voor Battle Armor
+    //TO DO aanpassen voor Battle Armor
     bool BA = false;
     if (persons[defenderIndex].battleArmor == null) BA = false;
 
-// Damage after barrier 1 calculation
+    // Damage after barrier 1 calculation
     List afterlayer1 = [];
     Damage firedamage = totalDamage;
 
@@ -189,819 +184,899 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     }
 
     return Scaffold(
-        appBar: AppBar(
-          title: Text(
-              'Ranged Hit: ${person.name} vs ${persons[defenderIndex].name}'),
+      appBar: AppBar(
+        title: Text(
+          'Ranged Hit: ${person.name} vs ${persons[defenderIndex].name}',
         ),
-        body: SingleChildScrollView(
-            padding: const EdgeInsets.only(
-                left: 30.0, right: 8.0, top: 16, bottom: 5.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.start,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(
+          left: 30.0,
+          right: 8.0,
+          top: 16,
+          bottom: 5.0,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
 
-              // Attacker
+          // Attacker
+          children: [
+            Text(MediaQuery.of(context).size.width.toString()),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(MediaQuery.of(context).size.width.toString()),
-                Row(
+                myCard(
+                  SizedBox(width: 210, child: selectAttacker()),
+                  'Attacker',
+                ),
+                if (MediaQuery.of(context).size.width > 583) ...[
+                  CombatDataWidget(personIndex: attackerIndex!),
+                ],
+              ],
+            ),
+            if (MediaQuery.of(context).size.width <= 583) ...[
+              CombatDataWidget(personIndex: attackerIndex!),
+            ],
+            if (MediaQuery.of(context).size.width > 440) ...[
+              myCard(
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    myCard(SizedBox(width: 210, child: selectAttacker()),
-                        'Attacker'),
-                    if (MediaQuery.of(context).size.width > 583) ...[
-                      CombatDataWidget(personIndex: attackerIndex!)
-                    ],
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 60,
+                          child: TextField(
+                            controller: TextEditingController.fromValue(
+                              TextEditingValue(
+                                text: movement.toString(),
+                                selection: TextSelection.collapsed(
+                                  offset: movement.toString().length,
+                                ),
+                              ),
+                            ),
+                            onChanged: (input) {
+                              (input.isEmpty) ? input = '0' : {};
+                              setState(() {
+                                movement = int.parse(input);
+                                defenderDistance = int.parse(input);
+                              });
+                            },
+                            decoration: const InputDecoration(
+                              enabledBorder: UnderlineInputBorder(
+                                borderSide: BorderSide(color: Colors.white),
+                              ),
+                              label: Text(
+                                'Movement',
+                                style: TextStyle(fontSize: 15),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        SizedBox(width: 140, child: selectMovement()),
+                        SizedBox(width: 130, child: selectSize()),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('Stunned:'),
+                        Switch(
+                          // This bool value toggles the switch.
+                          value: attackerStunned,
+                          activeThumbColor: Colors.red,
+                          inactiveThumbColor: Colors.green,
+                          onChanged: (bool value) {
+                            // This is called when the user toggles the switch.
+                            setState(() {
+                              ref
+                                  .read(personsNotifierProvider.notifier)
+                                  .toggleStun(attackerIndex!);
+                              attackerStunned = ref
+                                  .read(personsNotifierProvider)[attackerIndex!]
+                                  .condition
+                                  .stunned;
+                            });
+                          },
+                        ),
+                        const Text('Surprised:'),
+                        Switch(
+                          // This bool value toggles the switch.
+                          value: attackerSurprised,
+                          activeThumbColor: Colors.red,
+                          inactiveThumbColor: Colors.green,
+                          onChanged: (bool value) {
+                            // This is called when the user toggles the switch.
+                            setState(() {
+                              attackerSurprised = value;
+                            });
+                          },
+                        ),
+                        const SizedBox(width: 40),
+                        enterOwnTN(
+                          onChanged: (int value) {
+                            setState(() {
+                              attackerTN = value;
+                            });
+                          },
+                          tn: calculateOwnModifier(persons),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-                if (MediaQuery.of(context).size.width <= 583) ...[
-                  CombatDataWidget(personIndex: attackerIndex!)
-                ],
-                if (MediaQuery.of(context).size.width > 440) ...[
-                  myCard(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                width: 60,
-                                child: TextField(
-                                  controller: TextEditingController.fromValue(
-                                    TextEditingValue(
-                                      text: movement.toString(),
-                                      selection: TextSelection.collapsed(
-                                          offset: movement.toString().length),
-                                    ),
-                                  ),
-                                  onChanged: (input) {
-                                    (input.isEmpty) ? input = '0' : {};
-                                    setState(() {
-                                      movement = int.parse(input);
-                                      defenderDistance = int.parse(input);
-                                    });
-                                  },
-                                  decoration: const InputDecoration(
-                                      enabledBorder: UnderlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: Colors.white)),
-                                      label: Text(
-                                        'Movement',
-                                        style: TextStyle(fontSize: 15),
-                                      )),
+                "Own Data",
+              ),
+            ],
+            if (MediaQuery.of(context).size.width <= 440) ...[
+              myCard(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 60,
+                          child: TextField(
+                            controller: TextEditingController.fromValue(
+                              TextEditingValue(
+                                text: movement.toString(),
+                                selection: TextSelection.collapsed(
+                                  offset: movement.toString().length,
                                 ),
                               ),
-                              const SizedBox(
-                                width: 10,
+                            ),
+                            onChanged: (input) {
+                              (input.isEmpty) ? input = '0' : {};
+                              setState(() {
+                                movement = int.parse(input);
+                                defenderDistance = int.parse(input);
+                              });
+                            },
+                            decoration: const InputDecoration(
+                              enabledBorder: UnderlineInputBorder(
+                                borderSide: BorderSide(color: Colors.white),
                               ),
-                              SizedBox(width: 140, child: selectMovement()),
-                              SizedBox(width: 130, child: selectSize()),
-                            ],
-                          ),
-                          Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Text('Stunned:'),
-                                Switch(
-                                    // This bool value toggles the switch.
-                                    value: attackerStunned,
-                                    activeThumbColor: Colors.red,
-                                    inactiveThumbColor: Colors.green,
-                                    onChanged: (bool value) {
-                                      // This is called when the user toggles the switch.
-                                      setState(() {
-                                        ref
-                                            .read(personsNotifierProvider
-                                                .notifier)
-                                            .toggleStun(attackerIndex!);
-                                        attackerStunned = ref
-                                            .read(personsNotifierProvider)[
-                                                attackerIndex!]
-                                            .condition
-                                            .stunned;
-                                      });
-                                    }),
-                                const Text('Surprised:'),
-                                Switch(
-                                    // This bool value toggles the switch.
-                                    value: attackerSurprised,
-                                    activeThumbColor: Colors.red,
-                                    inactiveThumbColor: Colors.green,
-                                    onChanged: (bool value) {
-                                      // This is called when the user toggles the switch.
-                                      setState(() {
-                                        attackerSurprised = value;
-                                      });
-                                    }),
-                                const SizedBox(
-                                  width: 40,
-                                ),
-                                enterOwnTN(
-                                    onChanged: (int value) {
-                                      setState(() {
-                                        attackerTN = value;
-                                      });
-                                    },
-                                    tn: calculateOwnModifier(persons)),
-                              ]),
-                        ],
-                      ),
-                      "Own Data"),
-                ],
-                if (MediaQuery.of(context).size.width <= 440) ...[
-                  myCard(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                width: 60,
-                                child: TextField(
-                                  controller: TextEditingController.fromValue(
-                                    TextEditingValue(
-                                      text: movement.toString(),
-                                      selection: TextSelection.collapsed(
-                                          offset: movement.toString().length),
-                                    ),
-                                  ),
-                                  onChanged: (input) {
-                                    (input.isEmpty) ? input = '0' : {};
-                                    setState(() {
-                                      movement = int.parse(input);
-                                      defenderDistance = int.parse(input);
-                                    });
-                                  },
-                                  decoration: const InputDecoration(
-                                      enabledBorder: UnderlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: Colors.white)),
-                                      label: Text(
-                                        'Movement',
-                                        style: TextStyle(fontSize: 15),
-                                      )),
-                                ),
+                              label: Text(
+                                'Movement',
+                                style: TextStyle(fontSize: 15),
                               ),
-                              const SizedBox(
-                                width: 10,
-                              ),
-                              SizedBox(width: 140, child: selectMovement()),
-                            ],
+                            ),
                           ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(width: 130, child: selectSize()),
-                              enterOwnTN(
-                                  onChanged: (int value) {
-                                    setState(() {
-                                      attackerTN = value;
-                                    });
-                                  },
-                                  tn: attackerTN),
-                            ],
-                          ),
-                          Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Text('Stunned:'),
-                                Switch(
-                                    // This bool value toggles the switch.
-                                    value: attackerStunned,
-                                    activeThumbColor: Colors.red,
-                                    inactiveThumbColor: Colors.green,
-                                    onChanged: (bool value) {
-                                      // This is called when the user toggles the switch.
-                                      setState(() {
-                                        ref
-                                            .read(personsNotifierProvider
-                                                .notifier)
-                                            .toggleStun(attackerIndex!);
-                                        attackerStunned = ref
-                                            .read(personsNotifierProvider)[
-                                                attackerIndex!]
-                                            .condition
-                                            .stunned;
-                                      });
-                                    }),
-                                const Text('Surprised:'),
-                                Switch(
-                                    // This bool value toggles the switch.
-                                    value: attackerSurprised,
-                                    activeThumbColor: Colors.red,
-                                    inactiveThumbColor: Colors.green,
-                                    onChanged: (bool value) {
-                                      // This is called when the user toggles the switch.
-                                      setState(() {
-                                        attackerSurprised = value;
-                                      });
-                                    }),
-                              ]),
-                        ],
-                      ),
-                      "Own Data"),
-                ],
-                if (MediaQuery.of(context).size.width > 526) ...[
-                  myCard(
+                        ),
+                        const SizedBox(width: 10),
+                        SizedBox(width: 140, child: selectMovement()),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(width: 130, child: selectSize()),
+                        enterOwnTN(
+                          onChanged: (int value) {
+                            setState(() {
+                              attackerTN = value;
+                            });
+                          },
+                          tn: attackerTN,
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('Stunned:'),
+                        Switch(
+                          // This bool value toggles the switch.
+                          value: attackerStunned,
+                          activeThumbColor: Colors.red,
+                          inactiveThumbColor: Colors.green,
+                          onChanged: (bool value) {
+                            // This is called when the user toggles the switch.
+                            setState(() {
+                              ref
+                                  .read(personsNotifierProvider.notifier)
+                                  .toggleStun(attackerIndex!);
+                              attackerStunned = ref
+                                  .read(personsNotifierProvider)[attackerIndex!]
+                                  .condition
+                                  .stunned;
+                            });
+                          },
+                        ),
+                        const Text('Surprised:'),
+                        Switch(
+                          // This bool value toggles the switch.
+                          value: attackerSurprised,
+                          activeThumbColor: Colors.red,
+                          inactiveThumbColor: Colors.green,
+                          onChanged: (bool value) {
+                            // This is called when the user toggles the switch.
+                            setState(() {
+                              attackerSurprised = value;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                "Own Data",
+              ),
+            ],
+            if (MediaQuery.of(context).size.width > 526) ...[
+              myCard(
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(width: 210, child: selectPerson()),
+                    enterRange(
+                      onRangeChanged: (Damage damage) {
+                        updateDamage(damage);
+                      },
+                      damage: totalDamage,
+                    ),
+                    SizedBox(width: 120, child: selectCover()),
+                    enterDefenseTN(
+                      onChanged: (int value) {
+                        setState(() {
+                          defenderTN = value;
+                        });
+                      },
+                      tn: defenderTN,
+                    ),
+                  ],
+                ),
+                'Target Data',
+              ),
+            ],
+
+            if (MediaQuery.of(context).size.width <= 526) ...[
+              myCard(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(width: 210, child: selectPerson()),
+                        enterRange(
+                          onRangeChanged: (Damage damage) {
+                            updateDamage(damage);
+                          },
+                          damage: totalDamage,
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(width: 180, child: selectCover()),
+                        enterDefenseTN(
+                          onChanged: (int value) {
+                            setState(() {
+                              defenderTN = value;
+                            });
+                          },
+                          tn: defenderTN,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                'Target Data',
+              ),
+            ],
+            myOutlineCard(
+              addBarrier(
+                barrier: (wall) {
+                  ref
+                      .watch(EnvironmentNotifierProvider.notifier)
+                      .addBarrier(wall);
+                },
+              ),
+            ),
+
+            if (MediaQuery.of(context).size.width > 685) ...[
+              WeaponDataTile(personIndex: attackerIndex!),
+            ],
+            if (MediaQuery.of(context).size.width < 685 &&
+                MediaQuery.of(context).size.width > 607) ...[
+              WeaponDataTileMedium(personIndex: attackerIndex!),
+            ],
+            if (MediaQuery.of(context).size.width <= 607 &&
+                MediaQuery.of(context).size.width > 395) ...[
+              WeaponDataTileSmall(personIndex: attackerIndex!),
+            ],
+
+            if (MediaQuery.of(context).size.width <= 395) ...[
+              WeaponDataTileXSmall(personIndex: attackerIndex!),
+            ],
+            TextButton(
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return addWeapon(
+                      onAddWeapon: (weapon) {
+                        setState(() {
+                          persons[attackerIndex!].weapons.add(weapon);
+                        });
+                      },
+                    );
+                  },
+                );
+              },
+              child: const Row(children: [Icon(Icons.add), Text('Add weapon')]),
+            ),
+            myCard(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          SizedBox(width: 210, child: selectPerson()),
-                          enterRange(
-                              onRangeChanged: (Damage damage) {
+                          SizedBox(
+                            width: 200,
+                            child: selectWeapon(attackerIndex!),
+                          ),
+                          const SizedBox(width: 20),
+                          if (MediaQuery.of(context).size.width > 495) ...[
+                            enterDamage(
+                              damage: totalDamage,
+                              onDamageChanged: (Damage damage) {
                                 updateDamage(damage);
                               },
-                              damage: totalDamage),
-                          SizedBox(width: 120, child: selectCover()),
-                          enterDefenseTN(
-                              onChanged: (int value) {
-                                setState(() {
-                                  defenderTN = value;
-                                });
-                              },
-                              tn: defenderTN),
+                            ),
+                          ],
                         ],
                       ),
-                      'Target Data'),
-                ],
-
-                if (MediaQuery.of(context).size.width <= 526) ...[
-                  myCard(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(width: 210, child: selectPerson()),
-                              enterRange(
-                                  onRangeChanged: (Damage damage) {
-                                    updateDamage(damage);
-                                  },
-                                  damage: totalDamage),
-                            ],
-                          ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(width: 180, child: selectCover()),
-                              enterDefenseTN(
-                                  onChanged: (int value) {
-                                    setState(() {
-                                      defenderTN = value;
-                                    });
-                                  },
-                                  tn: defenderTN),
-                            ],
-                          ),
-                        ],
-                      ),
-                      'Target Data'),
-                ],
-                myOutlineCard(
-                  addBarrier(
-                    barrier: (wall) {
-                      ref
-                          .watch(EnvironmentNotifierProvider.notifier)
-                          .addBarrier(wall);
-                    },
-                  ),
-                ),
-
-                if (MediaQuery.of(context).size.width > 685) ...[
-                  WeaponDataTile(
-                    personIndex: attackerIndex!,
-                  )
-                ],
-                if (MediaQuery.of(context).size.width < 685 &&
-                    MediaQuery.of(context).size.width > 607) ...[
-                  WeaponDataTileMedium(
-                    personIndex: attackerIndex!,
-                  ),
-                ],
-                if (MediaQuery.of(context).size.width <= 607 &&
-                    MediaQuery.of(context).size.width > 395) ...[
-                  WeaponDataTileSmall(
-                    personIndex: attackerIndex!,
-                  ),
-                ],
-
-                if (MediaQuery.of(context).size.width <= 395) ...[
-                  WeaponDataTileXSmall(
-                    personIndex: attackerIndex!,
-                  ),
-                ],
-                TextButton(
-                    onPressed: () {
-                      showDialog(
-                          context: context,
-                          builder: (context) {
-                            return addWeapon(onAddWeapon: (weapon) {
-                              setState(() {
-                                persons[attackerIndex!].weapons.add(weapon);
-                              });
-                            });
-                          });
-                    },
-                    child: const Row(
-                      children: [Icon(Icons.add), Text('Add weapon')],
-                    )),
-                myCard(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                SizedBox(
-                                    width: 200,
-                                    child: selectWeapon(attackerIndex!)),
-                                const SizedBox(
-                                  width: 20,
-                                ),
-                                if (MediaQuery.of(context).size.width >
-                                    495) ...[
-                                  enterDamage(
-                                    damage: totalDamage,
-                                    onDamageChanged: (Damage damage) {
-                                      updateDamage(damage);
-                                    },
-                                  ),
-                                ],
-                              ],
-                            ),
-                            if (MediaQuery.of(context).size.width <= 495) ...[
-                              enterDamage(
-                                damage: totalDamage,
-                                onDamageChanged: (Damage damage) {
-                                  updateDamage(damage);
-                                },
-                              ),
-                            ],
-                          ],
-                        ),
-                        Row(mainAxisSize: MainAxisSize.min, children: [
-                          if (totalDamage.damageEffect == 'B') ...[
-                            burstFireWidget(
-                                totalDamage,
-                                persons[attackerIndex!].weapons[ref
-                                    .watch(
-                                        personsNotifierProvider)[attackerIndex!]
-                                    .weapons
-                                    .indexWhere((element) =>
-                                        element.weaponName == _selectedWeapon)],
-                                _selectedMode!),
-                          ],
-                        ]),
-                        if (_selectedWeapon != 'Select Weapon') ...[
-                          Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Text(
-                                    'Skill: ${persons[attackerIndex!].weapons[persons[attackerIndex!].weapons.indexWhere((element) => element.weaponName == _selectedWeapon)].weaponSkill}'),
-                              ]),
-                        ],
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (!(_selectedMode == 'Burst' ||
-                                _selectedMode == 'Suppression')) ...[
-                              const Text('Aimed Shot:'),
-                            ],
-                            if (!(_selectedMode == 'Burst' ||
-                                _selectedMode == 'Suppression')) ...[
-                              Switch(
-                                  // This bool value toggles the switch.
-                                  value: aimed,
-                                  activeThumbColor: Colors.green,
-                                  inactiveThumbColor: Colors.grey,
-                                  onChanged: (bool value) {
-                                    // This is called when the user toggles the switch.
-                                    setState(() {
-                                      aimed = value;
-                                    });
-                                  }),
-                            ],
-                            Container(
-                              color: Colors.transparent,
-                              //padding: const EdgeInsets.only(left: 15),
-                              child: Theme(
-                                // <- Here
-                                data: Theme.of(context).copyWith(
-                                  // <- Here
-                                  splashColor: Colors.transparent, // <- Here
-                                  highlightColor: Colors.transparent, // <- Here
-                                  hoverColor: Colors.transparent, // <- Here
-                                ),
-                                child: DropdownButton<String>(
-                                  focusColor: Colors.transparent,
-                                  underline:
-                                      Container(color: Colors.transparent),
-                                  dropdownColor: Colors.amberAccent,
-                                  value: dropDownValue,
-                                  onChanged: (v) {
-                                    (BA == false)
-                                        ? (v == 'Head')
-                                            ? protection = headIndex(
-                                                persons[defenderIndex])
-                                            : (v == 'Chest')
-                                                ? {
-                                                    protection = chestIndex(
-                                                        persons[defenderIndex]),
-                                                  }
-                                                : (v == 'Abdomen')
-                                                    ? protection = chestIndex(
-                                                        persons[defenderIndex])
-                                                    : (v == 'Left arm')
-                                                        ? protection =
-                                                            armsIndex(persons[
-                                                                defenderIndex])
-                                                        : (v == 'Right arm')
-                                                            ? protection =
-                                                                armsIndex(persons[
-                                                                    defenderIndex])
-                                                            : (v == 'Left leg')
-                                                                ? protection =
-                                                                    legsIndex(
-                                                                        persons[
-                                                                            defenderIndex])
-                                                                : (v ==
-                                                                        'Right leg')
-                                                                    ? protection =
-                                                                        legsIndex(persons[
-                                                                            defenderIndex])
-                                                                    : (v ==
-                                                                            'Right foot')
-                                                                        ? protection =
-                                                                            feetIndex(persons[
-                                                                                defenderIndex])
-                                                                        : (v ==
-                                                                                'Left foot')
-                                                                            ? protection =
-                                                                                feetIndex(persons[defenderIndex])
-                                                                            : (v == 'Right hand')
-                                                                                ? protection = handsIndex(persons[defenderIndex])
-                                                                                : (v == 'Left hand')
-                                                                                    ? protection = handsIndex(persons[defenderIndex])
-                                                                                    : print('no selection')
-                                        : (v == 'Head')
-                                            ? protection = BAheadIndex(persons[defenderIndex])
-                                            : (v == 'Chest' || v == 'Abdomen')
-                                                ? protection = BAchestIndex(persons[defenderIndex])
-                                                : (v == 'Left arm' || v == 'Left hand')
-                                                    ? protection = BAlarmIndex(persons[defenderIndex])
-                                                    : (v == 'Right arm' || v == 'Right hand')
-                                                        ? protection = BArarmIndex(persons[defenderIndex])
-                                                        : (v == 'Left leg' || v == 'Left foot')
-                                                            ? protection = BAllegIndex(persons[defenderIndex])
-                                                            : (v == 'Right leg' || v == 'Right foot')
-                                                                ? protection = BArlegIndex(persons[defenderIndex])
-                                                                : print('no selection');
-
-                                    setState(() {
-                                      dropDownValue = v!;
-                                    });
-                                  },
-                                  items: <String>[
-                                    'Location',
-                                    'Head',
-                                    'Chest',
-                                    'Abdomen',
-                                    'Left arm',
-                                    'Right arm',
-                                    'Right hand',
-                                    'Left hand',
-                                    'Left leg',
-                                    'Right leg',
-                                    'Left foot',
-                                    'Right foot',
-                                  ].map((String value) {
-                                    return DropdownMenuItem<String>(
-                                      value: value,
-                                      child: Text(
-                                        value,
-                                        style: const TextStyle(fontSize: 14.0),
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.info_outline_rounded),
-                              onPressed:
-                                  () {}, // TODO add popup with location tabtle.
-                            ),
-                          ],
+                      if (MediaQuery.of(context).size.width <= 495) ...[
+                        enterDamage(
+                          damage: totalDamage,
+                          onDamageChanged: (Damage damage) {
+                            updateDamage(damage);
+                          },
                         ),
                       ],
-                    ),
-                    'Select Weapon'),
-
-                myCard(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            (calculateTotalModifiers(persons) >= 0)
-                                ? Text(
-                                    'TN: $targetNumber, Roll +${calculateTotalModifiers(persons)}')
-                                : Text(
-                                    'TN: $targetNumber, Roll ${calculateTotalModifiers(persons)}'),
-                          ],
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (totalDamage.damageEffect == 'B') ...[
+                        burstFireWidget(
+                          totalDamage,
+                          persons[attackerIndex!].weapons[ref
+                              .watch(personsNotifierProvider)[attackerIndex!]
+                              .weapons
+                              .indexWhere(
+                                (element) =>
+                                    element.weaponName == _selectedWeapon,
+                              )],
+                          _selectedMode!,
                         ),
-                        Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              //const Text('MoS: '),
-                              enterMoS(
-                                  onChanged: (Damage damage) {
-                                    updateDamage(damage);
-                                  },
-                                  inputDamage: totalDamage),
-                            ]),
                       ],
-                    ),
-                    'To Hit'),
-                myCard(
+                    ],
+                  ),
+                  if (_selectedWeapon != 'Select Weapon') ...[
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(mainAxisSize: MainAxisSize.min, children: [
-                                const Text('Attacked from behind'),
-                                Switch(
-                                    // This bool value toggles the switch.
-                                    value: fromBehind,
-                                    activeThumbColor: Colors.green,
-                                    inactiveThumbColor: Colors.grey,
-                                    onChanged: (bool value) {
-                                      // This is called when the user toggles the switch.
-                                      setState(() {
-                                        fromBehind = value;
-                                      });
-                                    }),
-                              ]),
-                              Row(mainAxisSize: MainAxisSize.min, children: [
-                                const Text('Defending vs Melee:'),
-                                Switch(
-                                    // This bool value toggles the switch.
-                                    value: vsMelee,
-                                    activeThumbColor: Colors.green,
-                                    inactiveThumbColor: Colors.grey,
-                                    onChanged: (bool value) {
-                                      // This is called when the user toggles the switch.
-                                      setState(() {
-                                        vsMelee = value;
-                                      });
-                                    }),
-                              ]),
-                              Row(mainAxisSize: MainAxisSize.min, children: [
-                                const Text('Against 2nd target:'),
-                                Switch(
-                                    // This bool value toggles the switch.
-                                    value: target,
-                                    activeThumbColor: Colors.green,
-                                    inactiveThumbColor: Colors.grey,
-                                    onChanged: (bool value) {
-                                      // This is called when the user toggles the switch.
-                                      setState(() {
-                                        target = value;
-                                      });
-                                    }),
-                              ]),
-                              Row(mainAxisSize: MainAxisSize.min, children: [
-                                const Text('Friendly in Melee:'),
-                                Switch(
-                                    // This bool value toggles the switch.
-                                    value: friendly,
-                                    activeThumbColor: Colors.green,
-                                    inactiveThumbColor: Colors.grey,
-                                    onChanged: (bool value) {
-                                      // This is called when the user toggles the switch.
-                                      setState(() {
-                                        friendly = value;
-                                      });
-                                    }),
-                              ]),
-                              Row(mainAxisSize: MainAxisSize.min, children: [
-                                const Text('Friendly in line of fire:'),
-                                Switch(
-                                    // This bool value toggles the switch.
-                                    value: lineOfFire,
-                                    activeThumbColor: Colors.green,
-                                    inactiveThumbColor: Colors.grey,
-                                    onChanged: (bool value) {
-                                      // This is called when the user toggles the switch.
-                                      setState(() {
-                                        lineOfFire = value;
-                                      });
-                                    }),
-                              ]),
-                              if (MediaQuery.of(context).size.width <= 550) ...[
-                                const SizedBox(width: 40),
-                                Row(mainAxisSize: MainAxisSize.min, children: [
-                                  const Text('Dominant Hand'),
-                                  Switch(
-                                      // This bool value toggles the switch.
-                                      value: offhand,
-                                      activeThumbColor: Colors.blue,
-                                      inactiveThumbColor: Colors.green,
-                                      onChanged: (bool value) {
-                                        // This is called when the user toggles the switch.
-                                        setState(() {
-                                          offhand = value;
-                                        });
-                                      }),
-                                  const Text('Off hand'),
-                                ]),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 10.0),
-                                  child: Text(
-                                      'Fatigue modifier: ${fatigueMod(persons[attackerIndex!])}'),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6.0),
-                                  child: Text(
-                                      'Injury modifier (L): ${leftMod(persons[attackerIndex!])}'),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6.0),
-                                  child: Text(
-                                      'Injury modifier (R): ${rightMod(persons[attackerIndex!])}'),
-                                ),
-                                ...[
-                                  (_selectedMode == 'Burst' ||
-                                          _selectedMode == 'Suppression' ||
-                                          _selectedMode == 'Controlled')
-                                      ? const SizedBox(
-                                          width: 40,
-                                          height: 20,
-                                        )
-                                      : SizedBox(
-                                          width: 70,
-                                          child: TextField(
-                                            controller: _controller,
-                                            onChanged: (input) {
-                                              (input.isEmpty)
-                                                  ? input = '0'
-                                                  : {};
-                                              setState(() {
-                                                carefulaim = int.parse(input);
-                                              });
-                                            },
-                                            decoration: InputDecoration(
-                                                errorText: errorText,
-                                                label: Text(
-                                                  'Aim (Max: $carefulMax)',
-                                                  style: const TextStyle(
-                                                      fontSize: 15),
-                                                )),
-                                          ),
-                                        ),
-                                ],
-                              ],
-                            ]),
-                        if (MediaQuery.of(context).size.width > 550) ...[
-                          const SizedBox(width: 40),
-                          Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Row(mainAxisSize: MainAxisSize.min, children: [
-                                  const Text('Dominant Hand'),
-                                  Switch(
-                                      // This bool value toggles the switch.
-                                      value: offhand,
-                                      activeThumbColor: Colors.blue,
-                                      inactiveThumbColor: Colors.green,
-                                      onChanged: (bool value) {
-                                        // This is called when the user toggles the switch.
-                                        setState(() {
-                                          offhand = value;
-                                        });
-                                      }),
-                                  const Text('Off hand'),
-                                ]),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 10.0),
-                                  child: Text(
-                                      'Fatigue modifier: ${fatigueMod(persons[attackerIndex!])}'),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6.0),
-                                  child: Text(
-                                      'Injury modifier (L): ${leftMod(persons[attackerIndex!])}'),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6.0),
-                                  child: Text(
-                                      'Injury modifier (R): ${rightMod(persons[attackerIndex!])}'),
-                                ),
-                                ...[
-                                  (_selectedMode == 'Burst' ||
-                                          _selectedMode == 'Suppression' ||
-                                          _selectedMode == 'Controlled')
-                                      ? const SizedBox(
-                                          width: 40,
-                                          height: 20,
-                                        )
-                                      : SizedBox(
-                                          width: 70,
-                                          child: TextField(
-                                            controller: _controller,
-                                            onChanged: (input) {
-                                              (input.isEmpty)
-                                                  ? input = '0'
-                                                  : {};
-                                              setState(() {
-                                                carefulaim = int.parse(input);
-                                              });
-                                            },
-                                            decoration: InputDecoration(
-                                                errorText: errorText,
-                                                label: Text(
-                                                  'Aim (Max: $carefulMax)',
-                                                  style: const TextStyle(
-                                                      fontSize: 15),
-                                                )),
-                                          ),
-                                        ),
-                                ],
-                              ]),
-                        ],
+                        Text(
+                          'Skill: ${persons[attackerIndex!].weapons[persons[attackerIndex!].weapons.indexWhere((element) => element.weaponName == _selectedWeapon)].weaponSkill}',
+                        ),
                       ],
                     ),
-                    'Special modifiers'),
-                myCard(
-                    Text(
-                        'AP: ${modDam.armorPiercing}, Type: ${modDam.damageType}, Damage: ${modDam.damage}, Effect: ${modDam.damageEffect}'),
-                    'Modified damage'),
-                if (environment.isNotEmpty) ...[
-                  armorsList(
-                      armor: environment,
-                      title: 'Barriers',
-                      onArmorChanged: (armor) {
-                        setState(() {
-                          environment = armor;
-                        });
-                      }),
-                  if (protection.isNotEmpty) ...[
-                    myCard(
-                        Text(
-                            'Damage out of weapon: ${modDam.armorPiercing}${modDam.damageType}/${modDam.damage}${modDam.damageEffect}\nDamage after hitting ${afterlayer1[0].name}: ${afterlayer1[1].armorPiercing}${afterlayer1[1].damageType}/${afterlayer1[1].damage}${afterlayer1[1].damageEffect}'),
-                        'After 1st barrier')
                   ],
-                ],
-
-                // TODO dropDownValue result toevoegen om overgebleven damage na barrier te tonen (zonder to hit mogelijkheid)
-                if (dropDownValue != 'Location') ...[
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      // TODO take fire modifier aanpassen dat deze gebruik maakt van fire mode bij burst wapens, niet alleen shots en burst
-                      TakeFire(
-                        personIndex: defenderIndex,
-                        totalDamage: firedamage,
-                        function: (value) {
-                          setState(() {
-                            totalDamage = Damage(0, totalDamage.damageType, 0,
-                                totalDamage.damageEffect, 0, 0, ' ', 0);
-                            dropDownValue = 'Location';
-                            _selectedMode = 'Select Mode';
-                          });
-                        },
-                        dropDownValue: dropDownValue,
-                        protection: protection,
-                        fireMode:
-                            _selectedMode, // ToDo: onderdeel maken van totaldamage
-                        shotsFired:
-                            shots, // ToDo: onderdeel maken van totaldamage
+                      if (!(_selectedMode == 'Burst' ||
+                          _selectedMode == 'Suppression')) ...[
+                        const Text('Aimed Shot:'),
+                      ],
+                      if (!(_selectedMode == 'Burst' ||
+                          _selectedMode == 'Suppression')) ...[
+                        Switch(
+                          // This bool value toggles the switch.
+                          value: aimed,
+                          activeThumbColor: Colors.green,
+                          inactiveThumbColor: Colors.grey,
+                          onChanged: (bool value) {
+                            // This is called when the user toggles the switch.
+                            setState(() {
+                              aimed = value;
+                            });
+                          },
+                        ),
+                      ],
+                      Container(
+                        color: Colors.transparent,
+                        //padding: const EdgeInsets.only(left: 15),
+                        child: Theme(
+                          // <- Here
+                          data: Theme.of(context).copyWith(
+                            // <- Here
+                            splashColor: Colors.transparent, // <- Here
+                            highlightColor: Colors.transparent, // <- Here
+                            hoverColor: Colors.transparent, // <- Here
+                          ),
+                          child: DropdownButton<String>(
+                            focusColor: Colors.transparent,
+                            underline: Container(color: Colors.transparent),
+                            dropdownColor: Colors.amberAccent,
+                            value: dropDownValue,
+                            onChanged: (v) {
+                              (BA == false)
+                                  ? (v == 'Head')
+                                        ? protection = headIndex(
+                                            persons[defenderIndex],
+                                          )
+                                        : (v == 'Chest')
+                                        ? {
+                                            protection = chestIndex(
+                                              persons[defenderIndex],
+                                            ),
+                                          }
+                                        : (v == 'Abdomen')
+                                        ? protection = chestIndex(
+                                            persons[defenderIndex],
+                                          )
+                                        : (v == 'Left arm')
+                                        ? protection = armsIndex(
+                                            persons[defenderIndex],
+                                          )
+                                        : (v == 'Right arm')
+                                        ? protection = armsIndex(
+                                            persons[defenderIndex],
+                                          )
+                                        : (v == 'Left leg')
+                                        ? protection = legsIndex(
+                                            persons[defenderIndex],
+                                          )
+                                        : (v == 'Right leg')
+                                        ? protection = legsIndex(
+                                            persons[defenderIndex],
+                                          )
+                                        : (v == 'Right foot')
+                                        ? protection = feetIndex(
+                                            persons[defenderIndex],
+                                          )
+                                        : (v == 'Left foot')
+                                        ? protection = feetIndex(
+                                            persons[defenderIndex],
+                                          )
+                                        : (v == 'Right hand')
+                                        ? protection = handsIndex(
+                                            persons[defenderIndex],
+                                          )
+                                        : (v == 'Left hand')
+                                        ? protection = handsIndex(
+                                            persons[defenderIndex],
+                                          )
+                                        : print('no selection')
+                                  : (v == 'Head')
+                                  ? protection = BAheadIndex(
+                                      persons[defenderIndex],
+                                    )
+                                  : (v == 'Chest' || v == 'Abdomen')
+                                  ? protection = BAchestIndex(
+                                      persons[defenderIndex],
+                                    )
+                                  : (v == 'Left arm' || v == 'Left hand')
+                                  ? protection = BAlarmIndex(
+                                      persons[defenderIndex],
+                                    )
+                                  : (v == 'Right arm' || v == 'Right hand')
+                                  ? protection = BArarmIndex(
+                                      persons[defenderIndex],
+                                    )
+                                  : (v == 'Left leg' || v == 'Left foot')
+                                  ? protection = BAllegIndex(
+                                      persons[defenderIndex],
+                                    )
+                                  : (v == 'Right leg' || v == 'Right foot')
+                                  ? protection = BArlegIndex(
+                                      persons[defenderIndex],
+                                    )
+                                  : print('no selection');
+
+                              setState(() {
+                                dropDownValue = v!;
+                              });
+                            },
+                            items:
+                                <String>[
+                                  'Location',
+                                  'Head',
+                                  'Chest',
+                                  'Abdomen',
+                                  'Left arm',
+                                  'Right arm',
+                                  'Right hand',
+                                  'Left hand',
+                                  'Left leg',
+                                  'Right leg',
+                                  'Left foot',
+                                  'Right foot',
+                                ].map((String value) {
+                                  return DropdownMenuItem<String>(
+                                    value: value,
+                                    child: Text(
+                                      value,
+                                      style: const TextStyle(fontSize: 14.0),
+                                    ),
+                                  );
+                                }).toList(),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.info_outline_rounded),
+                        onPressed:
+                            () {}, // TODO add popup with location tabtle.
                       ),
                     ],
                   ),
                 ],
+              ),
+              'Select Weapon',
+            ),
+
+            myCard(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      (calculateTotalModifiers(persons) >= 0)
+                          ? Text(
+                              'TN: $targetNumber, Roll +${calculateTotalModifiers(persons)}',
+                            )
+                          : Text(
+                              'TN: $targetNumber, Roll ${calculateTotalModifiers(persons)}',
+                            ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      //const Text('MoS: '),
+                      enterMoS(
+                        onChanged: (Damage damage) {
+                          updateDamage(damage);
+                        },
+                        inputDamage: totalDamage,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              'To Hit',
+            ),
+            myCard(
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('Attacked from behind'),
+                          Switch(
+                            // This bool value toggles the switch.
+                            value: fromBehind,
+                            activeThumbColor: Colors.green,
+                            inactiveThumbColor: Colors.grey,
+                            onChanged: (bool value) {
+                              // This is called when the user toggles the switch.
+                              setState(() {
+                                fromBehind = value;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('Defending vs Melee:'),
+                          Switch(
+                            // This bool value toggles the switch.
+                            value: vsMelee,
+                            activeThumbColor: Colors.green,
+                            inactiveThumbColor: Colors.grey,
+                            onChanged: (bool value) {
+                              // This is called when the user toggles the switch.
+                              setState(() {
+                                vsMelee = value;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('Against 2nd target:'),
+                          Switch(
+                            // This bool value toggles the switch.
+                            value: target,
+                            activeThumbColor: Colors.green,
+                            inactiveThumbColor: Colors.grey,
+                            onChanged: (bool value) {
+                              // This is called when the user toggles the switch.
+                              setState(() {
+                                target = value;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('Friendly in Melee:'),
+                          Switch(
+                            // This bool value toggles the switch.
+                            value: friendly,
+                            activeThumbColor: Colors.green,
+                            inactiveThumbColor: Colors.grey,
+                            onChanged: (bool value) {
+                              // This is called when the user toggles the switch.
+                              setState(() {
+                                friendly = value;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('Friendly in line of fire:'),
+                          Switch(
+                            // This bool value toggles the switch.
+                            value: lineOfFire,
+                            activeThumbColor: Colors.green,
+                            inactiveThumbColor: Colors.grey,
+                            onChanged: (bool value) {
+                              // This is called when the user toggles the switch.
+                              setState(() {
+                                lineOfFire = value;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                      if (MediaQuery.of(context).size.width <= 550) ...[
+                        const SizedBox(width: 40),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Dominant Hand'),
+                            Switch(
+                              // This bool value toggles the switch.
+                              value: offhand,
+                              activeThumbColor: Colors.blue,
+                              inactiveThumbColor: Colors.green,
+                              onChanged: (bool value) {
+                                // This is called when the user toggles the switch.
+                                setState(() {
+                                  offhand = value;
+                                });
+                              },
+                            ),
+                            const Text('Off hand'),
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 10.0),
+                          child: Text(
+                            'Fatigue modifier: ${fatigueMod(persons[attackerIndex!])}',
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6.0),
+                          child: Text(
+                            'Injury modifier (L): ${leftMod(persons[attackerIndex!])}',
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6.0),
+                          child: Text(
+                            'Injury modifier (R): ${rightMod(persons[attackerIndex!])}',
+                          ),
+                        ),
+                        ...[
+                          (_selectedMode == 'Burst' ||
+                                  _selectedMode == 'Suppression' ||
+                                  _selectedMode == 'Controlled')
+                              ? const SizedBox(width: 40, height: 20)
+                              : SizedBox(
+                                  width: 70,
+                                  child: TextField(
+                                    controller: _controller,
+                                    onChanged: (input) {
+                                      (input.isEmpty) ? input = '0' : {};
+                                      setState(() {
+                                        carefulaim = int.parse(input);
+                                      });
+                                    },
+                                    decoration: InputDecoration(
+                                      errorText: errorText,
+                                      label: Text(
+                                        'Aim (Max: $carefulMax)',
+                                        style: const TextStyle(fontSize: 15),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                        ],
+                      ],
+                    ],
+                  ),
+                  if (MediaQuery.of(context).size.width > 550) ...[
+                    const SizedBox(width: 40),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Dominant Hand'),
+                            Switch(
+                              // This bool value toggles the switch.
+                              value: offhand,
+                              activeThumbColor: Colors.blue,
+                              inactiveThumbColor: Colors.green,
+                              onChanged: (bool value) {
+                                // This is called when the user toggles the switch.
+                                setState(() {
+                                  offhand = value;
+                                });
+                              },
+                            ),
+                            const Text('Off hand'),
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 10.0),
+                          child: Text(
+                            'Fatigue modifier: ${fatigueMod(persons[attackerIndex!])}',
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6.0),
+                          child: Text(
+                            'Injury modifier (L): ${leftMod(persons[attackerIndex!])}',
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6.0),
+                          child: Text(
+                            'Injury modifier (R): ${rightMod(persons[attackerIndex!])}',
+                          ),
+                        ),
+                        ...[
+                          (_selectedMode == 'Burst' ||
+                                  _selectedMode == 'Suppression' ||
+                                  _selectedMode == 'Controlled')
+                              ? const SizedBox(width: 40, height: 20)
+                              : SizedBox(
+                                  width: 70,
+                                  child: TextField(
+                                    controller: _controller,
+                                    onChanged: (input) {
+                                      (input.isEmpty) ? input = '0' : {};
+                                      setState(() {
+                                        carefulaim = int.parse(input);
+                                      });
+                                    },
+                                    decoration: InputDecoration(
+                                      errorText: errorText,
+                                      label: Text(
+                                        'Aim (Max: $carefulMax)',
+                                        style: const TextStyle(fontSize: 15),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+              'Special modifiers',
+            ),
+            myCard(
+              Text(
+                'AP: ${modDam.armorPiercing}, Type: ${modDam.damageType}, Damage: ${modDam.damage}, Effect: ${modDam.damageEffect}',
+              ),
+              'Modified damage',
+            ),
+            if (environment.isNotEmpty) ...[
+              armorsList(
+                armor: environment,
+                title: 'Barriers',
+                onArmorChanged: (armor) {
+                  setState(() {
+                    environment = armor;
+                  });
+                },
+              ),
+              if (protection.isNotEmpty) ...[
+                myCard(
+                  Text(
+                    'Damage out of weapon: ${modDam.armorPiercing}${modDam.damageType}/${modDam.damage}${modDam.damageEffect}\nDamage after hitting ${afterlayer1[0].name}: ${afterlayer1[1].armorPiercing}${afterlayer1[1].damageType}/${afterlayer1[1].damage}${afterlayer1[1].damageEffect}',
+                  ),
+                  'After 1st barrier',
+                ),
               ],
-            )));
+            ],
+
+            // TODO dropDownValue result toevoegen om overgebleven damage na barrier te tonen (zonder to hit mogelijkheid)
+            if (dropDownValue != 'Location') ...[
+              Row(
+                children: [
+                  // TODO take fire modifier aanpassen dat deze gebruik maakt van fire mode bij burst wapens, niet alleen shots en burst
+                  TakeFire(
+                    personIndex: defenderIndex,
+                    totalDamage: firedamage,
+                    function: (value) {
+                      setState(() {
+                        totalDamage = Damage(
+                          0,
+                          totalDamage.damageType,
+                          0,
+                          totalDamage.damageEffect,
+                          0,
+                          0,
+                          ' ',
+                          0,
+                        );
+                        dropDownValue = 'Location';
+                        _selectedMode = 'Select Mode';
+                      });
+                    },
+                    dropDownValue: dropDownValue,
+                    protection: protection,
+                    fireMode:
+                        _selectedMode, // ToDo: onderdeel maken van totaldamage
+                    shotsFired: shots, // ToDo: onderdeel maken van totaldamage
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
   //TOOD: Fire at specific barrier
   //TODO: Defender modifier uitrekenen
@@ -1030,7 +1105,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 },
                 shots: totalDamage.shotsFired!,
                 shotsPerMeter: shotsPerMeter,
-              )
+              ),
             ],
           ],
         ),
@@ -1046,14 +1121,14 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
             },
             shots: totalDamage.shotsFired!,
             shotsPerMeter: shotsPerMeter,
-          )
-        ]
+          ),
+        ],
       ],
     );
   }
 
- int calculateOwnModifier(List<Person> persons) {
-// Movement defense modifier
+  int calculateOwnModifier(List<Person> persons) {
+    // Movement defense modifier
     int moveOwnDefenseModifier = 0;
     switch (moveAttacker) {
       case 'Stand':
@@ -1093,7 +1168,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
 
   int calculateTotalModifiers(List<Person> persons) {
     int moveAttackModifier = 0;
-// Movement Attacker modifier
+    // Movement Attacker modifier
     switch (moveAttacker) {
       case 'Stand':
         moveAttackModifier = 0;
@@ -1128,16 +1203,18 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     if (selectedweaponIndex >= persons[attackerIndex!].weapons.length) return 0;
     (totalDamage.range != null)
         ? (persons[attackerIndex!].weapons[selectedweaponIndex].weaponSkill ==
-                    'Melee Weapons' ||
-                persons[attackerIndex!]
-                        .weapons[selectedweaponIndex]
-                        .weaponSkill ==
-                    'Martial Arts')
-            ? (totalDamage.range! > 1)
-                ? rangeMod = 1000
-                : rangeMod = 0
-            : rangeMod = rangeModifier(totalDamage.range!,
-                persons[attackerIndex!].weapons[selectedweaponIndex])
+                      'Melee Weapons' ||
+                  persons[attackerIndex!]
+                          .weapons[selectedweaponIndex]
+                          .weaponSkill ==
+                      'Martial Arts')
+              ? (totalDamage.range! > 1)
+                    ? rangeMod = 1000
+                    : rangeMod = 0
+              : rangeMod = rangeModifier(
+                  totalDamage.range!,
+                  persons[attackerIndex!].weapons[selectedweaponIndex],
+                )
         : rangeMod = 0;
 
     // blast to hit
@@ -1153,12 +1230,11 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     int aimedMod = 0;
     (aimed) ? aimedMod = AimedShotModifier(dropDownValue) : aimedMod = 0;
 
+    final handedNess = persons[attackerIndex!].handedNess;
     int offhandMod = 0;
-    (offhand &&
-            !(describeEnum(persons[attackerIndex!].handedNess!) ==
-                'ambidextrous'))
-        ? offhandMod = -1
-        : offhandMod = 0;
+    if (offhand && handedNess != HandedNess.ambidextrous) {
+      offhandMod = -1;
+    }
     int vsMeleeMod = 0;
     (vsMelee) ? vsMeleeMod = -1 : vsMeleeMod = 0;
     int targetMod = 0;
@@ -1169,55 +1245,36 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     int fromBehindMod = 0;
     (fromBehind) ? fromBehindMod = 1 : fromBehindMod = 0;
 
-    String? handed = describeEnum(
-        persons[attackerIndex!].handedNess!); // get value from enum
-    int handArmMod = 0;
-    int leftHandMod = 0;
-    int leftArmMod = 0;
-    int rightHandMod = 0;
-    int rightArmMod = 0;
+    final condition = persons[attackerIndex!].condition;
+    final leftHandMod = condition.leftHandModifier;
+    final leftArmMod = condition.leftArmModifier;
+    final rightHandMod = condition.rightHandModifier;
+    final rightArmMod = condition.rightArmModifier;
 
-    (persons[attackerIndex!].condition.rightHandModifier != null)
-        ? rightHandMod = persons[attackerIndex!].condition.rightHandModifier
-        : rightHandMod = 0;
-    (persons[attackerIndex!].condition.rightArmModifier != null)
-        ? rightArmMod = persons[attackerIndex!].condition.rightArmModifier
-        : rightArmMod = 0;
-    (persons[attackerIndex!].condition.leftHandModifier != null)
-        ? leftHandMod = persons[attackerIndex!].condition.leftHandModifier
-        : leftHandMod = 0;
-    (persons[attackerIndex!].condition.leftArmModifier != null)
-        ? leftArmMod = persons[attackerIndex!].condition.leftArmModifier
-        : leftArmMod = 0;
-
-    if (handed == 'left') {
-      (offhand)
-          ? handArmMod = (rightArmMod + rightHandMod) * -1
-          : {
-              handArmMod = (leftArmMod + leftHandMod) * -1,
-            };
-    }
-    if (handed == 'right') {
-      (!offhand)
-          ? {
-              handArmMod = (rightArmMod + rightHandMod) * -1,
-            }
-          : {
-              handArmMod = (leftArmMod + leftHandMod) * -1,
-            };
-    }
-    if (handed == 'ambidextrous') {
-      int ambiMod = min(rightArmMod + rightHandMod, leftArmMod + leftHandMod);
-      handArmMod = ambiMod * -1;
-    }
-    if (handed.isEmpty) {
-      handArmMod = 1000;
+    int handArmMod;
+    switch (handedNess) {
+      case HandedNess.left:
+        handArmMod =
+            (offhand ? rightArmMod + rightHandMod : leftArmMod + leftHandMod) *
+            -1;
+      case HandedNess.right:
+        handArmMod =
+            (!offhand ? rightArmMod + rightHandMod : leftArmMod + leftHandMod) *
+            -1;
+      case HandedNess.ambidextrous:
+        final ambidextrousMod = min(
+          rightArmMod + rightHandMod,
+          leftArmMod + leftHandMod,
+        );
+        handArmMod = ambidextrousMod * -1;
+      case null:
+        handArmMod = 1000;
     }
     int fatigueModifier = 0;
 
-    var wilIndex = persons[attackerIndex!]
-        .attributes
-        .indexWhere((element) => element.statName == "WIL");
+    var wilIndex = persons[attackerIndex!].attributes.indexWhere(
+      (element) => element.statName == "WIL",
+    );
     int fatigue;
     int wil = persons[attackerIndex!].attributes[wilIndex].statValue;
 
@@ -1238,8 +1295,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     if (_selectedMode == 'Burst') {
       burstMod =
           (persons[attackerIndex!].weapons[selectedweaponIndex].recoil == null)
-              ? -1000
-              : persons[attackerIndex!].weapons[selectedweaponIndex].recoil!;
+          ? -1000
+          : persons[attackerIndex!].weapons[selectedweaponIndex].recoil!;
     }
     if (_selectedMode == 'Single') burstMod = 0;
     if (_selectedMode == 'Controlled') {
@@ -1248,15 +1305,18 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     if (_selectedMode == 'Suppression') {
       burstMod =
           (persons[attackerIndex!].weapons[selectedweaponIndex].recoil == null)
-              ? -1000
-              : -6 +
-                  shotsPerMeter +
-                  persons[attackerIndex!].weapons[selectedweaponIndex].recoil!;
+          ? -1000
+          : -6 +
+                shotsPerMeter +
+                persons[attackerIndex!].weapons[selectedweaponIndex].recoil!;
     }
-    int skillLevel =
-        GetWeaponMods(persons[attackerIndex!], selectedweaponIndex);
+    int skillLevel = GetWeaponMods(
+      persons[attackerIndex!],
+      selectedweaponIndex,
+    );
 
-    int total = defenderTN +
+    int total =
+        defenderTN +
         moveAttackModifier +
         skillLevel +
         fatigueModifier +
@@ -1293,11 +1353,10 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       dropdownColor: const Color.fromARGB(250, 255, 214, 64),
       decoration: InputDecoration(
         enabledBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: Colors.white)),
+          borderSide: BorderSide(color: Colors.white),
+        ),
         labelText: 'Attacker',
-        labelStyle: Theme.of(context)
-            .textTheme
-            .titleMedium!
+        labelStyle: Theme.of(context).textTheme.titleMedium!
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
       initialValue: _selectedAttacker,
@@ -1305,10 +1364,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       items: dataset.keys.map((String value) {
         return DropdownMenuItem(
           value: value,
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 15),
-          ),
+          child: Text(value, style: const TextStyle(fontSize: 15)),
         );
       }).toList(),
       onChanged: (v) {
@@ -1317,8 +1373,9 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
           _selectedWeapon = 'Select Weapon';
           _selectedMode = 'Select Mode';
 
-          attackerIndex =
-              persons.indexWhere((element) => element.id == dataset[v]);
+          attackerIndex = persons.indexWhere(
+            (element) => element.id == dataset[v],
+          );
         });
       },
     );
@@ -1343,11 +1400,10 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       dropdownColor: const Color.fromARGB(250, 255, 214, 64),
       decoration: InputDecoration(
         enabledBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: Colors.white)),
+          borderSide: BorderSide(color: Colors.white),
+        ),
         labelText: 'Type',
-        labelStyle: Theme.of(context)
-            .textTheme
-            .titleMedium!
+        labelStyle: Theme.of(context).textTheme.titleMedium!
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
       initialValue: moveAttacker,
@@ -1366,7 +1422,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     );
   }
 
-/* TODO:
+  /* TODO:
 Indirect Attack (with Spotter) –2  
 Indirect Attack (without Spotter)–4†
 */
@@ -1380,29 +1436,33 @@ Indirect Attack (without Spotter)–4†
     }
     return DropdownButtonFormField<String>(
       decoration: const InputDecoration(
-          label: Text('Target'),
-          enabledBorder: UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.white))),
+        label: Text('Target'),
+        enabledBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: Colors.white),
+        ),
+      ),
       initialValue: _selectedValue,
 
       onChanged: (newValue) {
         setState(() {
           _selectedValue = newValue;
-          defenderIndex =
-              persons.indexWhere((element) => element.name == _selectedValue);
+          defenderIndex = persons.indexWhere(
+            (element) => element.name == _selectedValue,
+          );
         });
       },
       items: listitems.map<DropdownMenuItem<String>>((value) {
         return DropdownMenuItem<String>(
           value: value,
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 14.0),
-          ),
+          child: Text(value, style: const TextStyle(fontSize: 14.0)),
         );
       }).toList(),
-      dropdownColor:
-          const Color.fromARGB(250, 255, 214, 64), //dropdown background color
+      dropdownColor: const Color.fromARGB(
+        250,
+        255,
+        214,
+        64,
+      ), //dropdown background color
       //underline: Container(), //remove underline
       isExpanded: false, //make true to make width 100%
     );
@@ -1423,11 +1483,10 @@ Indirect Attack (without Spotter)–4†
       dropdownColor: const Color.fromARGB(250, 255, 214, 64),
       decoration: InputDecoration(
         enabledBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: Colors.white)),
+          borderSide: BorderSide(color: Colors.white),
+        ),
         labelText: 'Weapon',
-        labelStyle: Theme.of(context)
-            .textTheme
-            .titleMedium!
+        labelStyle: Theme.of(context).textTheme.titleMedium!
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
 
@@ -1435,8 +1494,9 @@ Indirect Attack (without Spotter)–4†
       onChanged: (newValue) {
         setState(() {
           _selectedWeapon = newValue;
-          var weaponIndex = weaponList
-              .indexWhere((element) => element.weaponName == _selectedWeapon);
+          var weaponIndex = weaponList.indexWhere(
+            (element) => element.weaponName == _selectedWeapon,
+          );
           totalDamage.damage = weaponList[weaponIndex].damage;
           totalDamage.armorPiercing = weaponList[weaponIndex].armorPiercing;
           (weaponList[weaponIndex].damageEffect == null)
@@ -1454,10 +1514,7 @@ Indirect Attack (without Spotter)–4†
       items: weaponNames.map<DropdownMenuItem<String>>((value) {
         return DropdownMenuItem<String>(
           value: value,
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 14.0),
-          ),
+          child: Text(value, style: const TextStyle(fontSize: 14.0)),
         );
       }).toList(),
       //dropdown background color
@@ -1488,14 +1545,15 @@ Indirect Attack (without Spotter)–4†
       items: modes.map<DropdownMenuItem<String>>((value) {
         return DropdownMenuItem<String>(
           value: value,
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 14.0),
-          ),
+          child: Text(value, style: const TextStyle(fontSize: 14.0)),
         );
       }).toList(),
-      dropdownColor:
-          const Color.fromARGB(150, 255, 214, 64), //dropdown background color
+      dropdownColor: const Color.fromARGB(
+        150,
+        255,
+        214,
+        64,
+      ), //dropdown background color
       underline: Container(), //remove underline
       isExpanded: false, //make true to make width 100%
     );
@@ -1506,9 +1564,10 @@ Indirect Attack (without Spotter)–4†
     int score = 0;
 
     switch (complexity) {
-// Untrained single simple (SB): TN 12 -4 (untrained) + attribute score
+      // Untrained single simple (SB): TN 12 -4 (untrained) + attribute score
       case 'SB':
-        score = ref
+        score =
+            ref
                 .read(personsNotifierProvider.notifier)
                 .getAttributeScore(skill.link1, person) -
             4;
@@ -1516,9 +1575,10 @@ Indirect Attack (without Spotter)–4†
           targetNumber = 12;
         });
         break;
-// Untrained single complex (CB): TN 12 -4 (untrained) + attribute score -1 (complexity)
+      // Untrained single complex (CB): TN 12 -4 (untrained) + attribute score -1 (complexity)
       case 'CB':
-        score = ref
+        score =
+            ref
                 .read(personsNotifierProvider.notifier)
                 .getAttributeScore(skill.link1, person) -
             5; // -4 (untrained) + attribute score -1 (complexity)
@@ -1526,9 +1586,10 @@ Indirect Attack (without Spotter)–4†
           targetNumber = 12;
         });
         break;
-// Untrained double simple (SA): TN 18 -4 (untrained) + both attribute score
+      // Untrained double simple (SA): TN 18 -4 (untrained) + both attribute score
       case 'SA':
-        score = ref
+        score =
+            ref
                 .read(personsNotifierProvider.notifier)
                 .getAttributeScore(skill.link1, person) +
             ref
@@ -1540,9 +1601,10 @@ Indirect Attack (without Spotter)–4†
           targetNumber = 18;
         });
         break;
-// Untrained double complex (CA): TN 18 -4 (untrained) + both attribute score -1 (complexity)
+      // Untrained double complex (CA): TN 18 -4 (untrained) + both attribute score -1 (complexity)
       case 'CA':
-        score = ref
+        score =
+            ref
                 .read(personsNotifierProvider.notifier)
                 .getAttributeScore(skill.link1, person) +
             ref
@@ -1558,20 +1620,21 @@ Indirect Attack (without Spotter)–4†
     return score;
   }
 
-// TODO toevoegen skill level aan +roll inclusief specialisation etc...
+  // TODO toevoegen skill level aan +roll inclusief specialisation etc...
   dynamic GetWeaponMods(Person person, int weaponIndex) {
     // Person person = ref.read(personsNotifierProvider)[attackerIndex];
 
-// Get skill details
+    // Get skill details
     Skill mySkill = findSkillFromData(person.weapons[weaponIndex].weaponSkill);
 
-    int skillIndex = person.skills.indexWhere((element) =>
-        element.skillName == person.weapons[weaponIndex].weaponSkill);
+    int skillIndex = person.skills.indexWhere(
+      (element) => element.skillName == person.weapons[weaponIndex].weaponSkill,
+    );
 
-// trained skill level => 0-10
+    // trained skill level => 0-10
     int skillLevel;
 
-// check for untrained
+    // check for untrained
     if (skillIndex == -1) {
       return UntrainedSkillMods(mySkill, person);
     }
@@ -1580,7 +1643,7 @@ Indirect Attack (without Spotter)–4†
       return UntrainedSkillMods(mySkill, person);
     }
 
-// Skill is trained:
+    // Skill is trained:
 
     // base skill level
     skillLevel = person.skills[skillIndex].skillLevel!;
@@ -1592,23 +1655,25 @@ Indirect Attack (without Spotter)–4†
     int linkModifier2 = 0;
     (mySkill.link2 != null)
         ? linkModifier2 = ref
-            .read(personsNotifierProvider.notifier)
-            .getAttributeModifier(mySkill.link2!, person)
+              .read(personsNotifierProvider.notifier)
+              .getAttributeModifier(mySkill.link2!, person)
         : linkModifier2 = 0;
     int link = linkModifier1 + linkModifier2;
 
-    bool hasSpecSkill = !(person.skills[skillIndex].specialisation == null ||
-        person.skills[skillIndex].specialisation == ''); // Skill is specialised
-    bool usesSpecSkill = (person.skills[skillIndex].specialisation ==
-        person.weapons[weaponIndex]
-            .weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
+    bool hasSpecSkill =
+        !(person.skills[skillIndex].specialisation == null ||
+            person.skills[skillIndex].specialisation ==
+                ''); // Skill is specialised
+    bool usesSpecSkill =
+        (person.skills[skillIndex].specialisation ==
+        person.weapons[weaponIndex].weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
     (hasSpecSkill)
         ? (usesSpecSkill)
-            ? skillLevel = skillLevel + 1
-            : skillLevel = skillLevel - 1
+              ? skillLevel = skillLevel + 1
+              : skillLevel = skillLevel - 1
         : {};
 
-// TN,
+    // TN,
     setState(() {
       targetNumber = mySkill.targetNumber;
     });
@@ -1624,11 +1689,10 @@ Indirect Attack (without Spotter)–4†
       isExpanded: true,
       decoration: InputDecoration(
         enabledBorder: const UnderlineInputBorder(
-            borderSide: BorderSide(color: Colors.white)),
+          borderSide: BorderSide(color: Colors.white),
+        ),
         labelText: 'Cover',
-        labelStyle: Theme.of(context)
-            .textTheme
-            .titleMedium!
+        labelStyle: Theme.of(context).textTheme.titleMedium!
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
 
@@ -1643,14 +1707,15 @@ Indirect Attack (without Spotter)–4†
       items: listitems.map<DropdownMenuItem<String>>((value) {
         return DropdownMenuItem<String>(
           value: value,
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 15.0),
-          ),
+          child: Text(value, style: const TextStyle(fontSize: 15.0)),
         );
       }).toList(),
-      dropdownColor:
-          const Color.fromARGB(250, 255, 214, 64), //dropdown background color
+      dropdownColor: const Color.fromARGB(
+        250,
+        255,
+        214,
+        64,
+      ), //dropdown background color
       //isExpanded: false, //make true to make width 100%
     );
   }
@@ -1661,11 +1726,13 @@ Indirect Attack (without Spotter)–4†
 
     return DropdownButtonFormField<String>(
       decoration: InputDecoration(
-          enabledBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.white)),
-          labelText: 'Size',
-          labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
-              fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0))),
+        enabledBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: Colors.white),
+        ),
+        labelText: 'Size',
+        labelStyle: Theme.of(context).textTheme.titleMedium!
+            .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
+      ),
       initialValue: defenderSize,
       onChanged: (newValue) {
         setState(() {
@@ -1675,14 +1742,15 @@ Indirect Attack (without Spotter)–4†
       items: listitems.map<DropdownMenuItem<String>>((value) {
         return DropdownMenuItem<String>(
           value: value,
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 14.0),
-          ),
+          child: Text(value, style: const TextStyle(fontSize: 14.0)),
         );
       }).toList(),
-      dropdownColor:
-          const Color.fromARGB(250, 255, 214, 64), //dropdown background color
+      dropdownColor: const Color.fromARGB(
+        250,
+        255,
+        214,
+        64,
+      ), //dropdown background color
       //underline: Container(), //remove underline
       isExpanded: false, //make true to make width 100%
     );

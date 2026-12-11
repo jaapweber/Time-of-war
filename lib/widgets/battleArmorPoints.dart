@@ -19,8 +19,8 @@ class BattleArmorPoints extends ConsumerWidget {
     required this.integrityPoints,
     required this.location,
     required this.personIndex,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   Widget DamageRow(int open, int damage) {
     return Row(children: [

@@ -251,8 +251,8 @@ class CombatDataWidget extends ConsumerStatefulWidget {
   final int personIndex;
   const CombatDataWidget({
     required this.personIndex,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
   static const routeName = '/CombatDataWidget';
 
   @override

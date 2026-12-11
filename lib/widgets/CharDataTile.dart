@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:time_of_war/models/person.dart';
-import 'package:time_of_war/widgets/combatDataWidget.dart';
+import '../models/person.dart';
+import '../widgets/combatDataWidget.dart';
 
 import '../provider/persons_provider.dart';
 import 'weaponDataTile.dart';
@@ -13,8 +13,8 @@ class CharDataTile extends ConsumerWidget {
   final String id;
   const CharDataTile({
     required this.id,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

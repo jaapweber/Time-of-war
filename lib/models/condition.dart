@@ -1,6 +1,8 @@
 // max hitPoitnts = 2x Body
 // max fatigue = 2x Wil
 
+import '../utils/json_validation.dart';
+
 enum Encumberance {
   normal,
   encumbered,
@@ -44,7 +46,7 @@ class Condition {
     this.damageReceived = 0,
     this.fatigue = 0,
     this.stunned = false,
-    this.unconscious= false,
+    this.unconscious = false,
     this.bleeding = false,
     this.encumberance = Encumberance.normal,
     this.evading = false,
@@ -76,7 +78,7 @@ class Condition {
       'stunned': stunned,
       'unconscious': unconscious,
       'bleeding': bleeding,
-      'encumberance': encumberance,
+      'encumberance': encumberance?.name,
       'evading': evading,
       'walking': walking,
       'running': running,
@@ -99,7 +101,9 @@ class Condition {
     };
   }
 
-  factory Condition.fromJson(dynamic json) {
+  factory Condition.fromJson(dynamic input) {
+    final json = requireJsonObject(input, 'condition');
+
     return Condition(
       hitPoints: json['hitPoints'],
       damageReceived: json['damageReceived'],
@@ -107,7 +111,14 @@ class Condition {
       stunned: json['stunned'],
       unconscious: json['unconscious'],
       bleeding: json['bleeding'],
-      encumberance: json['encumberance'],
+      encumberance: json['encumberance'] == null
+          ? Encumberance.normal
+          : requireJsonEnum<Encumberance>(
+              json,
+              'encumberance',
+              Encumberance.values,
+              (Encumberance value) => value.name,
+            ),
       evading: json['evading'],
       running: json['running'],
       walking: json['walking'],

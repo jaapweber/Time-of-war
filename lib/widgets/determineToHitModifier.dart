@@ -2,7 +2,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:time_of_war/models/condition.dart';
+import '../models/condition.dart';
 
 import '../models/damage.dart';
 import '../models/person.dart';
@@ -78,8 +78,8 @@ class AttackerModifierWidget extends ConsumerStatefulWidget {
     required this.attackerIndex,
     required this.stateFunction,
     required this.selectedMode,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   static const routeName = '/CombatDataWidget';
   @override
@@ -515,8 +515,8 @@ class DefenderStatusWidget extends ConsumerStatefulWidget {
   const DefenderStatusWidget({
     required this.defenderIndex,
     required this.defenderStateFunction,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   static const routeName = '/CombatDataWidget';
   @override

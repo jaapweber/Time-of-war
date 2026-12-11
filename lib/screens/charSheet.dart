@@ -4,12 +4,12 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:time_of_war/screens/charSheetEdit.dart';
-import 'package:time_of_war/screens/ranged.dart';
-import 'package:time_of_war/screens/calculator.dart';
-import 'package:time_of_war/screens/damage.dart';
+import '../screens/charSheetEdit.dart';
+import '../screens/ranged.dart';
+import '../screens/calculator.dart';
+import '../screens/damage.dart';
 
-import 'package:time_of_war/widgets/combatDataWidget.dart';
+import '../widgets/combatDataWidget.dart';
 // https://pub.dev/packages/standard_dialogs voor andere manier om een dialog aan te maken met andere keuzes!!
 
 import '../provider/persons_provider.dart';
@@ -27,8 +27,8 @@ import '../screens/melee.dart';
 
 class CharSheet extends ConsumerStatefulWidget {
   const CharSheet({
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   static const routeName = '/charSheet';
   @override

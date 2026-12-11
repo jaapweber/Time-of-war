@@ -3,8 +3,10 @@
 
 // ignore_for_file: non_constant_identifier_names
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:material_ui/material_ui.dart';
+
+//import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:math';
 
 import '../models/armor.dart';
@@ -16,10 +18,7 @@ import '../models/movement.dart';
 import '../models/traits.dart';
 
 class PersonsNotifier extends StateNotifier<List<Person>> {
-  PersonsNotifier()
-      : super([
-          ...archetypes,
-        ]); // Initiele functie
+  PersonsNotifier() : super([...archetypes]); // Initiele functie
 
   int getAttributeScore(String attribute, Person person) {
     int index = -1;
@@ -58,20 +57,20 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     (attribute == 'STR')
         ? index = 0
         : (attribute == 'BOD')
-            ? index = 1
-            : (attribute == 'DEX')
-                ? index = 2
-                : (attribute == 'RFL')
-                    ? index = 3
-                    : (attribute == 'INT')
-                        ? index = 4
-                        : (attribute == 'WIL')
-                            ? index = 5
-                            : (attribute == 'CHA')
-                                ? index = 6
-                                : (attribute == 'EDG')
-                                    ? index = 7
-                                    : index = -1;
+        ? index = 1
+        : (attribute == 'DEX')
+        ? index = 2
+        : (attribute == 'RFL')
+        ? index = 3
+        : (attribute == 'INT')
+        ? index = 4
+        : (attribute == 'WIL')
+        ? index = 5
+        : (attribute == 'CHA')
+        ? index = 6
+        : (attribute == 'EDG')
+        ? index = 7
+        : index = -1;
 
     int modifier = -4;
     //var person = state[personIndex];
@@ -79,18 +78,18 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     (person.attributes[index].statValue == 0)
         ? modifier = -4
         : (person.attributes[index].statValue == 1)
-            ? modifier = -2
-            : (person.attributes[index].statValue < 4)
-                ? modifier = -1
-                : (person.attributes[index].statValue < 7)
-                    ? modifier = 0
-                    : (person.attributes[index].statValue < 10)
-                        ? modifier = 1
-                        : modifier = 2;
+        ? modifier = -2
+        : (person.attributes[index].statValue < 4)
+        ? modifier = -1
+        : (person.attributes[index].statValue < 7)
+        ? modifier = 0
+        : (person.attributes[index].statValue < 10)
+        ? modifier = 1
+        : modifier = 2;
     return modifier;
   }
 
-  swap(int first, int second) {
+  void swap(int first, int second) {
     List<Person> newState = [...state];
 
     final temp = newState[first];
@@ -99,7 +98,7 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     state = newState;
   }
 
-  addPerson(Person p) {
+  void addPerson(Person p) {
     List<Person> newState = [...state];
     newState.add(p);
     state = newState;
@@ -107,24 +106,31 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
 
   int findSkillIndex(String skillName, int personIndex) {
     var person = state[personIndex];
-    return person.skills
-        .indexWhere((element) => element.skillName == skillName);
+    return person.skills.indexWhere(
+      (element) => element.skillName == skillName,
+    );
   }
 
   int findNavigationGroundIndex(int personIndex) {
     var person = state[personIndex];
-    return person.skills.indexWhere((element) =>
-        element.skillName == 'Navigation' && element.subSkill == 'Ground');
+    return person.skills.indexWhere(
+      (element) =>
+          element.skillName == 'Navigation' && element.subSkill == 'Ground',
+    );
   }
 
   int findTacticsLandIndex(int personIndex) {
     var person = state[personIndex];
-    return person.skills.indexWhere((element) =>
-        element.skillName == 'Tactics' && element.subSkill == 'Land');
+    return person.skills.indexWhere(
+      (element) => element.skillName == 'Tactics' && element.subSkill == 'Land',
+    );
   }
 
-  void changeTNSkill(
-      {required int tn, required String skillName, required int personIndex}) {
+  void changeTNSkill({
+    required int tn,
+    required String skillName,
+    required int personIndex,
+  }) {
     List<Person> newState = [...state];
     int skillIndex;
     (skillName == 'Tactics')
@@ -155,17 +161,19 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     state = newState;
   }
 
-  void addSkill(
-      {required String skill,
-      required int personIndex,
-      int? skillLevel,
-      String? subskill,
-      String? specialisation}) {
+  void addSkill({
+    required String skill,
+    required int personIndex,
+    int? skillLevel,
+    String? subskill,
+    String? specialisation,
+  }) {
     Skill newSkill = createSkillFromData(
-        name: skill,
-        skillLevel: skillLevel,
-        subskill: subskill,
-        spec: specialisation);
+      name: skill,
+      skillLevel: skillLevel,
+      subskill: subskill,
+      spec: specialisation,
+    );
     List<Person> newState = [...state];
     List<Skill> newSkills = newState[personIndex].skills;
     newSkills.add(newSkill);
@@ -178,54 +186,46 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     int? armorIndex;
     (location == 'Head')
         ? {
-            armorIndex = newState[personIndex]
-                .battleArmor!
-                .armor
-                .indexWhere((element) => element.name == 'Head'),
+            armorIndex = newState[personIndex].battleArmor!.armor.indexWhere(
+              (element) => element.name == 'Head',
+            ),
           }
         : (location == 'Chest' || location == 'Abdomen')
-            ? {
-                armorIndex = newState[personIndex]
-                    .battleArmor!
-                    .armor
-                    .indexWhere((element) => element.name == 'Chest'),
-              }
-            : (location == 'Left arm' || location == 'Left hand')
-                ? {
-                    armorIndex = newState[personIndex]
-                        .battleArmor!
-                        .armor
-                        .indexWhere((element) => element.name == 'Left arm'),
-                  }
-                : (location == 'Right arm' || location == 'Right hand')
-                    ? {
-                        armorIndex = newState[personIndex]
-                            .battleArmor!
-                            .armor
-                            .indexWhere(
-                                (element) => element.name == 'Right arm'),
-                      }
-                    : (location == 'Left leg' || location == 'Left foot')
-                        ? {
-                            armorIndex = newState[personIndex]
-                                .battleArmor!
-                                .armor
-                                .indexWhere(
-                                    (element) => element.name == 'Left leg'),
-                          }
-                        : (location == 'Right leg' || location == 'Right foot')
-                            ? {
-                                armorIndex = newState[personIndex]
-                                    .battleArmor!
-                                    .armor
-                                    .indexWhere((element) =>
-                                        element.name == 'Right leg'),
-                              }
-                            : print('no selection');
+        ? {
+            armorIndex = newState[personIndex].battleArmor!.armor.indexWhere(
+              (element) => element.name == 'Chest',
+            ),
+          }
+        : (location == 'Left arm' || location == 'Left hand')
+        ? {
+            armorIndex = newState[personIndex].battleArmor!.armor.indexWhere(
+              (element) => element.name == 'Left arm',
+            ),
+          }
+        : (location == 'Right arm' || location == 'Right hand')
+        ? {
+            armorIndex = newState[personIndex].battleArmor!.armor.indexWhere(
+              (element) => element.name == 'Right arm',
+            ),
+          }
+        : (location == 'Left leg' || location == 'Left foot')
+        ? {
+            armorIndex = newState[personIndex].battleArmor!.armor.indexWhere(
+              (element) => element.name == 'Left leg',
+            ),
+          }
+        : (location == 'Right leg' || location == 'Right foot')
+        ? {
+            armorIndex = newState[personIndex].battleArmor!.armor.indexWhere(
+              (element) => element.name == 'Right leg',
+            ),
+          }
+        : print('no selection');
     newState[personIndex].battleArmor!.armor[armorIndex!].integrity = max(
-        (newState[personIndex].battleArmor!.armor[armorIndex].integrity! -
-            tacdamage),
-        0);
+      (newState[personIndex].battleArmor!.armor[armorIndex].integrity! -
+          tacdamage),
+      0,
+    );
     //newState[personIndex].battleArmor!.armor[armorIndex].maxIntegrity!);
     state = newState;
     return;
@@ -293,35 +293,31 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
   }
 
   void damagePerson(int damage, int personIndex, bool noFatigue) {
-    List<Person> newState = [...state];
-    int hp = newState[personIndex].condition.hitPoints;
-    (damage >= hp)
-        ? newState[personIndex].condition.damageReceived = hp
-        : (newState[personIndex].condition.damageReceived == null)
-            ? newState[personIndex].condition.damageReceived = damage
-            : (newState[personIndex].condition.damageReceived + damage < hp)
-                ? newState[personIndex].condition.damageReceived =
-                    newState[personIndex].condition.damageReceived + damage
-                : newState[personIndex].condition.damageReceived = hp;
+    final newState = [...state];
+    final condition = newState[personIndex].condition;
+    final hitPoints = condition.hitPoints;
 
-    (damage > 0) ? newState[personIndex].condition.stunned = true : {};
+    condition.damageReceived = damage >= hitPoints
+        ? hitPoints
+        : min(condition.damageReceived + damage, hitPoints);
+
+    if (damage > 0) {
+      condition.stunned = true;
+    }
 
     state = newState;
-    (noFatigue == true || damage == 0)
-        ? {}
-        : {
-            fatiguePerson(1, personIndex),
-            toggleUnconsciousCheck(personIndex: personIndex, value: true)
-          };
+
+    if (!noFatigue && damage != 0) {
+      fatiguePerson(1, personIndex);
+      toggleUnconsciousCheck(personIndex: personIndex, value: true);
+    }
   }
 
   bool addLeftHandModifier(int personIndex) {
     List<Person> newState = [...state];
     int HandModifier;
     bool limbshattered = false;
-    (newState[personIndex].condition.leftHandModifier == null)
-        ? HandModifier = 2
-        : HandModifier = newState[personIndex].condition.leftHandModifier + 2;
+    HandModifier = newState[personIndex].condition.leftHandModifier + 2;
     (HandModifier > 4)
         ? {limbshattered = true, HandModifier = 6}
         : limbshattered = false;
@@ -333,15 +329,13 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
 
   bool addRightHandModifier(int personIndex) {
     List<Person> newState = [...state];
-    int HandModifier;
+    int handModifier;
     bool limbshattered = false;
-    (newState[personIndex].condition.rightHandModifier == null)
-        ? HandModifier = 2
-        : HandModifier = newState[personIndex].condition.rightHandModifier + 2;
-    (HandModifier > 4)
-        ? {limbshattered = true, HandModifier = 6}
+    handModifier = newState[personIndex].condition.rightHandModifier + 2;
+    (handModifier > 4)
+        ? {limbshattered = true, handModifier = 6}
         : limbshattered = false;
-    newState[personIndex].condition.rightHandModifier = HandModifier;
+    newState[personIndex].condition.rightHandModifier = handModifier;
     (limbshattered) ? {} : addWound(personIndex, 'RH');
     state = newState;
     return limbshattered;
@@ -349,15 +343,13 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
 
   bool addRightArmModifier(int personIndex) {
     List<Person> newState = [...state];
-    int Modifier;
+    int modifier;
     bool limbshattered = false;
-    (newState[personIndex].condition.rightArmModifier == null)
-        ? Modifier = 1
-        : Modifier = newState[personIndex].condition.rightArmModifier + 1;
-    (Modifier > 2)
-        ? {limbshattered = true, Modifier = 3}
+    modifier = newState[personIndex].condition.rightArmModifier + 1;
+    (modifier > 2)
+        ? {limbshattered = true, modifier = 3}
         : limbshattered = false;
-    newState[personIndex].condition.rightArmModifier = Modifier;
+    newState[personIndex].condition.rightArmModifier = modifier;
     (limbshattered) ? {} : addWound(personIndex, 'RA');
 
     state = newState;
@@ -366,15 +358,13 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
 
   bool addLeftArmModifier(int personIndex) {
     List<Person> newState = [...state];
-    int Modifier;
+    int modifier;
     bool limbshattered = false;
-    (newState[personIndex].condition.leftArmModifier == null)
-        ? Modifier = 1
-        : Modifier = newState[personIndex].condition.leftArmModifier + 1;
-    (Modifier > 2)
-        ? {limbshattered = true, Modifier = 3}
+    modifier = newState[personIndex].condition.leftArmModifier + 1;
+    (modifier > 2)
+        ? {limbshattered = true, modifier = 3}
         : limbshattered = false;
-    newState[personIndex].condition.leftArmModifier = Modifier;
+    newState[personIndex].condition.leftArmModifier = modifier;
     (limbshattered) ? {} : addWound(personIndex, 'LA');
 
     state = newState;
@@ -416,70 +406,64 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
   void setPoorHearing(int personIndex) {
     List<Person> newState = [...state];
 
-    int traitIndex = newState[personIndex]
-        .traits
-        .indexWhere((element) => element.traitName == 'Poor Hearing');
+    int traitIndex = newState[personIndex].traits.indexWhere(
+      (element) => element.traitName == 'Poor Hearing',
+    );
 
     (traitIndex != -1)
         ? newState[personIndex].traits[traitIndex].traitValue = -3
-        : newState[personIndex]
-            .traits
-            .add(Trait(traitName: 'Poor Hearing', traitValue: -3));
+        : newState[personIndex].traits.add(
+            Trait(traitName: 'Poor Hearing', traitValue: -3),
+          );
     state = newState;
   }
 
   void setPoorVision(int personIndex) {
     List<Person> newState = [...state];
 
-    int traitIndex = newState[personIndex]
-        .traits
-        .indexWhere((element) => element.traitName == 'Poor Vision');
+    int traitIndex = newState[personIndex].traits.indexWhere(
+      (element) => element.traitName == 'Poor Vision',
+    );
 
     (traitIndex != -1)
         ? newState[personIndex].traits[traitIndex].traitValue = -3
-        : newState[personIndex]
-            .traits
-            .add(Trait(traitName: 'Poor Vision', traitValue: -3));
+        : newState[personIndex].traits.add(
+            Trait(traitName: 'Poor Vision', traitValue: -3),
+          );
     state = newState;
   }
 
   void fatiguePerson(int damage, int personIndex) {
     List<Person> newState = [...state];
 
-// apply trait modifiers to fatigue
-    bool hasGlassJaw = newState[personIndex]
-        .traits
-        .any((element) => element.traitName == 'Glass Jaw');
-    bool hasToughness = newState[personIndex]
-        .traits
-        .any((element) => element.traitName == 'Toughness');
+    // apply trait modifiers to fatigue
+    bool hasGlassJaw = newState[personIndex].traits.any(
+      (element) => element.traitName == 'Glass Jaw',
+    );
+    bool hasToughness = newState[personIndex].traits.any(
+      (element) => element.traitName == 'Toughness',
+    );
     (hasGlassJaw)
         ? damage = damage * 2
         : (hasToughness)
-            ? damage = (damage * 0.5).round()
-            : {};
+        ? damage = (damage * 0.5).round()
+        : {};
 
     int maxFatigue = newState[personIndex].attributes[5].statValue * 2;
-    (damage >= maxFatigue)
-        ? newState[personIndex].condition.fatigue = maxFatigue
-        : (newState[personIndex].condition.fatigue == null)
-            ? newState[personIndex].condition.fatigue = damage
-            : (newState[personIndex].condition.fatigue + damage < maxFatigue)
-                ? newState[personIndex].condition.fatigue =
-                    newState[personIndex].condition.fatigue + damage
-                : newState[personIndex].condition.fatigue = maxFatigue;
+    newState[personIndex].condition.fatigue = min(
+      newState[personIndex].condition.fatigue + damage,
+      maxFatigue,
+    );
     state = newState;
   }
 
   void healPerson(int heal, int personIndex) {
     List<Person> newState = [...state];
 
-    (newState[personIndex].condition.damageReceived == null)
-        ? newState[personIndex].condition.damageReceived = 0
-        : (newState[personIndex].condition.damageReceived - heal <= 0)
-            ? newState[personIndex].condition.damageReceived = 0
-            : newState[personIndex].condition.damageReceived =
-                newState[personIndex].condition.damageReceived - heal;
+    newState[personIndex].condition.damageReceived = max(
+      newState[personIndex].condition.damageReceived - heal,
+      0,
+    );
     state = newState;
   }
 
@@ -601,7 +585,7 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     state = newState;
   }
 
-/*
+  /*
   void setCrawling(int personIndex, bool value) {
     List<Person> newState = [...state];
     newState[personIndex].condition.crawling = value;
@@ -632,7 +616,7 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     state = newState;
   }
 
-/*
+  /*
   void setJumping(int personIndex, bool value) {
     List<Person> newState = [...state];
     newState[personIndex].condition.jumping = value;
@@ -651,14 +635,14 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     state = newState;
   }
 */
-/*
+  /*
   void setSurpised(int personIndex, bool value) {
     List<Person> newState = [...state];
     newState[personIndex].condition.surpised = value;
     state = newState;
   }
 */
-  applyMovementPenalty({required int personIndex, required int penalty}) {
+  void applyMovementPenalty({required int personIndex, required int penalty}) {
     List<Person> newState = [...state];
 
     int str = newState[personIndex].attributes[0].statValue;
@@ -667,7 +651,7 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     (newState[personIndex].movement.movementPenalty == null)
         ? movementPenalty = penalty
         : movementPenalty =
-            newState[personIndex].movement.movementPenalty! + penalty;
+              newState[personIndex].movement.movementPenalty! + penalty;
 
     int? swim;
     int swimskill = 0;
@@ -698,9 +682,8 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     int crawl = (walk / 4).ceil();
     int evade = run;
     (swim != null)
-        ? swimskill = max(walk  + swim - movementPenalty, 0)
-        : swimskill =
-            max((walk / 2).floor() - movementPenalty, 0);
+        ? swimskill = max(walk + swim - movementPenalty, 0)
+        : swimskill = max((walk / 2).floor() - movementPenalty, 0);
 
     if (walk == 0) {
       run = 0;
@@ -712,52 +695,47 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     }
 
     Movement move = Movement(
-        walk: walk,
-        run: run,
-        sprint: sprint,
-        climb: climbskill,
-        crawl: crawl,
-        evade: evade,
-        swim: swimskill,
-        movementPenalty: movementPenalty);
+      walk: walk,
+      run: run,
+      sprint: sprint,
+      climb: climbskill,
+      crawl: crawl,
+      evade: evade,
+      swim: swimskill,
+      movementPenalty: movementPenalty,
+    );
 
     newState[personIndex].movement = move;
     state = newState;
   }
 
-  checkContiousness(int personIndex, BuildContext context) {
-// show dialog
-// TN = 12 with 2D6
-// Roll Modifier: rollmodifier
-// actions: ToggleContiousness of OK
+  void checkContiousness(int personIndex, BuildContext context) {
+    // show dialog
+    // TN = 12 with 2D6
+    // Roll Modifier: rollmodifier
+    // actions: ToggleContiousness of OK
 
     List<Person> newState = [...state];
 
     int bod = newState[personIndex].attributes[1].statValue;
     int wil = newState[personIndex].attributes[5].statValue;
-    int fatigue = 0;
-    (newState[personIndex].condition.fatigue != null)
-        ? fatigue = newState[personIndex].condition.fatigue
-        : fatigue = 0;
+    int fatigue = newState[personIndex].condition.fatigue;
     int fatigueModifier = max(fatigue - wil, 0);
-    int damageReceived = 0;
     int hp = newState[personIndex].condition.hitPoints;
-    (newState[personIndex].condition.damageReceived != null)
-        ? damageReceived = newState[personIndex].condition.damageReceived
-        : damageReceived = 0;
+    int damageReceived = newState[personIndex].condition.damageReceived;
     int injuryModifier = 0;
 
     (damageReceived == 0)
         ? injuryModifier = 0
         : (damageReceived < (hp / 4).ceil())
-            ? injuryModifier = 1
-            : (damageReceived < (hp / 2).ceil())
-                ? injuryModifier = 2
-                : (damageReceived < (hp * 0.75).ceil())
-                    ? injuryModifier = 3
-                    : (damageReceived < hp)
-                        ? injuryModifier = 4
-                        : injuryModifier = 1000;
+        ? injuryModifier = 1
+        : (damageReceived < (hp / 2).ceil())
+        ? injuryModifier = 2
+        : (damageReceived < (hp * 0.75).ceil())
+        ? injuryModifier = 3
+        : (damageReceived < hp)
+        ? injuryModifier = 4
+        : injuryModifier = 1000;
 
     int rollModifier = bod + wil - injuryModifier - fatigueModifier;
 
@@ -768,12 +746,13 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
         content: Text('TN = 12\nRoll 2D6 plus $rollModifier'),
         actions: [
           TextButton(
-              onPressed: () {
-                failedConsiousCheck(personIndex);
-                toggleUnconsciousCheck(personIndex: personIndex, value: false);
-                Navigator.pop(context);
-              },
-              child: const Text('Failed')),
+            onPressed: () {
+              failedConsiousCheck(personIndex);
+              toggleUnconsciousCheck(personIndex: personIndex, value: false);
+              Navigator.pop(context);
+            },
+            child: const Text('Failed'),
+          ),
           TextButton(
             onPressed: () {
               passedConsiousCheck(personIndex);
@@ -792,10 +771,7 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     List<Person> newState = [...state];
 
     int wil = newState[personIndex].attributes[5].statValue;
-    int fatigue = 0;
-    (newState[personIndex].condition.fatigue != null)
-        ? fatigue = newState[personIndex].condition.fatigue
-        : fatigue = 0;
+    int fatigue = newState[personIndex].condition.fatigue;
     int fatigueModifier = max(fatigue - wil, 0);
     return fatigueModifier;
   }
@@ -803,24 +779,21 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
   int getInjuryModifier(int personIndex) {
     List<Person> newState = [...state];
 
-    int damageReceived = 0;
     int hp = newState[personIndex].condition.hitPoints;
-    (newState[personIndex].condition.damageReceived != null)
-        ? damageReceived = newState[personIndex].condition.damageReceived
-        : damageReceived = 0;
+    int damageReceived = newState[personIndex].condition.damageReceived;
     int injuryModifier = 0;
 
     (damageReceived == 0)
         ? injuryModifier = 0
         : (damageReceived < (hp / 4).ceil())
-            ? injuryModifier = 1
-            : (damageReceived < (hp / 2).ceil())
-                ? injuryModifier = 2
-                : (damageReceived < (hp * 0.75).ceil())
-                    ? injuryModifier = 3
-                    : (damageReceived < hp)
-                        ? injuryModifier = 4
-                        : injuryModifier = 1000;
+        ? injuryModifier = 1
+        : (damageReceived < (hp / 2).ceil())
+        ? injuryModifier = 2
+        : (damageReceived < (hp * 0.75).ceil())
+        ? injuryModifier = 3
+        : (damageReceived < hp)
+        ? injuryModifier = 4
+        : injuryModifier = 1000;
     return injuryModifier;
   }
 
@@ -830,7 +803,7 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
   the character must make an unmodifi ed BOD Attribute Check. 
   If successful, the character does not bleed. Otherwise, the character is bleeding.
   */
-  checkKnockdown(int personIndex, BuildContext context) {
+  void checkKnockdown(int personIndex, BuildContext context) {
     List<Person> newState = [...state];
 
     int rfl = newState[personIndex].attributes[3].statValue;
@@ -848,15 +821,16 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
         content: Text('TN = 12\nRoll 2D6 plus $rollModifier'),
         actions: [
           TextButton(
-              onPressed: () {
-                (personIndex);
-                toggleKnockdownCheck(personIndex);
-                newState[personIndex].condition.prone = true;
-                state = newState;
+            onPressed: () {
+              (personIndex);
+              toggleKnockdownCheck(personIndex);
+              newState[personIndex].condition.prone = true;
+              state = newState;
 
-                Navigator.pop(context);
-              },
-              child: const Text('Failed')),
+              Navigator.pop(context);
+            },
+            child: const Text('Failed'),
+          ),
           TextButton(
             onPressed: () {
               toggleKnockdownCheck(personIndex);
@@ -874,33 +848,33 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     return;
   }
 
-  checkBleeding(int personIndex, BuildContext context) {
+  void checkBleeding(int personIndex, BuildContext context) {
     List<Person> newState = [...state];
-    int damageReceived = 0;
     bool performBleedingCheck = false;
     int bod = newState[personIndex].attributes[1].statValue;
     int bleedingThreshold = (bod / 2).ceil();
-    (newState[personIndex].condition.damageReceived != null)
-        ? damageReceived = newState[personIndex].condition.damageReceived
-        : damageReceived = 0;
+    int damageReceived = newState[personIndex].condition.damageReceived;
     (damageReceived > bleedingThreshold)
         ? performBleedingCheck = true
         : performBleedingCheck = false;
 
     if (!performBleedingCheck) {
       showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-                  title: const Text('Bleeding Check'),
-                  content: const Text('No Check needed'),
-                  actions: [
-                    TextButton(
-                        onPressed: () {
-                          toggleBleedingCheck(personIndex);
-                          Navigator.pop(context);
-                        },
-                        child: const Text('OK')),
-                  ]));
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Bleeding Check'),
+          content: const Text('No Check needed'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                toggleBleedingCheck(personIndex);
+                Navigator.pop(context);
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
     }
     //(performBleedingCheck) ? showdialog : {};
     // Dialog
@@ -914,12 +888,13 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
           content: Text('TN = 12\nRoll 2D6 plus $bod'),
           actions: [
             TextButton(
-                onPressed: () {
-                  failedBleedingCheck(personIndex);
-                  toggleBleedingCheck(personIndex);
-                  Navigator.pop(context);
-                },
-                child: const Text('Failed')),
+              onPressed: () {
+                failedBleedingCheck(personIndex);
+                toggleBleedingCheck(personIndex);
+                Navigator.pop(context);
+              },
+              child: const Text('Failed'),
+            ),
             TextButton(
               onPressed: () {
                 passedBleedingCheck(personIndex);
@@ -939,5 +914,5 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
 
 final personsNotifierProvider =
     StateNotifierProvider<PersonsNotifier, List<Person>>((ref) {
-  return PersonsNotifier();
-});
+      return PersonsNotifier();
+    });

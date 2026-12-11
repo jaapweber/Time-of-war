@@ -1,8 +1,8 @@
 // ignore_for_file: file_names
 
 import 'package:material_ui/material_ui.dart';
-import 'package:time_of_war/models/person.dart';
-import 'package:time_of_war/widgets/myCard.dart';
+import '../models/person.dart';
+import '../widgets/myCard.dart';
 import '../utils/columnBuilder.dart';
 
 class AttributeBlock extends StatelessWidget {

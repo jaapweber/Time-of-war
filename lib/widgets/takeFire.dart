@@ -31,8 +31,8 @@ class TakeFire extends ConsumerStatefulWidget {
     required this.protection,
     this.fireMode,
     this.shotsFired,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   ConsumerState<TakeFire> createState() => _TakeFireState();

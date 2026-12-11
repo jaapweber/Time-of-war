@@ -1,7 +1,7 @@
 // ignore_for_file: camel_case_types, file_names
 
 import 'package:material_ui/material_ui.dart';
-import 'package:time_of_war/models/armor.dart';
+import '../models/armor.dart';
 
 class addBarrier extends StatefulWidget {
   const addBarrier({

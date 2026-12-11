@@ -6,8 +6,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:time_of_war/models/person.dart';
-import 'package:time_of_war/utils/columnBuilder.dart';
+import '../models/person.dart';
+import '../utils/columnBuilder.dart';
 
 import '../data/skills.dart';
 import '../models/skills.dart';
@@ -23,7 +23,7 @@ class MeleeWeaponDataTile extends ConsumerWidget {
   int strDam = 0;
   int matn = 0;
 
-  MeleeWeaponDataTile({Key? key, required this.personIndex}) : super(key: key);
+  MeleeWeaponDataTile({super.key, required this.personIndex});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -251,7 +251,7 @@ class MeleeWeaponDataTile extends ConsumerWidget {
 class WeaponDataTile extends ConsumerWidget {
   int personIndex;
 
-  WeaponDataTile({Key? key, required this.personIndex}) : super(key: key);
+  WeaponDataTile({super.key, required this.personIndex});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -395,7 +395,7 @@ class WeaponDataTile extends ConsumerWidget {
 class WeaponDataTileMedium extends ConsumerWidget {
   int personIndex;
 
-  WeaponDataTileMedium({Key? key, required this.personIndex}) : super(key: key);
+  WeaponDataTileMedium({super.key, required this.personIndex});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -525,7 +525,7 @@ class WeaponDataTileMedium extends ConsumerWidget {
 class WeaponDataTileSmall extends ConsumerWidget {
   int personIndex;
 
-  WeaponDataTileSmall({Key? key, required this.personIndex}) : super(key: key);
+  WeaponDataTileSmall({super.key, required this.personIndex});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -579,7 +579,7 @@ class WeaponDataTileSmall extends ConsumerWidget {
 class WeaponDataTileXSmall extends ConsumerWidget {
   int personIndex;
 
-  WeaponDataTileXSmall({Key? key, required this.personIndex}) : super(key: key);
+  WeaponDataTileXSmall({super.key, required this.personIndex});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -637,11 +637,11 @@ class WeaponDataTileEdit extends ConsumerStatefulWidget {
   final Function onWeaponChanged;
 
   WeaponDataTileEdit({
-    Key? key,
+    super.key,
     required this.person,
     required this.personIndex,
     required this.onWeaponChanged,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<WeaponDataTileEdit> createState() => WeaponDataTileEditState();

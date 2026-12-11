@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:time_of_war/data/weapons.dart';
+import '../data/weapons.dart';
 
 import '../models/weapon.dart';
 

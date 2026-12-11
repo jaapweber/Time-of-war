@@ -27,8 +27,8 @@ class TakeDamage extends ConsumerStatefulWidget {
   final int args;
   const TakeDamage(
     this.args, {
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   static const routeName = '/TakeDamage';
   @override
@@ -312,7 +312,7 @@ class TakeDamageState extends ConsumerState<TakeDamage> {
                 showDialog(
                     context: context,
                     builder: (context) {
-                      return addArmor(onAddArmor: (armor) {
+                      return AddArmor(onAddArmor: (armor) {
                         setState(() {
                           persons[defenderIndex].armor.add(armor);
                         });

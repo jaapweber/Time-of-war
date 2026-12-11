@@ -8,30 +8,32 @@ import '../models/damage.dart';
 
 List damageBarrier(Armor inputArmor, Damage inputDamage) {
   Armor protection = Armor(
-      name: inputArmor.name,
-      melee: inputArmor.melee,
-      ballistic: inputArmor.ballistic,
-      energy: inputArmor.energy,
-      explosive: inputArmor.explosive,
-      arms: inputArmor.arms,
-      head: inputArmor.head,
-      chest: inputArmor.chest,
-      legs: inputArmor.legs,
-      feet: inputArmor.feet,
-      hands: inputArmor.hands,
-      type: inputArmor.type,
-      integrity: inputArmor.integrity,
-      maxIntegrity: inputArmor.maxIntegrity,
-      armorIndex: inputArmor.armorIndex);
+    name: inputArmor.name,
+    melee: inputArmor.melee,
+    ballistic: inputArmor.ballistic,
+    energy: inputArmor.energy,
+    explosive: inputArmor.explosive,
+    arms: inputArmor.arms,
+    head: inputArmor.head,
+    chest: inputArmor.chest,
+    legs: inputArmor.legs,
+    feet: inputArmor.feet,
+    hands: inputArmor.hands,
+    type: inputArmor.type,
+    integrity: inputArmor.integrity,
+    maxIntegrity: inputArmor.maxIntegrity,
+    armorIndex: inputArmor.armorIndex,
+  );
   Damage damage = Damage(
-      inputDamage.armorPiercing,
-      inputDamage.damageType,
-      inputDamage.damage,
-      inputDamage.damageEffect,
-      inputDamage.range,
-      inputDamage.MoS,
-      inputDamage.fireMode,
-      inputDamage.shotsFired);
+    inputDamage.armorPiercing,
+    inputDamage.damageType,
+    inputDamage.damage,
+    inputDamage.damageEffect,
+    inputDamage.range,
+    inputDamage.MoS,
+    inputDamage.fireMode,
+    inputDamage.shotsFired,
+  );
 
   if (protection.type != 'Barrier') {
     return [protection, damage];
@@ -43,11 +45,14 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
 
     if (damage.armorPiercing < protection.ballistic) {
       // Barrier absorbs damage
-      int newDamage =
-          max((damage.damage + damage.armorPiercing) - protection.ballistic, 0);
+      int newDamage = max(
+        (damage.damage + damage.armorPiercing) - protection.ballistic,
+        0,
+      );
       int newAP = max(
-          damage.armorPiercing + damage.armorPiercing - protection.ballistic,
-          0);
+        damage.armorPiercing + damage.armorPiercing - protection.ballistic,
+        0,
+      );
       damage.damage = newDamage;
       damage.armorPiercing = newAP;
       protection.integrity = max(protection.integrity! - newDamage, 0);
@@ -57,8 +62,10 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
     }
     if (damage.armorPiercing >= protection.ballistic) {
       // -> Damage flies through barrier (full damage)
-      protection.integrity = max(protection.integrity! - damage.damage,
-          0); // degrade barrier integrity
+      protection.integrity = max(
+        protection.integrity! - damage.damage,
+        0,
+      ); // degrade barrier integrity
       return [protection, damage];
     }
   }
@@ -67,30 +74,32 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
 
 List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
   Armor protection = Armor(
-      name: inputArmor.name,
-      melee: inputArmor.melee,
-      ballistic: inputArmor.ballistic,
-      energy: inputArmor.energy,
-      explosive: inputArmor.explosive,
-      arms: inputArmor.arms,
-      head: inputArmor.head,
-      chest: inputArmor.chest,
-      legs: inputArmor.legs,
-      feet: inputArmor.feet,
-      hands: inputArmor.hands,
-      type: inputArmor.type,
-      integrity: inputArmor.integrity,
-      maxIntegrity: inputArmor.maxIntegrity,
-      armorIndex: inputArmor.armorIndex);
+    name: inputArmor.name,
+    melee: inputArmor.melee,
+    ballistic: inputArmor.ballistic,
+    energy: inputArmor.energy,
+    explosive: inputArmor.explosive,
+    arms: inputArmor.arms,
+    head: inputArmor.head,
+    chest: inputArmor.chest,
+    legs: inputArmor.legs,
+    feet: inputArmor.feet,
+    hands: inputArmor.hands,
+    type: inputArmor.type,
+    integrity: inputArmor.integrity,
+    maxIntegrity: inputArmor.maxIntegrity,
+    armorIndex: inputArmor.armorIndex,
+  );
   Damage damage = Damage(
-      inputDamage.armorPiercing,
-      inputDamage.damageType,
-      inputDamage.damage,
-      inputDamage.damageEffect,
-      inputDamage.range,
-      inputDamage.MoS,
-      inputDamage.fireMode,
-      inputDamage.shotsFired);
+    inputDamage.armorPiercing,
+    inputDamage.damageType,
+    inputDamage.damage,
+    inputDamage.damageEffect,
+    inputDamage.range,
+    inputDamage.MoS,
+    inputDamage.fireMode,
+    inputDamage.shotsFired,
+  );
 
   int bar = 0;
   (damage.damageType == 'B') ? bar = protection.ballistic : {};
@@ -138,7 +147,7 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
                 protection.explosive = 0,
                 protection.energy = 0,
                 protection.explosive = 0,
-              }
+              },
           }
         : {}; // no armor degridation
     return [protection, damage];
@@ -149,30 +158,32 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
 List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
   // Armor should be the armor on the location that is hit e.g. BA Left Arm armor location
   Armor protection = Armor(
-      name: inputArmor.name,
-      melee: inputArmor.melee,
-      ballistic: inputArmor.ballistic,
-      energy: inputArmor.energy,
-      explosive: inputArmor.explosive,
-      arms: inputArmor.arms,
-      head: inputArmor.head,
-      chest: inputArmor.chest,
-      legs: inputArmor.legs,
-      feet: inputArmor.feet,
-      hands: inputArmor.hands,
-      type: inputArmor.type,
-      integrity: inputArmor.integrity,
-      maxIntegrity: inputArmor.maxIntegrity,
-      armorIndex: inputArmor.armorIndex);
+    name: inputArmor.name,
+    melee: inputArmor.melee,
+    ballistic: inputArmor.ballistic,
+    energy: inputArmor.energy,
+    explosive: inputArmor.explosive,
+    arms: inputArmor.arms,
+    head: inputArmor.head,
+    chest: inputArmor.chest,
+    legs: inputArmor.legs,
+    feet: inputArmor.feet,
+    hands: inputArmor.hands,
+    type: inputArmor.type,
+    integrity: inputArmor.integrity,
+    maxIntegrity: inputArmor.maxIntegrity,
+    armorIndex: inputArmor.armorIndex,
+  );
   Damage damage = Damage(
-      inputDamage.armorPiercing,
-      inputDamage.damageType,
-      inputDamage.damage,
-      inputDamage.damageEffect,
-      inputDamage.range,
-      inputDamage.MoS,
-      inputDamage.fireMode,
-      inputDamage.shotsFired);
+    inputDamage.armorPiercing,
+    inputDamage.damageType,
+    inputDamage.damage,
+    inputDamage.damageEffect,
+    inputDamage.range,
+    inputDamage.MoS,
+    inputDamage.fireMode,
+    inputDamage.shotsFired,
+  );
 
   if (protection.type != 'Battle Armor') {
     return [protection, damage];
@@ -195,20 +206,23 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
         ? {tacDamage = (damage.damage / bar).round()}
         : {
             tacDamage = max(
-                ((damage.damage + damage.armorPiercing - bar) / bar).round(),
-                0),
-            damage.armorPiercing =
-                max(damage.armorPiercing + damage.armorPiercing - bar, 0)
+              ((damage.damage + damage.armorPiercing - bar) / bar).round(),
+              0,
+            ),
+            damage.armorPiercing = max(
+              damage.armorPiercing + damage.armorPiercing - bar,
+              0,
+            ),
           };
 
     if (protection.integrity! - tacDamage > 0) {
-      protection.integrity != max(protection.integrity! - tacDamage, 0);
+      protection.integrity = max(protection.integrity! - tacDamage, 0);
     }
 
     damage.damage = max(tacDamage - 1, 0);
     return [
       protection,
-      damage
+      damage,
     ]; // TacDamage on person / next layer through BattleArmor
   }
 
@@ -223,8 +237,7 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
   return [protection, damage];
 }
 
-List DamageOnPerson(
-    {required int damageOnLocation, required dropdownvalue}) {
+List DamageOnPerson({required int damageOnLocation, required dropdownvalue}) {
   if (damageOnLocation == 0) {
     return [0, 'No Damage'];
   }
@@ -238,55 +251,46 @@ List DamageOnPerson(
   (v == 'Head')
       ? {
           newDamage = damageOnLocation * 2,
-          text =
-              'Roll 1D6\n1-4: 1D6 Fatigue damage\n5: Level 3 Poor hearing\n6: Level 3 Poor Vision',
+          text = 'Roll 1D6\n1-4: 1D6 Fatigue damage\n5: Level 3 Poor hearing\n6: Level 3 Poor Vision',
         }
       : (v == 'Chest' || v == 'Abdomen')
-          ? {
-              newDamage = damageOnLocation,
-              text =
-                  '1-3:No effect\n4: 1D6 Fatigue damage\n5: Knockdown check\n6: 1D6 standard damage & check for Internal beelding',
-            }
-          : (v == 'Left arm')
-              ? {
-                  newDamage = (damageOnLocation * 0.5).ceil(),
-                  text =
-                      'To hit modifier -1 with left, if shatted then check for bleeding'
-                }
-              : (v == 'Right arm')
-                  ? {
-                      newDamage = (damageOnLocation * 0.5).ceil(),
-                      text =
-                          'To hit modifier -1 with right, if shatted then check for bleeding'
-                    }
-                  : (v == 'Left leg' || v == 'Right leg')
-                      ? {
-                          newDamage = (damageOnLocation * 0.75).ceil(),
-                          text =
-                              'Knockdown check, reduce all movement by 2 meters/turn, if movement 0 check for bleeding'
-                        }
-                      : (v == 'Left foot' || v == 'Right foot')
-                          ? {
-                              newDamage = (damageOnLocation * 0.25).ceil(),
-                              text =
-                                  'Knockdown check, reduce all movement by 1 meters/turn, if movement 0 check for bleeding'
-                            }
-                          : (v == 'Right hand')
-                              ? {
-                                  newDamage = (damageOnLocation * 0.25).ceil(),
-                                  text =
-                                      'To hit modifier -2 with right, if shatted then check for bleeding'
-                                }
-                              : (v == 'Left hand')
-                                  ? {
-                                      newDamage =
-                                          (damageOnLocation * 0.25).ceil(),
-                                      text =
-                                          'To hit modifier -2 with left, if shatted then check for bleeding'
-                                    }
-                                  : print('no selection');
+      ? {
+          newDamage = damageOnLocation,
+          text = '1-3:No effect\n4: 1D6 Fatigue damage\n5: Knockdown check\n6: 1D6 standard damage & check for Internal beelding',
+        }
+      : (v == 'Left arm')
+      ? {
+          newDamage = (damageOnLocation * 0.5).ceil(),
+          text = 'To hit modifier -1 with left, if shatted then check for bleeding',
+        }
+      : (v == 'Right arm')
+      ? {
+          newDamage = (damageOnLocation * 0.5).ceil(),
+          text = 'To hit modifier -1 with right, if shatted then check for bleeding',
+        }
+      : (v == 'Left leg' || v == 'Right leg')
+      ? {
+          newDamage = (damageOnLocation * 0.75).ceil(),
+          text = 'Knockdown check, reduce all movement by 2 meters/turn, if movement 0 check for bleeding',
+        }
+      : (v == 'Left foot' || v == 'Right foot')
+      ? {
+          newDamage = (damageOnLocation * 0.25).ceil(),
+          text = 'Knockdown check, reduce all movement by 1 meters/turn, if movement 0 check for bleeding',
+        }
+      : (v == 'Right hand')
+      ? {
+          newDamage = (damageOnLocation * 0.25).ceil(),
+          text = 'To hit modifier -2 with right, if shatted then check for bleeding',
+        }
+      : (v == 'Left hand')
+      ? {
+          newDamage = (damageOnLocation * 0.25).ceil(),
+          text = 'To hit modifier -2 with left, if shatted then check for bleeding',
+        }
+      : print('no selection');
 
-/*
+  /*
 Effect
 Dazed Character suff ers 1D6 additional Fatigue damage points
 Deafened Character suff ers critical damage to ear equal to Level 3 Poor Hearing (see p. 122)*

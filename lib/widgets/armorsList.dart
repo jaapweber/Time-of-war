@@ -4,11 +4,10 @@
 
 // ignore_for_file: file_names, camel_case_types
 
-import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:time_of_war/widgets/myCard.dart';
+import '../widgets/myCard.dart';
 
 import '../models/armor.dart';
 
@@ -20,11 +19,11 @@ class armorsList extends ConsumerStatefulWidget {
   String title;
 
   armorsList({
-    Key? key,
+    super.key,
     required this.armor,
     required this.title,
     required this.onArmorChanged,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<armorsList> createState() => armorsListState();

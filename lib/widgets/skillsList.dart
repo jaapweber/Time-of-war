@@ -13,8 +13,7 @@ class SkillsList extends ConsumerWidget {
   final Person person;
   final int personIndex;
 
-  const SkillsList({Key? key, required this.person, required this.personIndex})
-      : super(key: key);
+  const SkillsList({super.key, required this.person, required this.personIndex});
 
   Widget showSkill(index) {
     String text;
@@ -141,8 +140,7 @@ class SkillsListSmall extends ConsumerWidget {
   final int personIndex;
 
   const SkillsListSmall(
-      {Key? key, required this.person, required this.personIndex})
-      : super(key: key);
+      {super.key, required this.person, required this.personIndex});
 
   Widget showSkill(index) {
     String text;
@@ -237,11 +235,11 @@ class SkillsListEdit extends ConsumerStatefulWidget {
   final Function onSkillChanged;
 
   SkillsListEdit({
-    Key? key,
+    super.key,
     required this.person,
     required this.personIndex,
     required this.onSkillChanged,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<SkillsListEdit> createState() => SkillsListEditState();

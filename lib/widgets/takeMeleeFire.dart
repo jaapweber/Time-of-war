@@ -10,7 +10,6 @@ import '../models/damage.dart';
 import '../provider/persons_provider.dart';
 
 import 'armorsList.dart';
-import 'takeFire.dart';
 
 class TakeMeleeFire extends ConsumerStatefulWidget {
   final int personIndex;
@@ -30,8 +29,8 @@ class TakeMeleeFire extends ConsumerStatefulWidget {
     required this.protection,
     this.fireMode,
     this.shotsFired,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   ConsumerState<TakeMeleeFire> createState() => _TakeMeleeFireState();

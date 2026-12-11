@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:time_of_war/utils/selectGrap.dart';
+import '../utils/selectGrap.dart';
 
 import '../models/person.dart';
 import '../provider/persons_provider.dart';
@@ -17,8 +17,8 @@ class MeleeStatusWidget extends ConsumerStatefulWidget {
   const MeleeStatusWidget({
     required this.attackerIndex,
     required this.attackerStateFunction,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   ConsumerState<MeleeStatusWidget> createState() => MeleeStatusWidgetState();

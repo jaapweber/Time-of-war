@@ -3,7 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:time_of_war/utils/columnBuilder.dart';
+import '../utils/columnBuilder.dart';
 
 import '../models/traits.dart';
 import 'myCard.dart';
@@ -12,8 +12,7 @@ class TraitsList extends ConsumerWidget {
   List<Trait> traits;
   int personIndex;
 
-  TraitsList({Key? key, required this.traits, required this.personIndex})
-      : super(key: key);
+  TraitsList({super.key, required this.traits, required this.personIndex});
 
   Widget showTrait(index) {
     String text;
@@ -63,11 +62,11 @@ class TraitsListEdit extends ConsumerStatefulWidget {
   final Function onTraitChanged;
 
   TraitsListEdit({
-    Key? key,
+    super.key,
     required this.traits,
     required this.personIndex,
     required this.onTraitChanged,
-  }) : super(key: key);
+  });
 
   @override
   ConsumerState<TraitsListEdit> createState() => TraitsListEditState();

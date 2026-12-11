@@ -1,7 +1,7 @@
 // ignore_for_file: prefer_const_literals_to_create_immutables, prefer_const_constructors, file_names, non_constant_identifier_names
 
 import 'package:material_ui/material_ui.dart';
-import 'package:time_of_war/models/armor.dart';
+import '../models/armor.dart';
 
 
 import 'battleArmorPoints.dart';

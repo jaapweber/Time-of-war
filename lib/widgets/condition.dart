@@ -10,8 +10,8 @@ class Fatigue extends ConsumerWidget {
   final int personIndex;
   const Fatigue({
     required this.personIndex,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -229,8 +229,8 @@ class Health extends ConsumerWidget {
   final int personIndex;
   const Health({
     required this.personIndex,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

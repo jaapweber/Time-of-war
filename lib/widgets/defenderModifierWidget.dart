@@ -12,8 +12,8 @@ class DefenderModifierWidget extends ConsumerStatefulWidget {
   const DefenderModifierWidget({
     required this.defenderIndex,
     //required this.distanceFunction,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   static const routeName = '/CombatDataWidget';
   @override
@@ -196,8 +196,8 @@ class SmallDefenderModifierWidget extends ConsumerStatefulWidget {
   const SmallDefenderModifierWidget({
     required this.defenderIndex,
     //required this.distanceFunction,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   static const routeName = '/CombatDataWidget';
   @override

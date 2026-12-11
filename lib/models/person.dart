@@ -5,6 +5,8 @@ import '../models/weapon.dart';
 import '../models/attributes.dart';
 import '../models/skills.dart';
 import '../models/armor.dart';
+import '../utils/json_validation.dart';
+
 import 'package:uuid/uuid.dart';
 
 enum HandedNess {
@@ -56,15 +58,13 @@ class Person {
   }
 
   Map toJson() {
-    List<Map>? armor =
-        this.armor.map((i) => i.toJson()).toList();
+    List<Map>? armor = this.armor.map((i) => i.toJson()).toList();
     List<Map>? attributes = this.attributes.map((i) => i.toJson()).toList();
     List<Map>? skills = this.skills.map((i) => i.toJson()).toList();
     List<Map>? weapons = this.weapons.map((i) => i.toJson()).toList();
     List<Map>? traits = this.traits.map((i) => i.toJson()).toList();
 
-    Map? battleArmor =
-        this.battleArmor?.toJson();
+    Map? battleArmor = this.battleArmor?.toJson();
 
     Map? movement = this.movement.toJson();
 
@@ -82,45 +82,76 @@ class Person {
       'movement': movement,
       'condition': condition,
       'traits': traits,
-      'handedNess': handedNess,
+      'handedNess': handedNess?.name,
       'isNPC': isNPC,
     };
   }
 
-  factory Person.fromJson(dynamic json) {
-    var tagObjsJson = json["attributes"] as List;
-    List<Stat> attributes = tagObjsJson.map((e) => Stat.fromJson(e)).toList();
+  factory Person.fromJson(dynamic input) {
+    final json = requireJsonObject(input, 'character');
 
-    var tagObjsJson2 = json['skills'] as List;
-    List<Skill> skills = tagObjsJson2.map((e) => Skill.fromJson(e)).toList();
+    final attributes = requireJsonList(json, 'attributes')
+        .map((value) => Stat.fromJson(requireJsonObject(value, 'attribute')))
+        .toList();
+    final skills = requireJsonList(json, 'skills')
+        .map((value) => Skill.fromJson(requireJsonObject(value, 'skill')))
+        .toList();
+    final armor = requireJsonList(json, 'armor')
+        .map((value) => Armor.fromJson(requireJsonObject(value, 'armor')))
+        .toList();
+    final weapons = requireJsonList(json, 'weapons')
+        .map((value) => Weapon.fromJson(requireJsonObject(value, 'weapon')))
+        .toList();
+    final traits = requireJsonList(json, 'traits')
+        .map((value) => Trait.fromJson(requireJsonObject(value, 'trait')))
+        .toList();
 
-    var tagObjsJson3 = json['armor'] as List;
-    List<Armor> armor = tagObjsJson3.map((e) => Armor.fromJson(e)).toList();
+    final isNPC = json['isNPC'];
+    if (isNPC is! bool) {
+      throw const FormatException('isNPC must be a boolean.');
+    }
 
-    var tagObjsJson4 = json['weapons'] as List;
-    List<Weapon> weapons = tagObjsJson4.map((e) => Weapon.fromJson(e)).toList();
+    final name = json['name'];
+    if (name != null && name is! String) {
+      throw const FormatException('name must be a string or null.');
+    }
 
-    var tagObjsJson5 = json['traits'] as List;
-    List<Trait> traits = tagObjsJson5.map((e) => Trait.fromJson(e)).toList();
+    final squad = json['squad'];
+    if (squad != null && squad is! String) {
+      throw const FormatException('squad must be a string or null.');
+    }
 
-    BattleArmor? battlArmor;
-    (json['battleArmor'] != null)
-        ? battlArmor = BattleArmor.fromJson(json['battleArmor'])
-        : battlArmor = null;
+    final handedNess = json['handedNess'] == null
+        ? null
+        : requireJsonEnum(
+            json,
+            'handedNess',
+            HandedNess.values,
+            (value) => value.name,
+          );
 
     return Person(
-        id: json['id'],
-        name: json['name'],
-        squad: json['squad'],
-        attributes: attributes,
-        skills: skills,
-        armor: armor,
-        battleArmor: battlArmor,
-        weapons: weapons,
-        movement: Movement.fromJson(json['movement']),
-        condition: Condition.fromJson(json['condition']),
-        traits: traits,
-        handedNess: HandedNess.fromJson(json['handedNess']),
-        isNPC: json['isNPC']);
+      id: requireJsonString(json, 'id'),
+      name: name as String?,
+      squad: squad as String?,
+      attributes: attributes,
+      skills: skills,
+      armor: armor,
+      battleArmor: json['battleArmor'] == null
+          ? null
+          : BattleArmor.fromJson(
+              requireJsonObject(json['battleArmor'], 'battleArmor'),
+            ),
+      weapons: weapons,
+      movement: Movement.fromJson(
+        requireJsonObject(json['movement'], 'movement'),
+      ),
+      condition: Condition.fromJson(
+        requireJsonObject(json['condition'], 'condition'),
+      ),
+      traits: traits,
+      handedNess: handedNess,
+      isNPC: isNPC,
+    );
   }
 }
