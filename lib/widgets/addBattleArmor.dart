@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/armor.dart';
 import '../data/armor.dart';
 
 class addBattleArmor extends StatefulWidget {
-  addBattleArmor({Key? key, required this.onAddArmor}) : super(key: key);
+  addBattleArmor({super.key, required this.onAddArmor});
   List<BattleArmor> myList = listOfBattleArmor;
 
   final Function onAddArmor;

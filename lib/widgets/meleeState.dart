@@ -3,7 +3,7 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:time_of_war/utils/selectGrap.dart';
 
@@ -53,7 +53,7 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
                       const Text('Dominant Hand'),
                       Switch(
                           value: offhand,
-                          activeColor: Colors.blue,
+                          activeThumbColor: Colors.blue,
                           inactiveThumbColor: Colors.green,
                           onChanged: (bool value) {
                             setState(() {
@@ -71,7 +71,7 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
                       const Text('Attacking'),
                       Switch(
                           value: isDefending,
-                          activeColor: Colors.blue,
+                          activeThumbColor: Colors.blue,
                           inactiveThumbColor: Colors.green,
                           onChanged: (bool value) {
                             setState(() {
@@ -94,7 +94,7 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
             Switch(
                 // This bool value toggles the switch.
                 value: friendly,
-                activeColor: Colors.green,
+                activeThumbColor: Colors.green,
                 inactiveThumbColor: Colors.grey,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -109,7 +109,7 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
               Switch(
                   // This bool value toggles the switch.
                   value: ranged,
-                  activeColor: Colors.green,
+                  activeThumbColor: Colors.green,
                   inactiveThumbColor: Colors.grey,
                   onChanged: (bool value) {
                     // This is called when the user toggles the switch.
@@ -136,7 +136,7 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
             const Text('Blind fire'),
             Switch(
                 value: blindFire,
-                activeColor: Colors.blue,
+                activeThumbColor: Colors.blue,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   setState(() {
@@ -150,7 +150,7 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
             const Text('Attacking from behind'),
             Switch(
                 value: fromBehind,
-                activeColor: Colors.green,
+                activeThumbColor: Colors.green,
                 inactiveThumbColor: Colors.grey,
                 onChanged: (bool value) {
                   setState(() {

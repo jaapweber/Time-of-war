@@ -1,6 +1,6 @@
 // ignore_for_file: avoid_function_literals_in_foreach_calls, file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:standard_dialogs/standard_dialogs.dart';
 
 List<DialogChoice<String>> createChoices(int hp, int damage) {

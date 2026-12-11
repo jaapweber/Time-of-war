@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../provider/persons_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -41,7 +41,7 @@ class _SelectCharState extends ConsumerState<SelectChar> {
             .titleMedium!
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
-      value: widget.selectedChar,
+      initialValue: widget.selectedChar,
       focusColor: Colors.white,
       items: dataset.keys.map((String value) {
         return DropdownMenuItem(

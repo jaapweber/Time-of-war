@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class selectLocation extends StatefulWidget {
   selectLocation({
-    Key? key,
+    super.key,
     required this.onChanged,
-  }) : super(key: key);
+  });
 
   Function onChanged;
 
@@ -105,7 +105,7 @@ Widget selectEffect(BuildContext context) {
               labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
                   fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0))),
           style: TextStyle(fontSize: 15, color: Colors.black),
-          value: dropDownValue,
+          initialValue: dropDownValue,
           onChanged: (newValue) {
             (newValue == null)
                 ? dropDownValue = 'Location'

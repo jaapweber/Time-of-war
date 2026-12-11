@@ -57,26 +57,18 @@ class Person {
 
   Map toJson() {
     List<Map>? armor =
-        this.armor != null ? this.armor.map((i) => i.toJson()).toList() : null;
-    List<Map>? attributes = this.attributes != null
-        ? this.attributes.map((i) => i.toJson()).toList()
-        : null;
-    List<Map>? skills = this.skills != null
-        ? this.skills.map((i) => i.toJson()).toList()
-        : null;
-    List<Map>? weapons = this.weapons != null
-        ? this.weapons.map((i) => i.toJson()).toList()
-        : null;
-    List<Map>? traits = this.traits != null
-        ? this.traits.map((i) => i.toJson()).toList()
-        : null;
+        this.armor.map((i) => i.toJson()).toList();
+    List<Map>? attributes = this.attributes.map((i) => i.toJson()).toList();
+    List<Map>? skills = this.skills.map((i) => i.toJson()).toList();
+    List<Map>? weapons = this.weapons.map((i) => i.toJson()).toList();
+    List<Map>? traits = this.traits.map((i) => i.toJson()).toList();
 
     Map? battleArmor =
-        this.battleArmor != null ? this.battleArmor?.toJson() : null;
+        this.battleArmor?.toJson();
 
-    Map? movement = this.movement != null ? this.movement.toJson() : null;
+    Map? movement = this.movement.toJson();
 
-    Map? condition = this.condition != null ? this.condition.toJson() : null;
+    Map? condition = this.condition.toJson();
 
     return {
       'id': id,

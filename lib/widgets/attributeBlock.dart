@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:time_of_war/models/person.dart';
 import 'package:time_of_war/widgets/myCard.dart';
 import '../utils/columnBuilder.dart';
@@ -9,8 +9,8 @@ class AttributeBlock extends StatelessWidget {
   final Person person;
   const AttributeBlock({
     required this.person,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -102,8 +102,8 @@ class AttributeBlockEdit extends StatelessWidget {
   final Person person;
   const AttributeBlockEdit({
     required this.person,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {

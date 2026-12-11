@@ -224,7 +224,7 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
 }
 
 List DamageOnPerson(
-    {required int damageOnLocation, required var dropdownvalue}) {
+    {required int damageOnLocation, required dropdownvalue}) {
   if (damageOnLocation == 0) {
     return [0, 'No Damage'];
   }

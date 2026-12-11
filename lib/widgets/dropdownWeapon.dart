@@ -3,13 +3,13 @@
 import '../models/person.dart';
 
 import '../models/weapon.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ignore: must_be_immutable
 class DropdownWeapon extends StatelessWidget {
   Person person;
 
-  DropdownWeapon({Key? key, required this.person}) : super(key: key);
+  DropdownWeapon({super.key, required this.person});
 
   late List<Weapon> weapons = person.weapons; //as List<Weapon>;
   List<DropdownMenuItem<String>> dropdownItems = [];

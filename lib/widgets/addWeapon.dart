@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:time_of_war/data/weapons.dart';
 
 import '../models/weapon.dart';
 
 class addWeapon extends StatefulWidget {
-  addWeapon({Key? key, required this.onAddWeapon}) : super(key: key);
+  addWeapon({super.key, required this.onAddWeapon});
   List<Weapon> myList = listofWeapons;
 
   final Function onAddWeapon;

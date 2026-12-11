@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ColumnBuilder extends StatelessWidget {
   final IndexedWidgetBuilder itemBuilder;
@@ -12,7 +12,7 @@ class ColumnBuilder extends StatelessWidget {
   final int itemCount;
 
   const ColumnBuilder({
-    Key? key,
+    super.key,
     required this.itemBuilder,
     required this.itemCount,
     this.mainAxisAlignment = MainAxisAlignment.start,
@@ -20,7 +20,7 @@ class ColumnBuilder extends StatelessWidget {
     this.crossAxisAlignment = CrossAxisAlignment.center,
     this.textDirection,
     this.verticalDirection = VerticalDirection.down,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ class RowBuilder extends StatelessWidget {
   final int itemCount;
 
   const RowBuilder({
-    Key? key,
+    super.key,
     required this.itemBuilder,
     required this.itemCount,
     this.mainAxisAlignment = MainAxisAlignment.start,
@@ -55,7 +55,7 @@ class RowBuilder extends StatelessWidget {
     this.crossAxisAlignment = CrossAxisAlignment.center,
     this.textDirection,
     this.verticalDirection = VerticalDirection.down,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

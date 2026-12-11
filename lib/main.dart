@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:time_of_war/screens/charSheetEdit.dart';
-import 'package:time_of_war/screens/ranged.dart';
-import 'package:time_of_war/screens/calculator.dart';
-import 'screens/damage.dart';
+import '../screens/charSheetEdit.dart';
+import '../screens/ranged.dart';
+import '../screens/calculator.dart';
+import '../screens/damage.dart';
 import '../screens/charSheet.dart';
 import '../screens/home_screen.dart';
 import '../screens/melee.dart';
@@ -14,7 +14,7 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({super.key});
 
   // This widget is the root of your application.
   @override
@@ -31,7 +31,7 @@ class MyApp extends StatelessWidget {
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({Key? key, required this.title}) : super(key: key);
+  const MyHomePage({super.key, required this.title});
 
   final String title;
 

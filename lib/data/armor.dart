@@ -1690,7 +1690,7 @@ Armor(
     ballistic: 3,
     energy: 2,
     explosive: 2,
-    name: 'PILOT\’S NEUROHELMET',
+    name: 'PILOT’S NEUROHELMET',
 mass: 5, // KG
  head: true,
       notes: 'MAY BE SEALED (WITH COMBAT FLIGHT SUIT); AV 10 VS. FLASH**',),

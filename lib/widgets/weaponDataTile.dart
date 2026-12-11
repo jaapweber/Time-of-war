@@ -3,7 +3,7 @@
 
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:time_of_war/models/person.dart';
@@ -854,7 +854,7 @@ class WeaponDataTileEditState extends ConsumerState<WeaponDataTileEdit> {
 }
 
 class WeaponCalculationTile extends StatelessWidget {
-  WeaponCalculationTile({Key? key, required this.weapons}) : super(key: key);
+  WeaponCalculationTile({super.key, required this.weapons});
 
   List<Weapon> weapons;
 
@@ -940,7 +940,7 @@ class WeaponCalculationTile extends StatelessWidget {
 
 
 class WeaponCalculationTileSmall extends StatelessWidget {
-  WeaponCalculationTileSmall({Key? key, required this.weapons}) : super(key: key);
+  WeaponCalculationTileSmall({super.key, required this.weapons});
 
   List<Weapon> weapons;
 

@@ -1,6 +1,6 @@
 // ignore_for_file: file_names, non_constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../provider/environment_provider.dart';
@@ -406,7 +406,7 @@ class RangedDamageCalculatorState
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
 
-      value: _selectedWeapon,
+      initialValue: _selectedWeapon,
       onChanged: (newValue) {
         setState(() {
           _selectedWeapon = newValue;

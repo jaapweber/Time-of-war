@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SelectSize extends StatefulWidget {
   SelectSize({
-    Key? key,
+    super.key,
     required this.onChanged,
     required this.size,
-  }) : super(key: key);
+  });
 
   final Function onChanged;
   String size;
@@ -40,7 +40,7 @@ class _SelectSizeState extends State<SelectSize> {
             .titleMedium!
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
-      value: widget.size,
+      initialValue: widget.size,
       focusColor: Colors.white,
       items: size.map<DropdownMenuItem<String>>((String value) {
         return DropdownMenuItem<String>(

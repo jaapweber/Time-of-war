@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../provider/persons_provider.dart';
@@ -89,7 +89,7 @@ class DefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: stunned,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -103,7 +103,7 @@ class DefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: bleeding,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -121,7 +121,7 @@ class DefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: unconscious,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -141,7 +141,7 @@ class DefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: checkknockdown,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -154,7 +154,7 @@ class DefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: checkbleeding,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -169,7 +169,7 @@ class DefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: checkunconscious,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -273,7 +273,7 @@ class SmallDefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: stunned,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -287,7 +287,7 @@ class SmallDefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: bleeding,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -305,7 +305,7 @@ class SmallDefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: unconscious,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -326,7 +326,7 @@ class SmallDefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: checkknockdown,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -339,7 +339,7 @@ class SmallDefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: checkbleeding,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -354,7 +354,7 @@ class SmallDefenderModifierWidgetState
             Switch(
                 // This bool value toggles the switch.
                 value: checkunconscious,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.

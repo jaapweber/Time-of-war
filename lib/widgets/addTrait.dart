@@ -1,13 +1,13 @@
 // ignore_for_file: must_be_immutable
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/archetypes.dart';
 import '../models/traits.dart';
 import '../data/traits.dart';
 
 class addTrait extends StatefulWidget {
-  addTrait({Key? key, required this.onAddTrait}) : super(key: key);
+  addTrait({super.key, required this.onAddTrait});
   List<Trait> myList = traitList;
 
   final Function onAddTrait;

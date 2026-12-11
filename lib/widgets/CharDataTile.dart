@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:time_of_war/models/person.dart';
@@ -70,9 +70,9 @@ class CharDataTile extends ConsumerWidget {
 
 class CharName extends StatelessWidget {
   const CharName({
-    Key? key,
+    super.key,
     required this.person,
-  }) : super(key: key);
+  });
 
   final Person person;
 

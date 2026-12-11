@@ -1,6 +1,6 @@
 // ignore_for_file: constant_identifier_names, file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:time_of_war/models/condition.dart';
 
@@ -183,7 +183,7 @@ Attacker using offhand -1
                   Switch(
                       // This bool value toggles the switch.
                       value: offhand,
-                      activeColor: Colors.blue,
+                      activeThumbColor: Colors.blue,
                       inactiveThumbColor: Colors.green,
                       onChanged: (bool value) {
                         // This is called when the user toggles the switch.
@@ -312,7 +312,7 @@ Attacker using offhand -1
               Switch(
                   // This bool value toggles the switch.
                   value: vsMelee,
-                  activeColor: Colors.green,
+                  activeThumbColor: Colors.green,
                   inactiveThumbColor: Colors.grey,
                   onChanged: (bool value) {
                     // This is called when the user toggles the switch.
@@ -329,7 +329,7 @@ Attacker using offhand -1
               Switch(
                   // This bool value toggles the switch.
                   value: target,
-                  activeColor: Colors.green,
+                  activeThumbColor: Colors.green,
                   inactiveThumbColor: Colors.grey,
                   onChanged: (bool value) {
                     // This is called when the user toggles the switch.
@@ -346,7 +346,7 @@ Attacker using offhand -1
               Switch(
                   // This bool value toggles the switch.
                   value: friendly,
-                  activeColor: Colors.green,
+                  activeThumbColor: Colors.green,
                   inactiveThumbColor: Colors.grey,
                   onChanged: (bool value) {
                     // This is called when the user toggles the switch.
@@ -452,7 +452,7 @@ int getSizeModifier(String value) {
   return newHitModifier;
 }
 
-int AimedShotModifier(var dropdownvalue)
+int AimedShotModifier(dropdownvalue)
 // Aimed shot
 {
   int newHitModifier = 0;
@@ -572,7 +572,7 @@ class DefenderStatusWidgetState extends ConsumerState<DefenderStatusWidget> {
             Switch(
                 // This bool value toggles the switch.
                 value: prone,
-                activeColor: Colors.green,
+                activeThumbColor: Colors.green,
                 inactiveThumbColor: Colors.grey,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -604,7 +604,7 @@ class DefenderStatusWidgetState extends ConsumerState<DefenderStatusWidget> {
             Switch(
                 // This bool value toggles the switch.
                 value: evade,
-                activeColor: Colors.green,
+                activeThumbColor: Colors.green,
                 inactiveThumbColor: Colors.grey,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -637,7 +637,7 @@ class DefenderStatusWidgetState extends ConsumerState<DefenderStatusWidget> {
             Switch(
                 // This bool value toggles the switch.
                 value: stunned,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -660,7 +660,7 @@ class DefenderStatusWidgetState extends ConsumerState<DefenderStatusWidget> {
             Switch(
                 // This bool value toggles the switch.
                 value: immobile,
-                activeColor: Colors.green,
+                activeThumbColor: Colors.green,
                 inactiveThumbColor: Colors.grey,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -688,7 +688,7 @@ class DefenderStatusWidgetState extends ConsumerState<DefenderStatusWidget> {
             Switch(
                 // This bool value toggles the switch.
                 value: jumpDefender,
-                activeColor: Colors.green,
+                activeThumbColor: Colors.green,
                 inactiveThumbColor: Colors.grey,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -712,7 +712,7 @@ class DefenderStatusWidgetState extends ConsumerState<DefenderStatusWidget> {
             Switch(
                 // This bool value toggles the switch.
                 value: fromBehind,
-                activeColor: Colors.green,
+                activeThumbColor: Colors.green,
                 inactiveThumbColor: Colors.grey,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -728,7 +728,7 @@ class DefenderStatusWidgetState extends ConsumerState<DefenderStatusWidget> {
             Switch(
                 // This bool value toggles the switch.
                 value: surprised,
-                activeColor: Colors.green,
+                activeThumbColor: Colors.green,
                 inactiveThumbColor: Colors.grey,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.

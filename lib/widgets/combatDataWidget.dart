@@ -1,10 +1,10 @@
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:standard_dialogs/standard_dialogs.dart';
-import 'package:time_of_war/models/person.dart';
-import 'package:time_of_war/utils/printWounds.dart';
+import '../models/person.dart';
+import '../utils/printWounds.dart';
 
 import '../provider/persons_provider.dart';
 import '../utils/createChoices.dart';
@@ -174,11 +174,11 @@ class FatigueGensture extends StatelessWidget {
   var ref;
 
   FatigueGensture({
-    Key? key,
+    super.key,
     required this.person,
     required this.personIndex,
     required this.ref,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -214,11 +214,10 @@ class HealthGesture extends StatelessWidget {
   var ref;
 
   HealthGesture(
-      {Key? key,
+      {super.key,
       required this.person,
       required this.personIndex,
-      required this.ref})
-      : super(key: key);
+      required this.ref});
 
   @override
   Widget build(BuildContext context) {
@@ -330,7 +329,7 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
             Switch(
                 // This bool value toggles the switch.
                 value: stunned,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.
@@ -344,7 +343,7 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
             Switch(
                 // This bool value toggles the switch.
                 value: unconscious,
-                activeColor: Colors.red,
+                activeThumbColor: Colors.red,
                 inactiveThumbColor: Colors.green,
                 onChanged: (bool value) {
                   // This is called when the user toggles the switch.

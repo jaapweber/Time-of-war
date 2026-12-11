@@ -1,12 +1,12 @@
 // ignore_for_file: must_be_immutable
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/skills.dart';
 import '../data/skills.dart';
 
 class addSkill extends StatefulWidget {
-  addSkill({Key? key, required this.onaddSkill}) : super(key: key);
+  addSkill({super.key, required this.onaddSkill});
   List<Skill> myList = skillList;
 
   final Function onaddSkill;

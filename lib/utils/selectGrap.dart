@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SelectGrap extends StatefulWidget {
   const SelectGrap({
-    Key? key,
+    super.key,
     required this.onChanged,
-  }) : super(key: key);
+  });
 
   final Function onChanged;
 
@@ -34,7 +34,7 @@ class _SelectGrapState extends State<SelectGrap> {
             .titleMedium!
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
-      value: dropDownValue,
+      initialValue: dropDownValue,
       focusColor: Colors.white,
       items: moveList.map<DropdownMenuItem<String>>((String value) {
         return DropdownMenuItem<String>(

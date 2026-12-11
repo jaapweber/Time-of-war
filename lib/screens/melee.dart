@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:time_of_war/utils/selectChar.dart';
 
@@ -219,7 +219,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                                 Switch(
                                     // This bool value toggles the switch.
                                     value: attackerStunned,
-                                    activeColor: Colors.red,
+                                    activeThumbColor: Colors.red,
                                     inactiveThumbColor: Colors.green,
                                     onChanged: (bool value) {
                                       // This is called when the user toggles the switch.
@@ -239,7 +239,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                                 Switch(
                                     // This bool value toggles the switch.
                                     value: attackerSurprised,
-                                    activeColor: Colors.red,
+                                    activeThumbColor: Colors.red,
                                     inactiveThumbColor: Colors.green,
                                     onChanged: (bool value) {
                                       // This is called when the user toggles the switch.
@@ -366,7 +366,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                             Switch(
                                 // This bool value toggles the switch.
                                 value: attackerStunned,
-                                activeColor: Colors.red,
+                                activeThumbColor: Colors.red,
                                 inactiveThumbColor: Colors.green,
                                 onChanged: (bool value) {
                                   // This is called when the user toggles the switch.
@@ -385,7 +385,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                             Switch(
                                 // This bool value toggles the switch.
                                 value: attackerSurprised,
-                                activeColor: Colors.red,
+                                activeThumbColor: Colors.red,
                                 inactiveThumbColor: Colors.green,
                                 onChanged: (bool value) {
                                   // This is called when the user toggles the switch.
@@ -462,7 +462,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                             ? const Text('Not allowed')
                             : Switch(
                                 value: aimed,
-                                activeColor: Colors.green,
+                                activeThumbColor: Colors.green,
                                 inactiveThumbColor: Colors.grey,
                                 onChanged: (bool value) {
                                   setState(() {
@@ -533,10 +533,10 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         (toHit >= 0)
-                            ? Text('TN: $targetNumber, Roll +${toHit}')
+                            ? Text('TN: $targetNumber, Roll +$toHit')
                             : (toHit < -500)
                                 ? const Text('Miss')
-                                : Text('TN $targetNumber: Roll ${toHit}'),
+                                : Text('TN $targetNumber: Roll $toHit'),
                       ],
                     ),
                     Row(
@@ -694,8 +694,6 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     skillRoll = GetWeaponMods(attackerIndex, selectedweaponIndex);
 
     Person attacker = ref.read(personsNotifierProvider)[attackerIndex];
-
-    if (attackerIndex == null) return 0;
     if (selectedweaponIndex >= attacker.weapons.length) return 0;
 
     int attackersurprisedMod = 0;

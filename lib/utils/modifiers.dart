@@ -42,9 +42,7 @@ int rightMod(Person person) {
     int fatigue;
     int wil = person.attributes[wilIndex].statValue;
 
-    (person.condition.fatigue != null
-        ? fatigue = person.condition.fatigue
-        : fatigue = 0);
+    (fatigue = person.condition.fatigue);
 
     (fatigue - wil > 0)
         ? fatigueModifier = (fatigue - wil) * -1

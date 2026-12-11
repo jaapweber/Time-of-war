@@ -4,7 +4,7 @@
 
 import 'dart:io';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:universal_html/html.dart' as webFile;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -524,7 +524,7 @@ class CounterStorage {
   }
 
   //Future<File>
-  writeCounter(Person p1, BuildContext context) async {
+  Future<void> writeCounter(Person p1, BuildContext context) async {
     (p1.name != null) ? fileName = p1.name! : {};
     String path = await _localPath;
     final file = await _localFile;

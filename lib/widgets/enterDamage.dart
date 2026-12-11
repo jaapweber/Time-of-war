@@ -1,13 +1,12 @@
 // ignore_for_file: camel_case_types, file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/damage.dart';
 
 class enterDamage extends StatelessWidget {
   const enterDamage(
-      {Key? key, required this.onDamageChanged, required this.damage})
-      : super(key: key);
+      {super.key, required this.onDamageChanged, required this.damage});
 
   final Function onDamageChanged;
   final Damage damage;
@@ -151,12 +150,11 @@ class enterDamage extends StatelessWidget {
 
 class enterDamageSmall extends StatelessWidget {
   const enterDamageSmall(
-      {Key? key,
+      {super.key,
       required this.onDamageChanged,
       required this.damage,
       //required this.context
-      })
-      : super(key: key);
+      });
 
   final Function onDamageChanged;
   final Damage damage;
@@ -241,7 +239,7 @@ class enterDamageSmall extends StatelessWidget {
               labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
                   fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0))),
           style: TextStyle(fontSize: 15, color: Colors.black),
-          value: (damage.damageType == null) ? ' ' : damage.damageEffect,
+          initialValue: (damage.damageType == null) ? ' ' : damage.damageEffect,
           onChanged: (newValue) {
             (newValue == null)
                 ? damage.damageEffect = ''
@@ -279,7 +277,7 @@ class enterDamageSmall extends StatelessWidget {
               labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
                   fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0))),
           style: TextStyle(fontSize: 15, color: Colors.black),
-          value: (damage.damageType == ' ') ? 'B' : damage.damageType,
+          initialValue: (damage.damageType == ' ') ? 'B' : damage.damageType,
           onChanged: (newValue) {
             (newValue == null || newValue == ' ' || damage.damageType == ' ')
                 ? damage.damageType = 'B'
@@ -305,8 +303,7 @@ class enterDamageSmall extends StatelessWidget {
 }
 
 class enterMoS extends StatefulWidget {
-  const enterMoS({Key? key, required this.onChanged, required this.inputDamage})
-      : super(key: key);
+  const enterMoS({super.key, required this.onChanged, required this.inputDamage});
 
   final Function onChanged;
   final Damage inputDamage;
@@ -406,8 +403,7 @@ class _enterMoSState extends State<enterMoS> {
 
 class enterRange extends StatelessWidget {
   const enterRange(
-      {Key? key, required this.onRangeChanged, required this.damage})
-      : super(key: key);
+      {super.key, required this.onRangeChanged, required this.damage});
 
   final Function onRangeChanged;
   final Damage damage;
@@ -452,8 +448,7 @@ class enterRange extends StatelessWidget {
 }
 
 class enterDefenseTN extends StatelessWidget {
-  enterDefenseTN({Key? key, required this.onChanged, required this.tn})
-      : super(key: key);
+  enterDefenseTN({super.key, required this.onChanged, required this.tn});
 
   final Function onChanged;
   int tn;
@@ -502,8 +497,7 @@ class enterDefenseTN extends StatelessWidget {
 }
 
 class enterOwnTN extends StatelessWidget {
-  enterOwnTN({Key? key, required this.onChanged, required this.tn})
-      : super(key: key);
+  enterOwnTN({super.key, required this.onChanged, required this.tn});
 
   final Function onChanged;
   int tn;
@@ -549,13 +543,13 @@ class enterOwnTN extends StatelessWidget {
 
 class enterBurstDamage extends StatelessWidget {
   enterBurstDamage({
-    Key? key,
+    super.key,
     required this.onShotsChanged,
     required this.mode,
     required this.burstRating,
     required this.shots,
     required this.shotsPerMeter,
-  }) : super(key: key);
+  });
 
   final Function onShotsChanged;
   final String mode;

@@ -8,7 +8,7 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/damage.dart';
@@ -267,7 +267,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                 Switch(
                                     // This bool value toggles the switch.
                                     value: attackerStunned,
-                                    activeColor: Colors.red,
+                                    activeThumbColor: Colors.red,
                                     inactiveThumbColor: Colors.green,
                                     onChanged: (bool value) {
                                       // This is called when the user toggles the switch.
@@ -287,7 +287,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                 Switch(
                                     // This bool value toggles the switch.
                                     value: attackerSurprised,
-                                    activeColor: Colors.red,
+                                    activeThumbColor: Colors.red,
                                     inactiveThumbColor: Colors.green,
                                     onChanged: (bool value) {
                                       // This is called when the user toggles the switch.
@@ -374,7 +374,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                 Switch(
                                     // This bool value toggles the switch.
                                     value: attackerStunned,
-                                    activeColor: Colors.red,
+                                    activeThumbColor: Colors.red,
                                     inactiveThumbColor: Colors.green,
                                     onChanged: (bool value) {
                                       // This is called when the user toggles the switch.
@@ -394,7 +394,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                 Switch(
                                     // This bool value toggles the switch.
                                     value: attackerSurprised,
-                                    activeColor: Colors.red,
+                                    activeThumbColor: Colors.red,
                                     inactiveThumbColor: Colors.green,
                                     onChanged: (bool value) {
                                       // This is called when the user toggles the switch.
@@ -586,7 +586,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                               Switch(
                                   // This bool value toggles the switch.
                                   value: aimed,
-                                  activeColor: Colors.green,
+                                  activeThumbColor: Colors.green,
                                   inactiveThumbColor: Colors.grey,
                                   onChanged: (bool value) {
                                     // This is called when the user toggles the switch.
@@ -753,7 +753,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                 Switch(
                                     // This bool value toggles the switch.
                                     value: fromBehind,
-                                    activeColor: Colors.green,
+                                    activeThumbColor: Colors.green,
                                     inactiveThumbColor: Colors.grey,
                                     onChanged: (bool value) {
                                       // This is called when the user toggles the switch.
@@ -767,7 +767,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                 Switch(
                                     // This bool value toggles the switch.
                                     value: vsMelee,
-                                    activeColor: Colors.green,
+                                    activeThumbColor: Colors.green,
                                     inactiveThumbColor: Colors.grey,
                                     onChanged: (bool value) {
                                       // This is called when the user toggles the switch.
@@ -781,7 +781,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                 Switch(
                                     // This bool value toggles the switch.
                                     value: target,
-                                    activeColor: Colors.green,
+                                    activeThumbColor: Colors.green,
                                     inactiveThumbColor: Colors.grey,
                                     onChanged: (bool value) {
                                       // This is called when the user toggles the switch.
@@ -795,7 +795,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                 Switch(
                                     // This bool value toggles the switch.
                                     value: friendly,
-                                    activeColor: Colors.green,
+                                    activeThumbColor: Colors.green,
                                     inactiveThumbColor: Colors.grey,
                                     onChanged: (bool value) {
                                       // This is called when the user toggles the switch.
@@ -809,7 +809,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                 Switch(
                                     // This bool value toggles the switch.
                                     value: lineOfFire,
-                                    activeColor: Colors.green,
+                                    activeThumbColor: Colors.green,
                                     inactiveThumbColor: Colors.grey,
                                     onChanged: (bool value) {
                                       // This is called when the user toggles the switch.
@@ -825,7 +825,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                   Switch(
                                       // This bool value toggles the switch.
                                       value: offhand,
-                                      activeColor: Colors.blue,
+                                      activeThumbColor: Colors.blue,
                                       inactiveThumbColor: Colors.green,
                                       onChanged: (bool value) {
                                         // This is called when the user toggles the switch.
@@ -893,7 +893,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                   Switch(
                                       // This bool value toggles the switch.
                                       value: offhand,
-                                      activeColor: Colors.blue,
+                                      activeThumbColor: Colors.blue,
                                       inactiveThumbColor: Colors.green,
                                       onChanged: (bool value) {
                                         // This is called when the user toggles the switch.
@@ -1221,9 +1221,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     int fatigue;
     int wil = persons[attackerIndex!].attributes[wilIndex].statValue;
 
-    (persons[attackerIndex!].condition.fatigue != null
-        ? fatigue = persons[attackerIndex!].condition.fatigue
-        : fatigue = 0);
+    (fatigue = persons[attackerIndex!].condition.fatigue);
 
     (fatigue - wil > 0)
         ? fatigueModifier = (fatigue - wil) * -1
@@ -1302,7 +1300,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
             .titleMedium!
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
-      value: _selectedAttacker,
+      initialValue: _selectedAttacker,
       focusColor: Colors.white,
       items: dataset.keys.map((String value) {
         return DropdownMenuItem(
@@ -1352,7 +1350,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
             .titleMedium!
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
-      value: moveAttacker,
+      initialValue: moveAttacker,
       focusColor: Colors.white,
       items: moveList.map<DropdownMenuItem<String>>((String value) {
         return DropdownMenuItem<String>(
@@ -1385,7 +1383,7 @@ Indirect Attack (without Spotter)–4†
           label: Text('Target'),
           enabledBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.white))),
-      value: _selectedValue,
+      initialValue: _selectedValue,
 
       onChanged: (newValue) {
         setState(() {
@@ -1433,7 +1431,7 @@ Indirect Attack (without Spotter)–4†
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
 
-      value: _selectedWeapon,
+      initialValue: _selectedWeapon,
       onChanged: (newValue) {
         setState(() {
           _selectedWeapon = newValue;
@@ -1503,7 +1501,7 @@ Indirect Attack (without Spotter)–4†
     );
   }
 
-  UntrainedSkillMods(Skill skill, Person person) {
+  int UntrainedSkillMods(Skill skill, Person person) {
     String complexity = skill.complexity;
     int score = 0;
 
@@ -1561,7 +1559,7 @@ Indirect Attack (without Spotter)–4†
   }
 
 // TODO toevoegen skill level aan +roll inclusief specialisation etc...
-  GetWeaponMods(Person person, int weaponIndex) {
+  dynamic GetWeaponMods(Person person, int weaponIndex) {
     // Person person = ref.read(personsNotifierProvider)[attackerIndex];
 
 // Get skill details
@@ -1634,7 +1632,7 @@ Indirect Attack (without Spotter)–4†
             .copyWith(fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0)),
       ),
 
-      value: defenderCover,
+      initialValue: defenderCover,
       onChanged: (newValue) {
         setState(() {
           (newValue == null)
@@ -1668,7 +1666,7 @@ Indirect Attack (without Spotter)–4†
           labelText: 'Size',
           labelStyle: Theme.of(context).textTheme.titleMedium!.copyWith(
               fontSize: 15, color: const Color.fromARGB(160, 0, 0, 0))),
-      value: defenderSize,
+      initialValue: defenderSize,
       onChanged: (newValue) {
         setState(() {
           (newValue == null) ? defenderSize = 'none' : defenderSize = newValue;

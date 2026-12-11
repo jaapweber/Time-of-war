@@ -6,7 +6,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
@@ -44,7 +44,7 @@ class HomeState extends ConsumerState<Home> {
           Switch(
               // This bool value toggles the switch.
               value: npc,
-              activeColor: Colors.green,
+              activeThumbColor: Colors.green,
               inactiveThumbColor: Colors.grey,
               onChanged: (bool value) {
                 // This is called when the user toggles the switch.

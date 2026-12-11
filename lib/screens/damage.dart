@@ -1,6 +1,6 @@
 // ignore_for_file: file_names, non_constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/damage.dart';
@@ -82,7 +82,7 @@ class TakeDamageState extends ConsumerState<TakeDamage> {
                       const Text('Personal Armor'),
                       Switch(
                           value: BA,
-                          activeColor: Colors.blue,
+                          activeThumbColor: Colors.blue,
                           inactiveThumbColor: Colors.amber,
                           onChanged: (bool value) {
                             setState(() {
