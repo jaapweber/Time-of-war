@@ -15,7 +15,7 @@ import '../archetypes/mechwarriorData.dart';
 import '../archetypes/mono.dart';
 import '../archetypes/tankerData.dart';
 import '../archetypes/nico.dart';
-import '../archetypes/sako.dart';
+import '../archetypes/Sako.dart';
 import '../archetypes/Reinhardt.dart';
 import '../archetypes/baseGuard.dart';
 import '../archetypes/elemental.dart';
@@ -47,13 +47,14 @@ List<Stat> setAttributes(str, bod, dex, rfl, int, wil, cha, edg) {
   return list;
 }
 
-Movement setMovement(
-    {required int str,
-    required int rfl,
-    int? running,
-    int? swim,
-    int? climb,
-    int? movementPenalty}) {
+Movement setMovement({
+  required int str,
+  required int rfl,
+  int? running,
+  int? swim,
+  int? climb,
+  int? movementPenalty,
+}) {
   int runskill;
   int swimskill;
   int climbskill;
@@ -75,13 +76,14 @@ Movement setMovement(
       : swimskill = max((((walk / 2).ceil()) / 2).floor() - penalty, 0);
 
   Movement move = Movement(
-      walk: walk,
-      run: run,
-      sprint: sprint,
-      climb: climbskill,
-      crawl: crawl,
-      evade: evade,
-      swim: swimskill);
+    walk: walk,
+    run: run,
+    sprint: sprint,
+    climb: climbskill,
+    crawl: crawl,
+    evade: evade,
+    swim: swimskill,
+  );
   return move;
 }
 
