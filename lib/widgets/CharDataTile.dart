@@ -2,27 +2,64 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
-import '../widgets/combatDataWidget.dart';
-
 import '../provider/persons_provider.dart';
-import 'weaponDataTile.dart';
 import '../screens/charSheet.dart';
+import '../widgets/combatDataWidget.dart';
 import './myCard.dart';
+import 'weaponDataTile.dart';
 
 class CharDataTile extends ConsumerWidget {
   final String id;
-  const CharDataTile({required this.id, super.key});
+  const CharDataTile({
+    required this.id,
+    super.key,
+  });
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    int index,
+    String name,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Character'),
+        content: Text('Are you sure you want to delete $name?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      ref.read(personsNotifierProvider.notifier).deletePerson(index);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    var persons = ref.watch(personsNotifierProvider);
+    final persons = ref.watch(personsNotifierProvider);
+    final int index = persons.indexWhere((element) => element.id == id);
+    if (index == -1) return const SizedBox.shrink();
 
-    int index = persons.indexWhere((element) => element.id == id);
-    Person person = persons[index];
+    final Person person = persons[index];
+    final width = MediaQuery.of(context).size.width;
 
     return GestureDetector(
       onTap: () {
-        Navigator.of(context).pushNamed(CharSheet.routeName, arguments: index);
+        Navigator.of(context).pushNamed(
+          CharSheet.routeName,
+          arguments: index,
+        );
       },
       child: Card(
         elevation: 5,
@@ -31,24 +68,27 @@ class CharDataTile extends ConsumerWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              //Text(MediaQuery.of(context).size.width.toString()),
               CharName(person: person),
-              if (MediaQuery.of(context).size.width > 570) ...[
-                CombatDataBig(context, person, index, ref),
-              ],
-              if (MediaQuery.of(context).size.width <= 570) ...[
+              if (width > 570)
+                CombatDataBig(context, person, index, ref)
+              else
                 CombatDataSmall(context, person, index, ref),
-              ],
-              if (MediaQuery.of(context).size.width > 1187) ...[
-                WeaponDataTile(personIndex: index),
-              ],
-              if (MediaQuery.of(context).size.width <= 1187 &&
-                  MediaQuery.of(context).size.width > 920) ...[
+              if (width > 1187)
+                WeaponDataTile(personIndex: index)
+              else if (width > 920)
                 WeaponDataTileSmall(personIndex: index),
-              ],
-              if (MediaQuery.of(context).size.width <= 920) ...[
-                const SizedBox(width: 1),
-              ],
+              const Spacer(),
+              IconButton(
+                tooltip: 'Delete character',
+                icon: const Icon(Icons.delete_outline, color: Colors.black54),
+                onPressed: () => _confirmDelete(
+                  context,
+                  ref,
+                  index,
+                  person.name ?? 'this character',
+                ),
+              ),
+              const SizedBox(width: 24),
             ],
           ),
         ),
@@ -58,7 +98,10 @@ class CharDataTile extends ConsumerWidget {
 }
 
 class CharName extends StatelessWidget {
-  const CharName({super.key, required this.person});
+  const CharName({
+    super.key,
+    required this.person,
+  });
 
   final Person person;
 
@@ -70,8 +113,8 @@ class CharName extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            (person.name != null) ? Text(person.name!) : const Text(''),
-            (person.squad != null) ? Text(person.squad!) : const Text(""),
+            Text(person.name ?? ''),
+            Text(person.squad ?? ''),
           ],
         ),
       ),
