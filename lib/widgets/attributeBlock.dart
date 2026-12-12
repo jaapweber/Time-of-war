@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/person.dart';
 import '../widgets/myCard.dart';
 import '../utils/columnBuilder.dart';
+import './action_check_dialog.dart';
+import '../provider/persons_provider.dart';
 
-class AttributeBlock extends StatelessWidget {
+class AttributeBlock extends ConsumerWidget {
   final Person person;
+  final int personIndex;
   const AttributeBlock({
     required this.person,
+    required this.personIndex,
     super.key,
   });
 
@@ -20,7 +26,7 @@ class AttributeBlock extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return myCard(
       Column(
         children: [
@@ -38,29 +44,84 @@ class AttributeBlock extends StatelessWidget {
             itemCount: person.attributes.length,
             itemBuilder: (BuildContext ctxt, int index) {
               final stat = person.attributes[index];
-              return Ink(
+              return Container(
                 color: (index % 2 == 0) ? Colors.grey[200] : Colors.white,
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 40,
-                      child: Text(stat.statName, textAlign: TextAlign.left),
-                    ),
-                    SizedBox(
-                      width: 40,
-                      child: Text(
-                        stat.statValue.toString(),
-                        textAlign: TextAlign.center,
+                child: InkWell(
+                  onTap: () {
+                    showDialog<void>(
+                      context: context,
+                      builder: (_) => ActionCheckDialog(
+                        personIndex: personIndex,
+                        attribute1: stat.statName,
                       ),
-                    ),
-                    SizedBox(
-                      width: 30,
-                      child: Text(
-                        _linkText(stat.statValue),
-                        textAlign: TextAlign.center,
+                    );
+                  },
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 40,
+                        child: Text(stat.statName, textAlign: TextAlign.left),
                       ),
-                    ),
-                  ],
+                      SizedBox(
+                        width: 40,
+                        child: Text(
+                          stat.statName == 'EDG'
+                              ? '${stat.statValue} (${stat.statValue - person.condition.burnedEdge})'
+                              : stat.statValue.toString(),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      SizedBox(
+                        width: stat.statName == 'EDG' ? 70 : 30,
+                        child: stat.statName == 'EDG'
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    tooltip: 'Recover Edge',
+                                    onPressed: person.condition.burnedEdge > 0
+                                        ? () => ref
+                                              .read(
+                                                personsNotifierProvider
+                                                    .notifier,
+                                              )
+                                              .recoverEdge(personIndex, 1)
+                                        : null,
+                                    icon: const Icon(Icons.remove, size: 16),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 24,
+                                      minHeight: 24,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Burn Edge',
+                                    onPressed:
+                                        person.condition.burnedEdge <
+                                            stat.statValue
+                                        ? () => ref
+                                              .read(
+                                                personsNotifierProvider
+                                                    .notifier,
+                                              )
+                                              .burnEdge(personIndex, 1)
+                                        : null,
+                                    icon: const Icon(Icons.add, size: 16),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 24,
+                                      minHeight: 24,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Text(
+                                _linkText(stat.statValue),
+                                textAlign: TextAlign.center,
+                              ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },

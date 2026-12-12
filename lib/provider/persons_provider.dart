@@ -80,7 +80,7 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     final maxEdge = edgeIndex == -1
         ? 0
         : person.attributes[edgeIndex].statValue;
-    final burned = person.condition.burnedEdge + points;
+    final burned = person.condition.burnedEdge + (points > 0 ? points : 0);
     person.condition.burnedEdge = burned.clamp(0, maxEdge).toInt();
 
     state = newState;

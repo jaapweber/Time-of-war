@@ -120,6 +120,7 @@ class ActionCheckCalculator {
   }) {
     final breakdown = <String, int>{};
     var targetNumber = 12;
+    var untrained = false;
 
     if (isTrained && skill.skillLevel != null) {
       targetNumber = skill.targetNumber;
@@ -134,6 +135,7 @@ class ActionCheckCalculator {
       }
       breakdown['Specialty'] = specialtyMatch.modifier;
     } else {
+      untrained = true;
       if (skill.link2 != null) {
         targetNumber = 18;
         breakdown['Link: ${skill.link1}'] = attributeScores[skill.link1] ?? 0;
@@ -160,6 +162,7 @@ class ActionCheckCalculator {
       title: title,
       targetNumber: targetNumber,
       modifierBreakdown: breakdown,
+      isUntrained: untrained,
     );
   }
 
@@ -202,6 +205,7 @@ class ActionCheckCalculator {
       title: title,
       targetNumber: targetNumber,
       modifierBreakdown: breakdown,
+      isUntrained: false,
     );
   }
 

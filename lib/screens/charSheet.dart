@@ -123,7 +123,7 @@ class CharSheetState extends ConsumerState<CharSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AttributeBlock(person: person),
+                AttributeBlock(person: person, personIndex: personIndex),
                 if (MediaQuery.of(context).size.width > 475) ...[
                   TraitsList(traits: person.traits, personIndex: personIndex),
                 ],
