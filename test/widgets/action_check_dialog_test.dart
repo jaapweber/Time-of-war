@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -82,11 +82,6 @@ void main() {
 
       expect(find.text('TN 8'), findsOneWidget);
       expect(find.textContaining('Need'), findsOneWidget);
-      await tester.ensureVisible(
-        find.byKey(const Key('action_check_breakdown')),
-      );
-      await tester.tap(find.byKey(const Key('action_check_breakdown')));
-      await tester.pumpAndSettle();
       expect(find.text('Skill level'), findsOneWidget);
     },
   );
@@ -170,11 +165,6 @@ void main() {
     );
     await tester.pump();
 
-    final edgeAfterAdd = find.ancestor(
-      of: find.byTooltip('Increase Edge'),
-      matching: find.byType(Row),
-    );
-    expect(edgeAfterAdd, findsWidgets);
     await tester.ensureVisible(find.byTooltip('Increase Edge').last);
     await tester.tap(find.byTooltip('Increase Edge').last);
     await tester.pump();

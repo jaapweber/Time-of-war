@@ -21,9 +21,9 @@ class ActionCheckDialog extends ConsumerStatefulWidget {
     this.attribute1,
     this.attribute2,
   }) : assert(
-          skill != null || attribute1 != null,
-          'Either skill or attribute1 must be provided.',
-        );
+         skill != null || attribute1 != null,
+         'Either skill or attribute1 must be provided.',
+       );
 
   @override
   ConsumerState<ActionCheckDialog> createState() => _ActionCheckDialogState();
@@ -61,10 +61,12 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
     _rollController = TextEditingController();
     _customModController = TextEditingController(text: '0');
 
-    final hasSpec = widget.skill?.specialisation != null &&
+    final hasSpec =
+        widget.skill?.specialisation != null &&
         widget.skill!.specialisation!.trim().isNotEmpty;
-    _specialtyMatch =
-        hasSpec ? SpecialtyMatch.applies : SpecialtyMatch.notSpecialized;
+    _specialtyMatch = hasSpec
+        ? SpecialtyMatch.applies
+        : SpecialtyMatch.notSpecialized;
   }
 
   @override
@@ -137,23 +139,25 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
 
     final bool isTrainedSkill =
         widget.skill != null && widget.skill!.skillLevel != null;
-    final bool hasSpecialty = isTrainedSkill &&
+    final bool hasSpecialty =
+        isTrainedSkill &&
         widget.skill!.specialisation != null &&
         widget.skill!.specialisation!.trim().isNotEmpty;
 
     final ActionCheckSetup setup = widget.skill != null
-        ? ActionCheckCalculator.buildSkillCheck(
+        ? ActionCheckCalculator.createSkillCheck(
             person: person,
             skill: widget.skill!,
             isTrained: isTrainedSkill,
-            specialtyMatch:
-                hasSpecialty ? _specialtyMatch : SpecialtyMatch.notSpecialized,
+            specialtyMatch: hasSpecialty
+                ? _specialtyMatch
+                : SpecialtyMatch.notSpecialized,
             difficulty: _difficulty,
             condition: _condition,
             edgeBurnedBeforeRoll: _edgeBeforeRoll,
             customModifier: _customModifier,
           )
-        : ActionCheckCalculator.buildAttributeCheck(
+        : ActionCheckCalculator.createAttributeCheck(
             person: person,
             attribute1: widget.attribute1!,
             attribute2: _secondAttribute,
@@ -165,13 +169,12 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
 
     final ActionCheckResult? result =
         (_naturalRoll != null && _naturalRoll! >= 2 && _naturalRoll! <= 12)
-            ? ActionCheckCalculator.evaluateRoll(
-                setup: setup,
-                naturalRoll: _naturalRoll!,
-                edgeBurnedAfterRoll:
-                    _edgeBeforeRoll == 0 ? _edgeAfterRoll : 0,
-              )
-            : null;
+        ? ActionCheckCalculator.evaluateActionRoll(
+            setup: setup,
+            naturalRoll: _naturalRoll!,
+            edgeBurnedAfterRoll: _edgeBeforeRoll == 0 ? _edgeAfterRoll : 0,
+          )
+        : null;
 
     final int totalEdgeBurned =
         _edgeBeforeRoll + (_edgeBeforeRoll == 0 ? _edgeAfterRoll : 0);
@@ -200,37 +203,24 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 3 & 4. Top side-by-side Summary (left) + Fixed-height Modifier Breakdown (right)
               SizedBox(
                 height: 185,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      flex: 5,
-                      child: _buildSummaryCard(setup),
-                    ),
+                    Expanded(flex: 5, child: _buildSummaryCard(setup)),
                     const SizedBox(width: 10),
-                    Expanded(
-                      flex: 5,
-                      child: _buildBreakdownCard(setup),
-                    ),
+                    Expanded(flex: 5, child: _buildBreakdownCard(setup)),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
-
-              // Setup Controls (Difficulty, Conditions, Custom Mod, Specialty / 2nd Attribute, Edge Before)
               _buildModifiersSection(
                 hasSpecialty: hasSpecialty,
                 availableEdge: availableEdge,
               ),
               const SizedBox(height: 12),
-
-              // 5 & 6. "You rolled:" input + 2-12 buttons
               _buildRollInputSection(availableEdge: availableEdge),
-
-              // Result Display
               if (result != null) ...[
                 const SizedBox(height: 12),
                 _buildResultCard(result),
@@ -246,6 +236,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
         ),
         if (totalEdgeBurned > 0)
           ElevatedButton(
+            key: const Key('action_check_commit_edge'),
             onPressed: () {
               ref
                   .read(personsNotifierProvider.notifier)
@@ -258,7 +249,6 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
     );
   }
 
-  /// 4. Top-left Summary Card: Biggest font for "Need X+ on 2D6", no Total Roll Modifier line
   Widget _buildSummaryCard(ActionCheckSetup setup) {
     final int needed = setup.minimumDiceRollNeeded;
     final String needHeadline = needed > 12
@@ -291,7 +281,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Target Number (TN): ${setup.targetNumber}',
+                  'TN ${setup.targetNumber}',
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -311,11 +301,11 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
     );
   }
 
-  /// 3. Top-right Modifier Breakdown Card: Always expanded & fixed height
   Widget _buildBreakdownCard(ActionCheckSetup setup) {
     final entries = setup.modifierBreakdown.entries.toList();
 
     return Card(
+      key: const Key('action_check_breakdown'),
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
@@ -329,10 +319,14 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Modifier Breakdown',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                const Expanded(
+                  child: Text(
+                    'Modifier Breakdown',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
                 ),
+                const SizedBox(width: 6),
                 Text(
                   'Net: ${_formatSigned(setup.totalModifier)}',
                   style: const TextStyle(
@@ -493,14 +487,18 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                   items: [
                     const DropdownMenuItem<String?>(
                       value: null,
-                      child: Text('None (Single Check, TN 12)',
-                          style: TextStyle(fontSize: 13)),
+                      child: Text(
+                        'None (Single Check, TN 12)',
+                        style: TextStyle(fontSize: 13),
+                      ),
                     ),
                     ..._allAttributes.map(
                       (attr) => DropdownMenuItem<String?>(
                         value: attr,
-                        child: Text('$attr (Double Check, TN 18)',
-                            style: const TextStyle(fontSize: 13)),
+                        child: Text(
+                          '$attr (Double Check, TN 18)',
+                          style: const TextStyle(fontSize: 13),
+                        ),
                       ),
                     ),
                   ],
@@ -512,8 +510,9 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
               flex: 1,
               child: TextField(
                 controller: _customModController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(signed: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  signed: true,
+                ),
                 decoration: const InputDecoration(
                   isDense: true,
                   labelText: 'GM / Other Mod',
@@ -538,6 +537,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
               ),
               const SizedBox(width: 8),
               IconButton(
+                tooltip: 'Decrease Edge',
                 icon: const Icon(Icons.remove_circle_outline, size: 20),
                 onPressed: _edgeBeforeRoll > 0
                     ? () => setState(() => _edgeBeforeRoll--)
@@ -548,12 +548,13 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               IconButton(
+                tooltip: 'Increase Edge',
                 icon: const Icon(Icons.add_circle_outline, size: 20),
                 onPressed: _edgeBeforeRoll < availableEdge
                     ? () => setState(() {
-                          _edgeBeforeRoll++;
-                          _edgeAfterRoll = 0;
-                        })
+                        _edgeBeforeRoll++;
+                        _edgeAfterRoll = 0;
+                      })
                     : null,
               ),
             ],
@@ -563,7 +564,6 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
     );
   }
 
-  /// 5 & 6. "You rolled:" label + buttons for every 2D6 value (2–12)
   Widget _buildRollInputSection({required int availableEdge}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -578,6 +578,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
             SizedBox(
               width: 90,
               child: TextField(
+                key: const Key('action_check_natural_roll'),
                 controller: _rollController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
@@ -633,8 +634,9 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                 child: Text(
                   '$rollValue',
                   style: TextStyle(
-                    fontWeight:
-                        isSelected ? FontWeight.bold : FontWeight.normal,
+                    fontWeight: isSelected
+                        ? FontWeight.bold
+                        : FontWeight.normal,
                   ),
                 ),
               ),
@@ -665,6 +667,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
               ),
               const SizedBox(width: 8),
               IconButton(
+                tooltip: 'Decrease Edge',
                 icon: const Icon(Icons.remove_circle_outline, size: 20),
                 onPressed: _edgeAfterRoll > 0
                     ? () => setState(() => _edgeAfterRoll--)
@@ -675,6 +678,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               IconButton(
+                tooltip: 'Increase Edge',
                 icon: const Icon(Icons.add_circle_outline, size: 20),
                 onPressed: _edgeAfterRoll < availableEdge
                     ? () => setState(() => _edgeAfterRoll++)
@@ -688,9 +692,12 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
   }
 
   Widget _buildResultCard(ActionCheckResult result) {
-    final Color statusColor =
-        result.isSuccess ? Colors.green.shade800 : Colors.red.shade800;
-    final String marginText = result.isSuccess
+    final Color statusColor = result.isSuccess
+        ? Colors.green.shade800
+        : Colors.red.shade800;
+    final String marginText = result.isFumble
+        ? 'FUMBLE'
+        : result.isSuccess
         ? 'SUCCESS (MoS +${result.margin})'
         : 'FAILURE (MoF ${result.margin})';
 
@@ -716,13 +723,10 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Modified Roll: ${result.modifiedRoll} vs TN ${result.targetNumber}',
+              'Modified Roll: ${result.modifiedRoll}',
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
             ),
-            Text(
-              result.qualityLabel,
-              style: const TextStyle(fontSize: 13),
-            ),
+            Text(result.qualityLabel, style: const TextStyle(fontSize: 13)),
           ],
         ),
       ),
