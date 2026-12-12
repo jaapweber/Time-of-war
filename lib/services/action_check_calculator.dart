@@ -1,60 +1,71 @@
 import 'dart:math';
-
+import '../models/person.dart';
 import '../models/skills.dart';
 
 enum ActionDifficulty {
-  veryEasy(3),
-  easy(1),
-  average(0),
-  difficult(-1),
-  veryDifficult(-3),
-  extremelyDifficult(-5);
+  veryEasy('Very Easy', 3),
+  easy('Easy', 1),
+  average('Average', 0),
+  difficult('Difficult', -1),
+  veryDifficult('Very Difficult', -3),
+  extremelyDifficult('Extremely Difficult', -5);
 
-  const ActionDifficulty(this.modifier);
+  final String label;
   final int modifier;
+  const ActionDifficulty(this.label, this.modifier);
 }
 
 enum ActionCondition {
-  good(1),
-  normal(0),
-  poor(-1),
-  bad(-2);
+  good('Good', 1),
+  normal('Normal', 0),
+  poor('Poor', -1),
+  bad('Bad', -2);
 
-  const ActionCondition(this.modifier);
+  final String label;
   final int modifier;
+  const ActionCondition(this.label, this.modifier);
 }
 
 enum SpecialtyMatch {
-  notSpecialized(0),
-  applies(1),
-  doesNotApply(-1);
+  notSpecialized('None', 0),
+  applies('Specialty Applies', 1),
+  doesNotApply('Specialty Does Not Apply', -1);
 
-  const SpecialtyMatch(this.modifier);
+  final String label;
   final int modifier;
+  const SpecialtyMatch(this.label, this.modifier);
 }
 
 class ActionCheckSetup {
-  ActionCheckSetup({
-    required this.title,
-    required this.targetNumber,
-    required this.modifierBreakdown,
-    this.isUntrained = false,
-  }) : totalModifier = modifierBreakdown.values.fold(
-         0,
-         (sum, modifier) => sum + modifier,
-       );
-
   final String title;
   final int targetNumber;
   final Map<String, int> modifierBreakdown;
   final int totalModifier;
   final bool isUntrained;
 
+  const ActionCheckSetup({
+    required this.title,
+    required this.targetNumber,
+    required this.modifierBreakdown,
+    required this.totalModifier,
+    required this.isUntrained,
+  });
+
   int get minimumDiceRollNeeded => max(3, targetNumber - totalModifier);
 }
 
 class ActionCheckResult {
-  ActionCheckResult({
+  final int naturalRoll;
+  final int modifiedRoll;
+  final int targetNumber;
+  final int margin;
+  final bool isSuccess;
+  final bool isFumble;
+  final bool isStunningSuccess;
+  final bool isMiraculousFeat;
+  final String qualityLabel;
+
+  const ActionCheckResult({
     required this.naturalRoll,
     required this.modifiedRoll,
     required this.targetNumber,
@@ -65,172 +76,169 @@ class ActionCheckResult {
     required this.isMiraculousFeat,
     required this.qualityLabel,
   });
-
-  final int naturalRoll;
-  final int modifiedRoll;
-  final int targetNumber;
-  final int margin;
-  final bool isSuccess;
-  final bool isFumble;
-  final bool isStunningSuccess;
-  final bool isMiraculousFeat;
-  final String qualityLabel;
 }
 
 class ActionCheckCalculator {
-  int getLinkModifier(int attributeValue) {
+  const ActionCheckCalculator();
+
+  static int getLinkModifier(int attributeValue) {
     if (attributeValue <= 0) return -4;
     if (attributeValue == 1) return -2;
-    if (attributeValue >= 2 && attributeValue <= 3) return -1;
-    if (attributeValue >= 4 && attributeValue <= 6) return 0;
-    if (attributeValue >= 7 && attributeValue <= 9) return 1;
+    if (attributeValue <= 3) return -1;
+    if (attributeValue <= 6) return 0;
+    if (attributeValue <= 9) return 1;
     if (attributeValue == 10) return 2;
     return min(attributeValue ~/ 3, 5);
   }
 
-  int getInjuryModifier(int damageReceived, int hitPoints) {
-    if (damageReceived <= 0) return 0;
-    if (hitPoints <= 0) return -1000;
-    if (damageReceived >= hitPoints) return -1000;
-    if (damageReceived < (hitPoints / 4).ceil()) return -1;
-    if (damageReceived < (hitPoints / 2).ceil()) return -2;
-    if (damageReceived < (hitPoints * 0.75).ceil()) return -3;
-    if (damageReceived < hitPoints) return -4;
-    return -1000;
+  static int getAttributeScore(Person person, String statName) {
+    final index = person.attributes.indexWhere((a) => a.statName == statName);
+    return index != -1 ? person.attributes[index].statValue : 0;
   }
 
-  int getFatigueModifier(int fatigue, int wil) {
-    return -max(fatigue - wil, 0);
+  static int getInjuryModifier(Person person) {
+    final hp = person.condition.hitPoints;
+    final dmg = person.condition.damageReceived;
+    if (dmg <= 0 || hp <= 0) return 0;
+    if (dmg < (hp / 4).ceil()) return 1;
+    if (dmg < (hp / 2).ceil()) return 2;
+    if (dmg < (hp * 0.75).ceil()) return 3;
+    if (dmg < hp) return 4;
+    return 1000;
   }
 
-  ActionCheckSetup buildSkillCheck({
+  static int getFatigueModifier(Person person) {
+    final wil = getAttributeScore(person, 'WIL');
+    return max(person.condition.fatigue - wil, 0);
+  }
+
+  static ActionCheckSetup buildSkillCheck({
+    required Person person,
     required Skill skill,
-    required Map<String, int> attributeScores,
-    bool isTrained = true,
+    required bool isTrained,
     SpecialtyMatch specialtyMatch = SpecialtyMatch.notSpecialized,
     ActionDifficulty difficulty = ActionDifficulty.average,
     ActionCondition condition = ActionCondition.normal,
-    int hitPoints = 0,
-    int damageReceived = 0,
-    int fatigue = 0,
-    int wil = 0,
     int edgeBurnedBeforeRoll = 0,
     int customModifier = 0,
-    String title = 'Skill Check',
   }) {
     final breakdown = <String, int>{};
-    var targetNumber = 12;
-    var untrained = false;
+    int tn;
 
     if (isTrained && skill.skillLevel != null) {
-      targetNumber = skill.targetNumber;
-      breakdown['Skill level'] = skill.skillLevel!;
-      breakdown['Link: ${skill.link1}'] = getLinkModifier(
-        attributeScores[skill.link1] ?? 0,
-      );
-      if (skill.link2 != null) {
-        breakdown['Link: ${skill.link2}'] = getLinkModifier(
-          attributeScores[skill.link2!] ?? 0,
-        );
+      tn = skill.targetNumber;
+      breakdown['Skill Level'] = skill.skillLevel!;
+
+      final link1Score = getAttributeScore(person, skill.link1);
+      breakdown['Link (${skill.link1})'] = getLinkModifier(link1Score);
+
+      if (skill.link2 != null && skill.link2!.isNotEmpty) {
+        final link2Score = getAttributeScore(person, skill.link2!);
+        breakdown['Link (${skill.link2})'] = getLinkModifier(link2Score);
       }
-      breakdown['Specialty'] = specialtyMatch.modifier;
+
+      if (specialtyMatch.modifier != 0) {
+        breakdown[specialtyMatch.label] = specialtyMatch.modifier;
+      }
     } else {
-      untrained = true;
-      if (skill.link2 != null) {
-        targetNumber = 18;
-        breakdown['Link: ${skill.link1}'] = attributeScores[skill.link1] ?? 0;
-        breakdown['Link: ${skill.link2}'] = attributeScores[skill.link2!] ?? 0;
-      } else {
-        targetNumber = 12;
-        breakdown['Link: ${skill.link1}'] = attributeScores[skill.link1] ?? 0;
+      final hasSecondLink = skill.link2 != null && skill.link2!.isNotEmpty;
+      tn = hasSecondLink ? 18 : 12;
+
+      breakdown['Attribute (${skill.link1})'] =
+          getAttributeScore(person, skill.link1);
+      if (hasSecondLink) {
+        breakdown['Attribute (${skill.link2})'] =
+            getAttributeScore(person, skill.link2!);
       }
     }
 
     _addCommonModifiers(
-      breakdown,
-      hitPoints: hitPoints,
-      damageReceived: damageReceived,
-      fatigue: fatigue,
-      wil: wil,
+      person: person,
+      breakdown: breakdown,
       difficulty: difficulty,
       condition: condition,
       edgeBurnedBeforeRoll: edgeBurnedBeforeRoll,
       customModifier: customModifier,
     );
 
+    final totalMod = breakdown.values.fold<int>(0, (sum, v) => sum + v);
     return ActionCheckSetup(
-      title: title,
-      targetNumber: targetNumber,
+      title: skill.skillName,
+      targetNumber: tn,
       modifierBreakdown: breakdown,
-      isUntrained: untrained,
+      totalModifier: totalMod,
+      isUntrained: !isTrained || skill.skillLevel == null,
     );
   }
 
-  ActionCheckSetup buildAttributeCheck({
-    required String attributeName,
-    required int attributeScore,
-    String? secondAttributeName,
-    int? secondAttributeScore,
+  static ActionCheckSetup buildAttributeCheck({
+    required Person person,
+    required String attribute1,
+    String? attribute2,
     ActionDifficulty difficulty = ActionDifficulty.average,
     ActionCondition condition = ActionCondition.normal,
-    int hitPoints = 0,
-    int damageReceived = 0,
-    int fatigue = 0,
-    int wil = 0,
     int edgeBurnedBeforeRoll = 0,
     int customModifier = 0,
-    String title = 'Attribute Check',
   }) {
     final breakdown = <String, int>{};
-    final targetNumber = secondAttributeName == null ? 12 : 18;
+    final hasSecond = attribute2 != null && attribute2.isNotEmpty;
+    final tn = hasSecond ? 18 : 12;
 
-    breakdown['Attribute: $attributeName'] = attributeScore;
-    if (secondAttributeName != null) {
-      breakdown['Attribute: $secondAttributeName'] = secondAttributeScore ?? 0;
+    breakdown['Attribute ($attribute1)'] = getAttributeScore(person, attribute1);
+    if (hasSecond) {
+      breakdown['Attribute ($attribute2)'] =
+          getAttributeScore(person, attribute2);
     }
 
     _addCommonModifiers(
-      breakdown,
-      hitPoints: hitPoints,
-      damageReceived: damageReceived,
-      fatigue: fatigue,
-      wil: wil,
+      person: person,
+      breakdown: breakdown,
       difficulty: difficulty,
       condition: condition,
       edgeBurnedBeforeRoll: edgeBurnedBeforeRoll,
       customModifier: customModifier,
     );
 
+    final totalMod = breakdown.values.fold<int>(0, (sum, v) => sum + v);
     return ActionCheckSetup(
-      title: title,
-      targetNumber: targetNumber,
+      title:
+          hasSecond ? '$attribute1 + $attribute2 Check' : '$attribute1 Check',
+      targetNumber: tn,
       modifierBreakdown: breakdown,
-      isUntrained: false,
+      totalModifier: totalMod,
+      isUntrained: true,
     );
   }
 
-  void _addCommonModifiers(
-    Map<String, int> breakdown, {
-    required int hitPoints,
-    required int damageReceived,
-    required int fatigue,
-    required int wil,
+  static void _addCommonModifiers({
+    required Person person,
+    required Map<String, int> breakdown,
     required ActionDifficulty difficulty,
     required ActionCondition condition,
     required int edgeBurnedBeforeRoll,
     required int customModifier,
   }) {
-    breakdown['Injury'] = getInjuryModifier(damageReceived, hitPoints);
-    breakdown['Fatigue'] = getFatigueModifier(fatigue, wil);
-    breakdown['Difficulty'] = difficulty.modifier;
-    breakdown['Conditions'] = condition.modifier;
-    breakdown['Edge burned before roll'] = edgeBurnedBeforeRoll * 2;
+    final injury = getInjuryModifier(person);
+    if (injury > 0) breakdown['Injury'] = -injury;
+
+    final fatigue = getFatigueModifier(person);
+    if (fatigue > 0) breakdown['Fatigue'] = -fatigue;
+
+    if (difficulty.modifier != 0) {
+      breakdown['Difficulty (${difficulty.label})'] = difficulty.modifier;
+    }
+    if (condition.modifier != 0) {
+      breakdown['Conditions (${condition.label})'] = condition.modifier;
+    }
+    if (edgeBurnedBeforeRoll > 0) {
+      breakdown['Edge (Before Roll)'] = edgeBurnedBeforeRoll * 2;
+    }
     if (customModifier != 0) {
-      breakdown['Custom'] = customModifier;
+      breakdown['Other / GM Mod'] = customModifier;
     }
   }
 
-  ActionCheckResult evaluateRoll({
+  static ActionCheckResult evaluateRoll({
     required ActionCheckSetup setup,
     required int naturalRoll,
     int edgeBurnedAfterRoll = 0,
@@ -238,12 +246,18 @@ class ActionCheckCalculator {
     final isFumble = naturalRoll == 2;
     final isStunningSuccess = naturalRoll >= 12;
     final isMiraculousFeat = naturalRoll >= 30;
-    final modifiedRoll =
-        naturalRoll + setup.totalModifier + edgeBurnedAfterRoll;
+
+    final modifiedRoll = naturalRoll + setup.totalModifier + edgeBurnedAfterRoll;
     final margin = modifiedRoll - setup.targetNumber;
 
-    final isSuccess =
-        isMiraculousFeat || (!isFumble && modifiedRoll >= setup.targetNumber);
+    final bool isSuccess;
+    if (isFumble) {
+      isSuccess = false;
+    } else if (isMiraculousFeat) {
+      isSuccess = true;
+    } else {
+      isSuccess = modifiedRoll >= setup.targetNumber;
+    }
 
     return ActionCheckResult(
       naturalRoll: naturalRoll,
@@ -254,14 +268,12 @@ class ActionCheckCalculator {
       isFumble: isFumble,
       isStunningSuccess: isStunningSuccess,
       isMiraculousFeat: isMiraculousFeat,
-      qualityLabel: _qualityLabel(isFumble: isFumble, margin: margin),
+      qualityLabel: _qualityLabel(margin, isFumble),
     );
   }
 
-  String _qualityLabel({required bool isFumble, required int margin}) {
-    if (isFumble) {
-      return 'Fumble! (Auto-fail, -1 on next action)';
-    }
+  static String _qualityLabel(int margin, bool isFumble) {
+    if (isFumble) return 'Fumble! (Auto-fail, -1 on next action)';
     if (margin >= 7) return 'Spectacular';
     if (margin >= 5) return 'Extraordinary';
     if (margin >= 3) return 'Good';

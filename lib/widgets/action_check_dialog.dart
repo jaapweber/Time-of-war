@@ -1,6 +1,9 @@
-import 'package:flutter/material.dart';
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/person.dart';
 import '../models/skills.dart';
 import '../provider/persons_provider.dart';
 import '../services/action_check_calculator.dart';
@@ -17,25 +20,17 @@ class ActionCheckDialog extends ConsumerStatefulWidget {
     this.skill,
     this.attribute1,
     this.attribute2,
-  });
+  }) : assert(
+          skill != null || attribute1 != null,
+          'Either skill or attribute1 must be provided.',
+        );
 
   @override
   ConsumerState<ActionCheckDialog> createState() => _ActionCheckDialogState();
 }
 
 class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
-  ActionDifficulty _difficulty = ActionDifficulty.average;
-  ActionCondition _condition = ActionCondition.normal;
-  final TextEditingController _customController = TextEditingController(
-    text: '0',
-  );
-  final TextEditingController _naturalRollController = TextEditingController();
-  SpecialtyMatch _specialty = SpecialtyMatch.notSpecialized;
-  int _edgeBefore = 0;
-  int _edgeAfter = 0;
-  String? _attribute2;
-
-  static const _attributeNames = [
+  static const List<String> _allAttributes = [
     'STR',
     'BOD',
     'DEX',
@@ -46,374 +41,199 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
     'EDG',
   ];
 
+  late SpecialtyMatch _specialtyMatch;
+  ActionDifficulty _difficulty = ActionDifficulty.average;
+  ActionCondition _condition = ActionCondition.normal;
+  String? _secondAttribute;
+
+  int _customModifier = 0;
+  int _edgeBeforeRoll = 0;
+  int _edgeAfterRoll = 0;
+  int? _naturalRoll;
+
+  late final TextEditingController _rollController;
+  late final TextEditingController _customModController;
+
   @override
   void initState() {
     super.initState();
-    _attribute2 = widget.attribute2;
-    if (widget.skill?.specialisation != null &&
-        widget.skill!.specialisation!.isNotEmpty) {
-      _specialty = SpecialtyMatch.applies;
-    }
+    _secondAttribute = widget.attribute2;
+    _rollController = TextEditingController();
+    _customModController = TextEditingController(text: '0');
+
+    final hasSpec = widget.skill?.specialisation != null &&
+        widget.skill!.specialisation!.trim().isNotEmpty;
+    _specialtyMatch =
+        hasSpec ? SpecialtyMatch.applies : SpecialtyMatch.notSpecialized;
   }
 
   @override
   void dispose() {
-    _customController.dispose();
-    _naturalRollController.dispose();
+    _rollController.dispose();
+    _customModController.dispose();
     super.dispose();
   }
 
-  int _attributeScore(dynamic person, String name) {
-    final index = person.attributes.indexWhere(
-      (attribute) => attribute.statName == name,
-    );
-    return index == -1 ? 0 : person.attributes[index].statValue as int;
+  String _formatDifficulty(ActionDifficulty diff) {
+    final name = switch (diff) {
+      ActionDifficulty.veryEasy => 'Very Easy',
+      ActionDifficulty.easy => 'Easy',
+      ActionDifficulty.average => 'Average',
+      ActionDifficulty.difficult => 'Difficult',
+      ActionDifficulty.veryDifficult => 'Very Difficult',
+      ActionDifficulty.extremelyDifficult => 'Extremely Difficult',
+    };
+    final sign = diff.modifier >= 0 ? '+' : '';
+    return '$name ($sign${diff.modifier})';
   }
 
-  String _signed(int value) => value >= 0 ? '+$value' : '$value';
-
-  ActionCheckSetup _setup(dynamic person) {
-    final calculator = ActionCheckCalculator();
-    final attributeScores = <String, int>{
-      for (final name in _attributeNames) name: _attributeScore(person, name),
+  String _formatCondition(ActionCondition cond) {
+    final name = switch (cond) {
+      ActionCondition.good => 'Good',
+      ActionCondition.normal => 'Normal',
+      ActionCondition.poor => 'Poor',
+      ActionCondition.bad => 'Bad',
     };
-    final customModifier = int.tryParse(_customController.text) ?? 0;
-    if (widget.skill != null) {
-      final skill = widget.skill!;
-      final isTrained = skill.skillLevel != null;
-      return calculator.buildSkillCheck(
-        skill: skill,
-        attributeScores: attributeScores,
-        isTrained: isTrained,
-        specialtyMatch: isTrained ? _specialty : SpecialtyMatch.notSpecialized,
-        difficulty: _difficulty,
-        condition: _condition,
-        hitPoints: person.condition.hitPoints,
-        damageReceived: person.condition.damageReceived,
-        fatigue: person.condition.fatigue,
-        wil: _attributeScore(person, 'WIL'),
-        edgeBurnedBeforeRoll: _edgeBefore,
-        customModifier: customModifier,
-        title: skill.skillName,
-      );
-    }
+    final sign = cond.modifier >= 0 ? '+' : '';
+    return '$name ($sign${cond.modifier})';
+  }
 
-    return calculator.buildAttributeCheck(
-      attributeName: widget.attribute1!,
-      attributeScore: _attributeScore(person, widget.attribute1!),
-      secondAttributeName: _attribute2,
-      secondAttributeScore: _attribute2 == null
-          ? null
-          : _attributeScore(person, _attribute2!),
-      difficulty: _difficulty,
-      condition: _condition,
-      hitPoints: person.condition.hitPoints,
-      damageReceived: person.condition.damageReceived,
-      fatigue: person.condition.fatigue,
-      wil: _attributeScore(person, 'WIL'),
-      edgeBurnedBeforeRoll: _edgeBefore,
-      customModifier: customModifier,
-      title:
-          '${widget.attribute1}${_attribute2 == null ? '' : ' + $_attribute2'}',
-    );
+  String _formatSigned(int value) => value >= 0 ? '+$value' : '$value';
+
+  void _setNaturalRoll(int? value) {
+    setState(() {
+      if (value == null) {
+        _naturalRoll = null;
+      } else {
+        final clamped = value.clamp(2, 12);
+        _naturalRoll = clamped;
+        if (_rollController.text != clamped.toString()) {
+          _rollController.text = clamped.toString();
+          _rollController.selection = TextSelection.collapsed(
+            offset: _rollController.text.length,
+          );
+        }
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final person = ref.watch(personsNotifierProvider)[widget.personIndex];
-    final edg = _attributeScore(person, 'EDG');
-    final availableEdge = edg - person.condition.burnedEdge;
-    if (_edgeBefore > availableEdge) {
-      _edgeBefore = availableEdge;
+    final persons = ref.watch(personsNotifierProvider);
+    if (widget.personIndex < 0 || widget.personIndex >= persons.length) {
+      return const SizedBox.shrink();
     }
-    if (_edgeAfter > availableEdge) {
-      _edgeAfter = availableEdge;
-    }
-    final setup = _setup(person);
-    final naturalRoll = int.tryParse(_naturalRollController.text);
-    final validNaturalRoll =
-        naturalRoll != null && naturalRoll >= 2 && naturalRoll <= 30;
-    final result = validNaturalRoll
-        ? ActionCheckCalculator().evaluateRoll(
-            setup: setup,
-            naturalRoll: naturalRoll,
-            edgeBurnedAfterRoll: _edgeBefore == 0 ? _edgeAfter : 0,
-          )
-        : null;
 
-    final minimum = setup.minimumDiceRollNeeded;
-    final modifierText = _signed(setup.totalModifier);
-    final physicalPrompt = minimum <= 12
-        ? 'Roll 2D6 $modifierText vs TN ${setup.targetNumber} '
-              '(Need $minimum+ on 2D6)'
-        : 'Need $minimum+ (requires Stunning Success on 12)';
+    final Person person = persons[widget.personIndex];
+    final int edgScore = ActionCheckCalculator.getAttributeScore(person, 'EDG');
+    final int availableEdge = max(0, edgScore - person.condition.burnedEdge);
+
+    if (_edgeBeforeRoll > availableEdge) {
+      _edgeBeforeRoll = availableEdge;
+    }
+    if (_edgeAfterRoll > availableEdge) {
+      _edgeAfterRoll = availableEdge;
+    }
+
+    final bool isTrainedSkill =
+        widget.skill != null && widget.skill!.skillLevel != null;
+    final bool hasSpecialty = isTrainedSkill &&
+        widget.skill!.specialisation != null &&
+        widget.skill!.specialisation!.trim().isNotEmpty;
+
+    final ActionCheckSetup setup = widget.skill != null
+        ? ActionCheckCalculator.buildSkillCheck(
+            person: person,
+            skill: widget.skill!,
+            isTrained: isTrainedSkill,
+            specialtyMatch:
+                hasSpecialty ? _specialtyMatch : SpecialtyMatch.notSpecialized,
+            difficulty: _difficulty,
+            condition: _condition,
+            edgeBurnedBeforeRoll: _edgeBeforeRoll,
+            customModifier: _customModifier,
+          )
+        : ActionCheckCalculator.buildAttributeCheck(
+            person: person,
+            attribute1: widget.attribute1!,
+            attribute2: _secondAttribute,
+            difficulty: _difficulty,
+            condition: _condition,
+            edgeBurnedBeforeRoll: _edgeBeforeRoll,
+            customModifier: _customModifier,
+          );
+
+    final ActionCheckResult? result =
+        (_naturalRoll != null && _naturalRoll! >= 2 && _naturalRoll! <= 12)
+            ? ActionCheckCalculator.evaluateRoll(
+                setup: setup,
+                naturalRoll: _naturalRoll!,
+                edgeBurnedAfterRoll:
+                    _edgeBeforeRoll == 0 ? _edgeAfterRoll : 0,
+              )
+            : null;
+
+    final int totalEdgeBurned =
+        _edgeBeforeRoll + (_edgeBeforeRoll == 0 ? _edgeAfterRoll : 0);
 
     return AlertDialog(
-      title: Text(
-        widget.skill?.skillName ??
-            '${widget.attribute1}${_attribute2 == null ? '' : ' + $_attribute2'} Check',
+      title: Row(
+        children: [
+          Expanded(
+            child: Text(
+              setup.title,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          Chip(
+            label: Text(
+              'Edge: $availableEdge / $edgScore',
+              style: const TextStyle(fontSize: 12),
+            ),
+          ),
+        ],
       ),
       content: SizedBox(
-        width: 520,
+        width: 560,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Card(
-                color: Colors.blue[50],
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'TN ${setup.targetNumber}',
-                        key: const Key('action_check_tn'),
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      Text('Total Roll Modifier: $modifierText'),
-                      const SizedBox(height: 4),
-                      Text(
-                        physicalPrompt,
-                        key: const Key('action_check_required_roll'),
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              if (widget.skill != null &&
-                  widget.skill?.specialisation != null &&
-                  widget.skill!.specialisation!.isNotEmpty)
-                DropdownButtonFormField<SpecialtyMatch>(
-                  initialValue: _specialty,
-                  decoration: const InputDecoration(
-                    labelText: 'Specialty Match',
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: SpecialtyMatch.applies,
-                      child: Text('Specialty Applies (+1)'),
-                    ),
-                    DropdownMenuItem(
-                      value: SpecialtyMatch.doesNotApply,
-                      child: Text('Specialty Does Not Apply (-1)'),
-                    ),
-                  ],
-                  onChanged: (value) => setState(() => _specialty = value!),
-                ),
-              if (widget.attribute1 != null)
-                DropdownButtonFormField<String>(
-                  initialValue: _attribute2,
-                  decoration: const InputDecoration(
-                    labelText: 'Optional Second Attribute',
-                  ),
-                  items: [
-                    const DropdownMenuItem<String>(
-                      value: null,
-                      child: Text('None'),
-                    ),
-                    ..._attributeNames
-                        .where((name) => name != widget.attribute1)
-                        .map(
-                          (name) =>
-                              DropdownMenuItem(value: name, child: Text(name)),
-                        ),
-                  ],
-                  onChanged: (value) => setState(() {
-                    _attribute2 = value;
-                    _edgeAfter = 0;
-                  }),
-                ),
-              DropdownButtonFormField<ActionDifficulty>(
-                initialValue: _difficulty,
-                decoration: const InputDecoration(labelText: 'Difficulty'),
-                items: ActionDifficulty.values
-                    .map(
-                      (value) => DropdownMenuItem(
-                        value: value,
-                        child: Text(value.name),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) =>
-                    setState(() => _difficulty = value ?? _difficulty),
-              ),
-              DropdownButtonFormField<ActionCondition>(
-                initialValue: _condition,
-                decoration: const InputDecoration(labelText: 'Conditions'),
-                items: ActionCondition.values
-                    .map(
-                      (value) => DropdownMenuItem(
-                        value: value,
-                        child: Text(value.name),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) =>
-                    setState(() => _condition = value ?? _condition),
-              ),
-              TextField(
-                key: const Key('action_check_custom_modifier'),
-                controller: _customController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  signed: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: 'Custom / GM Modifier',
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Available Edge: $availableEdge',
-                key: const Key('action_check_available_edge'),
-              ),
-              if (edg > 0 && availableEdge > 0) ...[
-                const Text(
-                  'Burning Edge before roll adds +2 per point '
-                  '(max 1x per check).',
-                ),
-                Row(
+              // 3 & 4. Top side-by-side Summary (left) + Fixed-height Modifier Breakdown (right)
+              SizedBox(
+                height: 185,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Edge Before Roll'),
-                    IconButton(
-                      tooltip: 'Decrease Edge',
-                      onPressed: _edgeBefore > 0
-                          ? () => setState(() => _edgeBefore--)
-                          : null,
-                      icon: const Icon(Icons.remove),
+                    Expanded(
+                      flex: 5,
+                      child: _buildSummaryCard(setup),
                     ),
-                    Text('$_edgeBefore'),
-                    IconButton(
-                      tooltip: 'Increase Edge',
-                      onPressed: _edgeBefore < availableEdge
-                          ? () => setState(() => _edgeBefore++)
-                          : null,
-                      icon: const Icon(Icons.add),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 5,
+                      child: _buildBreakdownCard(setup),
                     ),
                   ],
                 ),
-              ] else
-                const Text(
-                  'Edge cannot be burned: no available Edge.',
-                  style: TextStyle(fontStyle: FontStyle.italic),
-                ),
-              ExpansionTile(
-                key: const Key('action_check_breakdown'),
-                title: const Text('Modifier Breakdown'),
-                children: setup.modifierBreakdown.entries
-                    .where((entry) => entry.value != 0)
-                    .map(
-                      (entry) => ListTile(
-                        dense: true,
-                        title: Text(entry.key),
-                        trailing: Text(_signed(entry.value)),
-                      ),
-                    )
-                    .toList(),
               ),
-              TextField(
-                key: const Key('action_check_natural_roll'),
-                controller: _naturalRollController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Natural 2D6 Roll (2–30)',
-                  helperText: 'Enter the player\'s physical roll',
-                ),
-                onChanged: (_) => setState(() {}),
+              const SizedBox(height: 12),
+
+              // Setup Controls (Difficulty, Conditions, Custom Mod, Specialty / 2nd Attribute, Edge Before)
+              _buildModifiersSection(
+                hasSpecialty: hasSpecialty,
+                availableEdge: availableEdge,
               ),
-              if (naturalRoll == 12)
-                const Text(
-                  'Natural 12! Roll an extra 1D6 (keep rolling on 6s up to '
-                  'max 30) and enter total natural roll.',
-                  style: TextStyle(color: Colors.orange),
-                ),
-              if (_edgeBefore == 0 && availableEdge > 0) ...[
-                const SizedBox(height: 8),
-                const Text('Edge After Roll (+1 per point)'),
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: 'Decrease Edge',
-                      onPressed: _edgeAfter > 0
-                          ? () => setState(() => _edgeAfter--)
-                          : null,
-                      icon: const Icon(Icons.remove),
-                    ),
-                    Text('$_edgeAfter'),
-                    IconButton(
-                      tooltip: 'Increase Edge',
-                      onPressed: _edgeAfter < availableEdge
-                          ? () => setState(() => _edgeAfter++)
-                          : null,
-                      icon: const Icon(Icons.add),
-                    ),
-                  ],
-                ),
-                const Text(
-                  'Burning 1 Edge after a roll also allows a physical reroll.',
-                ),
-              ],
-              Wrap(
-                children: [2, 7, 9, 10, 12, 30]
-                    .map(
-                      (roll) => Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: OutlinedButton(
-                          key: Key('quick_roll_$roll'),
-                          onPressed: () {
-                            _naturalRollController.text = '$roll';
-                            setState(() {});
-                          },
-                          child: Text('$roll'),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
+              const SizedBox(height: 12),
+
+              // 5 & 6. "You rolled:" input + 2-12 buttons
+              _buildRollInputSection(availableEdge: availableEdge),
+
+              // Result Display
               if (result != null) ...[
-                const SizedBox(height: 8),
-                Card(
-                  key: const Key('action_check_result'),
-                  color: result.isSuccess ? Colors.green[100] : Colors.red[100],
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Modified Roll: ${result.modifiedRoll}',
-                          key: const Key('action_check_modified_roll'),
-                        ),
-                        Text(
-                          result.isFumble
-                              ? 'FUMBLE'
-                              : result.isSuccess
-                              ? 'SUCCESS (MoS ${result.margin})'
-                              : 'FAILURE (MoF ${-result.margin})',
-                          key: const Key('action_check_mos_mof'),
-                          style: TextStyle(
-                            color: result.isSuccess
-                                ? Colors.green[900]
-                                : Colors.red[900],
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          result.qualityLabel,
-                          key: const Key('action_check_quality'),
-                        ),
-                        if (result.isStunningSuccess)
-                          const Text('Stunning Success'),
-                        if (result.isMiraculousFeat)
-                          const Text('Miraculous Feat'),
-                      ],
-                    ),
-                  ),
-                ),
+                const SizedBox(height: 12),
+                _buildResultCard(result),
               ],
             ],
           ),
@@ -424,19 +244,488 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Close'),
         ),
-        if (_edgeBefore + (_edgeBefore == 0 ? _edgeAfter : 0) > 0)
-          FilledButton(
-            key: const Key('action_check_commit_edge'),
+        if (totalEdgeBurned > 0)
+          ElevatedButton(
             onPressed: () {
-              final total = _edgeBefore + (_edgeBefore == 0 ? _edgeAfter : 0);
               ref
                   .read(personsNotifierProvider.notifier)
-                  .burnEdge(widget.personIndex, total);
+                  .burnEdge(widget.personIndex, totalEdgeBurned);
               Navigator.of(context).pop();
             },
-            child: const Text('Commit Edge & Close'),
+            child: Text('Commit Edge ($totalEdgeBurned) & Close'),
           ),
       ],
+    );
+  }
+
+  /// 4. Top-left Summary Card: Biggest font for "Need X+ on 2D6", no Total Roll Modifier line
+  Widget _buildSummaryCard(ActionCheckSetup setup) {
+    final int needed = setup.minimumDiceRollNeeded;
+    final String needHeadline = needed > 12
+        ? 'Need 12 + Bonus!'
+        : 'Need $needed+ on 2D6';
+
+    return Card(
+      color: Colors.amber.shade50,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: Colors.amber.shade700, width: 1.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  needHeadline,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Target Number (TN): ${setup.targetNumber}',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              needed > 12
+                  ? 'Requires a natural 12 (Stunning Success) plus exploding 1D6.'
+                  : 'Roll 2D6 (${_formatSigned(setup.totalModifier)}) against TN ${setup.targetNumber}.',
+              style: const TextStyle(fontSize: 12, color: Colors.black87),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 3. Top-right Modifier Breakdown Card: Always expanded & fixed height
+  Widget _buildBreakdownCard(ActionCheckSetup setup) {
+    final entries = setup.modifierBreakdown.entries.toList();
+
+    return Card(
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: const BorderSide(color: Colors.black26),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(10.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Modifier Breakdown',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+                Text(
+                  'Net: ${_formatSigned(setup.totalModifier)}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 10),
+            Expanded(
+              child: entries.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'No modifiers (+0)',
+                        style: TextStyle(fontSize: 12, color: Colors.black54),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: entries.length,
+                      itemBuilder: (context, index) {
+                        final entry = entries[index];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 1.5),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  entry.key,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                              Text(
+                                _formatSigned(entry.value),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModifiersSection({
+    required bool hasSpecialty,
+    required int availableEdge,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<ActionDifficulty>(
+                isExpanded: true,
+                initialValue: _difficulty,
+                decoration: const InputDecoration(
+                  isDense: true,
+                  labelText: 'Difficulty',
+                  border: OutlineInputBorder(),
+                ),
+                items: ActionDifficulty.values.map((diff) {
+                  return DropdownMenuItem(
+                    value: diff,
+                    child: Text(
+                      _formatDifficulty(diff),
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  );
+                }).toList(),
+                onChanged: (val) {
+                  if (val != null) setState(() => _difficulty = val);
+                },
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: DropdownButtonFormField<ActionCondition>(
+                isExpanded: true,
+                initialValue: _condition,
+                decoration: const InputDecoration(
+                  isDense: true,
+                  labelText: 'Conditions',
+                  border: OutlineInputBorder(),
+                ),
+                items: ActionCondition.values.map((cond) {
+                  return DropdownMenuItem(
+                    value: cond,
+                    child: Text(
+                      _formatCondition(cond),
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                  );
+                }).toList(),
+                onChanged: (val) {
+                  if (val != null) setState(() => _condition = val);
+                },
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            if (hasSpecialty)
+              Expanded(
+                flex: 2,
+                child: DropdownButtonFormField<SpecialtyMatch>(
+                  isExpanded: true,
+                  initialValue: _specialtyMatch,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    labelText: 'Specialty (${widget.skill!.specialisation})',
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: SpecialtyMatch.applies,
+                      child: Text(
+                        'Applies (+1)',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: SpecialtyMatch.doesNotApply,
+                      child: Text(
+                        'Does Not Apply (-1)',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                    ),
+                  ],
+                  onChanged: (val) {
+                    if (val != null) setState(() => _specialtyMatch = val);
+                  },
+                ),
+              ),
+            if (widget.skill == null)
+              Expanded(
+                flex: 2,
+                child: DropdownButtonFormField<String?>(
+                  isExpanded: true,
+                  initialValue: _secondAttribute,
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    labelText: '2nd Attribute (Double Check)',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text('None (Single Check, TN 12)',
+                          style: TextStyle(fontSize: 13)),
+                    ),
+                    ..._allAttributes.map(
+                      (attr) => DropdownMenuItem<String?>(
+                        value: attr,
+                        child: Text('$attr (Double Check, TN 18)',
+                            style: const TextStyle(fontSize: 13)),
+                      ),
+                    ),
+                  ],
+                  onChanged: (val) => setState(() => _secondAttribute = val),
+                ),
+              ),
+            if (hasSpecialty || widget.skill == null) const SizedBox(width: 10),
+            Expanded(
+              flex: 1,
+              child: TextField(
+                controller: _customModController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(signed: true),
+                decoration: const InputDecoration(
+                  isDense: true,
+                  labelText: 'GM / Other Mod',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (val) {
+                  setState(() {
+                    _customModifier = int.tryParse(val) ?? 0;
+                  });
+                },
+              ),
+            ),
+          ],
+        ),
+        if (availableEdge > 0) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Text(
+                'Burn Edge Before Roll (+2/pt):',
+                style: TextStyle(fontSize: 13),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: const Icon(Icons.remove_circle_outline, size: 20),
+                onPressed: _edgeBeforeRoll > 0
+                    ? () => setState(() => _edgeBeforeRoll--)
+                    : null,
+              ),
+              Text(
+                '$_edgeBeforeRoll',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              IconButton(
+                icon: const Icon(Icons.add_circle_outline, size: 20),
+                onPressed: _edgeBeforeRoll < availableEdge
+                    ? () => setState(() {
+                          _edgeBeforeRoll++;
+                          _edgeAfterRoll = 0;
+                        })
+                    : null,
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// 5 & 6. "You rolled:" label + buttons for every 2D6 value (2–12)
+  Widget _buildRollInputSection({required int availableEdge}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Text(
+              'You rolled:',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 90,
+              child: TextField(
+                controller: _rollController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  isDense: true,
+                  hintText: '2–12',
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (val) {
+                  if (val.isEmpty) {
+                    _setNaturalRoll(null);
+                    return;
+                  }
+                  final parsed = int.tryParse(val);
+                  if (parsed != null && parsed >= 2 && parsed <= 12) {
+                    setState(() => _naturalRoll = parsed);
+                  }
+                },
+              ),
+            ),
+            if (_naturalRoll != null) ...[
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: () {
+                  _rollController.clear();
+                  _setNaturalRoll(null);
+                },
+                child: const Text('Clear'),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: List.generate(11, (index) {
+            final int rollValue = index + 2; // 2 through 12
+            final bool isSelected = _naturalRoll == rollValue;
+            return SizedBox(
+              width: 42,
+              height: 36,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  backgroundColor: isSelected ? Colors.amber : null,
+                  foregroundColor: Colors.black87,
+                  side: BorderSide(
+                    color: isSelected ? Colors.black87 : Colors.black26,
+                    width: isSelected ? 1.5 : 1,
+                  ),
+                ),
+                onPressed: () => _setNaturalRoll(rollValue),
+                child: Text(
+                  '$rollValue',
+                  style: TextStyle(
+                    fontWeight:
+                        isSelected ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+        if (_naturalRoll == 12)
+          const Padding(
+            padding: EdgeInsets.only(top: 6.0),
+            child: Text(
+              'Natural 12! Stunning Success — roll an extra 1D6 (keep rolling on 6s) and add it to your result.',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Colors.deepOrange,
+              ),
+            ),
+          ),
+        if (_naturalRoll != null &&
+            _edgeBeforeRoll == 0 &&
+            availableEdge > 0) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Text(
+                'Burn Edge After Roll (+1/pt):',
+                style: TextStyle(fontSize: 13),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: const Icon(Icons.remove_circle_outline, size: 20),
+                onPressed: _edgeAfterRoll > 0
+                    ? () => setState(() => _edgeAfterRoll--)
+                    : null,
+              ),
+              Text(
+                '$_edgeAfterRoll',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              IconButton(
+                icon: const Icon(Icons.add_circle_outline, size: 20),
+                onPressed: _edgeAfterRoll < availableEdge
+                    ? () => setState(() => _edgeAfterRoll++)
+                    : null,
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildResultCard(ActionCheckResult result) {
+    final Color statusColor =
+        result.isSuccess ? Colors.green.shade800 : Colors.red.shade800;
+    final String marginText = result.isSuccess
+        ? 'SUCCESS (MoS +${result.margin})'
+        : 'FAILURE (MoF ${result.margin})';
+
+    return Card(
+      color: result.isSuccess ? Colors.green.shade50 : Colors.red.shade50,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: statusColor, width: 1.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              marginText,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: statusColor,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Modified Roll: ${result.modifiedRoll} vs TN ${result.targetNumber}',
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+            Text(
+              result.qualityLabel,
+              style: const TextStyle(fontSize: 13),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
