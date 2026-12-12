@@ -99,6 +99,43 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     _save();
   }
 
+  void setDefenderCover(
+    int personIndex, {
+    required String coverLevel,
+    String? barrierId,
+  }) {
+    if (personIndex < 0 || personIndex >= state.length) return;
+    final newState = [...state];
+    newState[personIndex].coverLevel = coverLevel;
+    newState[personIndex].activeBarrierId = barrierId;
+    state = newState;
+    _save();
+  }
+
+  void clearDefenderCover(int personIndex) {
+    if (personIndex < 0 || personIndex >= state.length) return;
+    final newState = [...state];
+    newState[personIndex].coverLevel = 'none';
+    newState[personIndex].activeBarrierId = null;
+    state = newState;
+    _save();
+  }
+
+  void consumeWeaponAmmo(int personIndex, int weaponIndex, int shotsUsed) {
+    if (personIndex < 0 || personIndex >= state.length) return;
+    final person = state[personIndex];
+    if (weaponIndex < 0 || weaponIndex >= person.weapons.length) return;
+    final weapon = person.weapons[weaponIndex];
+    if (weapon.shots == null) return;
+    final newState = [...state];
+    newState[personIndex].weapons[weaponIndex].shots = max(
+      0,
+      weapon.shots! - max(0, shotsUsed),
+    );
+    state = newState;
+    _save();
+  }
+
   void swap(int first, int second) {
     List<Person> newState = [...state];
     final temp = newState[first];

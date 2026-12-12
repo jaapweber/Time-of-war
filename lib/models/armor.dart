@@ -1,4 +1,6 @@
 class Armor {
+  late String id;
+  late String coverLevel;
   late String? name;
   late String? material;
   late int melee;
@@ -22,56 +24,65 @@ class Armor {
   late int? maxIntegrity;
   late int? armorIndex;
 
-  Armor(
-      {this.name,
-      this.material,
-      required this.melee,
-      required this.ballistic,
-      required this.energy,
-      required this.explosive,
-      this.mass,
-      this.notes,
-      this.head = false,
-      this.chest = false,
-      this.arms = false,
-      this.legs = false,
-      this.feet = false,
-      this.hands = false,
-      this.larm = false,
-      this.rarm = false,
-      this.lleg = false,
-      this.rleg = false,
-      this.type = 'Personal',
-      this.integrity,
-      this.maxIntegrity,
-      this.armorIndex});
+  Armor({
+    String? id,
+    this.coverLevel = 'moderate',
+    this.name,
+    this.material,
+    required this.melee,
+    required this.ballistic,
+    required this.energy,
+    required this.explosive,
+    this.mass,
+    this.notes,
+    this.head = false,
+    this.chest = false,
+    this.arms = false,
+    this.legs = false,
+    this.feet = false,
+    this.hands = false,
+    this.larm = false,
+    this.rarm = false,
+    this.lleg = false,
+    this.rleg = false,
+    this.type = 'Personal',
+    this.integrity,
+    this.maxIntegrity,
+    this.armorIndex,
+  }) : id = id ?? '';
 
   Map toJson() => {
-        'name': name,
-        'material': material,
-        'melee': melee,
-        'ballistic': ballistic,
-        'energy': energy,
-        'explosive': explosive,
-        'mass': mass,
-        'notes': notes,
-        'head': head,
-        'chest': chest,
-        'arms': arms,
-        'legs': legs,
-        'feet': feet,
-        'hands': hands,
-        'larm': larm,
-        'rarm': rarm,
-        'lleg': lleg,
-        'rleg': rleg,
-        'type': type,
-        'integrity': integrity,
-        'maxIntegrity': maxIntegrity,
-        'armorIndex': armorIndex,
-      };
+    'id': id,
+    'coverLevel': coverLevel,
+    'name': name,
+    'material': material,
+    'melee': melee,
+    'ballistic': ballistic,
+    'energy': energy,
+    'explosive': explosive,
+    'mass': mass,
+    'notes': notes,
+    'head': head,
+    'chest': chest,
+    'arms': arms,
+    'legs': legs,
+    'feet': feet,
+    'hands': hands,
+    'larm': larm,
+    'rarm': rarm,
+    'lleg': lleg,
+    'rleg': rleg,
+    'type': type,
+    'integrity': integrity,
+    'maxIntegrity': maxIntegrity,
+    'armorIndex': armorIndex,
+  };
 
   Armor.fromJson(Map<String, dynamic> json) {
+    id = json['id'] is String ? json['id'] as String : '';
+    coverLevel = json['coverLevel'] is String
+        ? json['coverLevel'] as String
+        : 'moderate';
     name = json['name'];
     material = json['material'];
     melee = json['melee'];
@@ -160,12 +171,13 @@ class BattleArmor {
   }
 }
 
-List<Armor> createBattleArmorLocations(
-    {required int integrity,
-    required melee,
-    required bal,
-    required energy,
-    required explosive}) {
+List<Armor> createBattleArmorLocations({
+  required int integrity,
+  required melee,
+  required bal,
+  required energy,
+  required explosive,
+}) {
   Armor head = Armor(
     name: 'Head',
     melee: melee,
@@ -179,62 +191,67 @@ List<Armor> createBattleArmorLocations(
   );
 
   Armor leftarm = Armor(
-      name: 'Left arm',
-      melee: melee,
-      ballistic: bal,
-      energy: energy,
-      explosive: explosive,
-      type: 'Battle Armor',
-      integrity: integrity,
-      maxIntegrity: integrity,
-      larm: true);
+    name: 'Left arm',
+    melee: melee,
+    ballistic: bal,
+    energy: energy,
+    explosive: explosive,
+    type: 'Battle Armor',
+    integrity: integrity,
+    maxIntegrity: integrity,
+    larm: true,
+  );
 
   Armor rightarm = Armor(
-      name: 'Right arm',
-      melee: melee,
-      ballistic: bal,
-      energy: energy,
-      explosive: explosive,
-      type: 'Battle Armor',
-      integrity: integrity,
-      maxIntegrity: integrity,
-      rarm: true);
+    name: 'Right arm',
+    melee: melee,
+    ballistic: bal,
+    energy: energy,
+    explosive: explosive,
+    type: 'Battle Armor',
+    integrity: integrity,
+    maxIntegrity: integrity,
+    rarm: true,
+  );
 
   Armor leftleg = Armor(
-      name: 'Left leg',
-      melee: melee,
-      ballistic: bal,
-      energy: energy,
-      explosive: explosive,
-      type: 'Battle Armor',
-      integrity: integrity,
-      maxIntegrity: integrity,
-      lleg: true);
+    name: 'Left leg',
+    melee: melee,
+    ballistic: bal,
+    energy: energy,
+    explosive: explosive,
+    type: 'Battle Armor',
+    integrity: integrity,
+    maxIntegrity: integrity,
+    lleg: true,
+  );
 
   Armor rightleg = Armor(
-      name: 'Right leg',
-      melee: melee,
-      ballistic: bal,
-      energy: energy,
-      explosive: explosive,
-      type: 'Battle Armor',
-      integrity: integrity,
-      maxIntegrity: integrity,
-      rleg: true);
+    name: 'Right leg',
+    melee: melee,
+    ballistic: bal,
+    energy: energy,
+    explosive: explosive,
+    type: 'Battle Armor',
+    integrity: integrity,
+    maxIntegrity: integrity,
+    rleg: true,
+  );
 
   Armor chest = Armor(
-      name: 'Chest',
-      melee: melee,
-      ballistic: bal,
-      energy: energy,
-      explosive: explosive,
-      type: 'Battle Armor',
-      integrity: integrity,
-      maxIntegrity: integrity,
-      chest: true);
+    name: 'Chest',
+    melee: melee,
+    ballistic: bal,
+    energy: energy,
+    explosive: explosive,
+    type: 'Battle Armor',
+    integrity: integrity,
+    maxIntegrity: integrity,
+    chest: true,
+  );
 
   return [head, chest, leftarm, leftleg, rightarm, rightleg];
-/*
+  /*
   0 = head, 
   1 = chest, 
   2= leftarm, 

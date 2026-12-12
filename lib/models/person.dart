@@ -35,6 +35,8 @@ class Person {
   HandedNess? handedNess;
   List<bool>? meleeState;
   bool isNPC;
+  String? activeBarrierId;
+  String coverLevel;
 
   Person({
     required this.id,
@@ -51,6 +53,8 @@ class Person {
     this.handedNess = HandedNess.right,
     this.meleeState,
     required this.isNPC,
+    this.activeBarrierId,
+    this.coverLevel = 'none',
   });
 
   int findSkillIndex(String skillName) {
@@ -84,6 +88,8 @@ class Person {
       'traits': traits,
       'handedNess': handedNess?.name,
       'isNPC': isNPC,
+      'activeBarrierId': activeBarrierId,
+      'coverLevel': coverLevel,
     };
   }
 
@@ -152,6 +158,10 @@ class Person {
       traits: traits,
       handedNess: handedNess,
       isNPC: isNPC,
+      activeBarrierId: json['activeBarrierId'] as String?,
+      coverLevel: json['coverLevel'] is String
+          ? json['coverLevel'] as String
+          : 'none',
     );
   }
 }

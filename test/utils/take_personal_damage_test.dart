@@ -51,46 +51,52 @@ void main() {
 
     for (final damageType in ['M', 'B', 'E', 'X']) {
       test(
-        'degrades all armor ratings including melee when absorbed $damageType damage >= 5',
+        'applies personal armor degradation rule for $damageType damage >= 5',
         () {
           final result = damagePersonalArmor(
             createArmor(type: 'Personal'),
-            createDamage(
-              armorPiercing: 2,
-              damage: 7,
-              damageType: damageType,
-            ),
+            createDamage(armorPiercing: 2, damage: 7, damageType: damageType),
           );
           final armor = result[0] as Armor;
           final remainingDamage = result[1] as Damage;
 
           expect(remainingDamage.damage, 5);
-          expect(armor.melee, 3);
-          expect(armor.ballistic, 3);
-          expect(armor.energy, 3);
-          expect(armor.explosive, 3);
+          if (damageType == 'B') {
+            expect(armor.melee, 3);
+            expect(armor.ballistic, 3);
+            expect(armor.energy, 3);
+            expect(armor.explosive, 3);
+          } else {
+            expect(armor.melee, 4);
+            expect(armor.ballistic, 4);
+            expect(armor.energy, 4);
+            expect(armor.explosive, 4);
+          }
         },
       );
 
       test(
-        'degrades all armor ratings including melee when penetrating $damageType damage >= 5',
+        'applies penetration degradation rule for $damageType damage >= 5',
         () {
           final result = damagePersonalArmor(
             createArmor(type: 'Personal'),
-            createDamage(
-              armorPiercing: 4,
-              damage: 5,
-              damageType: damageType,
-            ),
+            createDamage(armorPiercing: 4, damage: 5, damageType: damageType),
           );
           final armor = result[0] as Armor;
           final remainingDamage = result[1] as Damage;
 
           expect(remainingDamage.damage, 5);
-          expect(armor.melee, 3);
-          expect(armor.ballistic, 3);
-          expect(armor.energy, 3);
-          expect(armor.explosive, 3);
+          if (damageType == 'B') {
+            expect(armor.melee, 3);
+            expect(armor.ballistic, 3);
+            expect(armor.energy, 3);
+            expect(armor.explosive, 3);
+          } else {
+            expect(armor.melee, 4);
+            expect(armor.ballistic, 4);
+            expect(armor.energy, 4);
+            expect(armor.explosive, 4);
+          }
         },
       );
     }
@@ -107,14 +113,14 @@ void main() {
 
       final result = damagePersonalArmor(
         armorInput,
-        createDamage(armorPiercing: 1, damage: 5, damageType: 'M'),
+        createDamage(armorPiercing: 1, damage: 7, damageType: 'B'),
       );
       final armor = result[0] as Armor;
 
       expect(armor.melee, 0);
-      expect(armor.ballistic, 0);
-      expect(armor.energy, 0);
-      expect(armor.explosive, 0);
+      expect(armor.ballistic, 2);
+      expect(armor.energy, 2);
+      expect(armor.explosive, 2);
     });
   });
 
@@ -127,7 +133,7 @@ void main() {
       final armor = result[0] as Armor;
       final remainingDamage = result[1] as Damage;
 
-      expect(armor.integrity, 6);
+      expect(armor.integrity, 8);
       expect(remainingDamage.damage, 4);
       expect(remainingDamage.armorPiercing, 0);
     });

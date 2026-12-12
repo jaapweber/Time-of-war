@@ -51,10 +51,14 @@ class SkillRollResult {
 class RangedToHitResult {
   final int totalModifier;
   final int targetNumber;
+  final int coverModifierApplied;
+  final bool isCoverHit;
 
   const RangedToHitResult({
     required this.totalModifier,
     required this.targetNumber,
+    this.coverModifierApplied = 0,
+    this.isCoverHit = false,
   });
 }
 
@@ -72,6 +76,36 @@ class MeleeToHitResult {
 
 class CombatCalculator {
   const CombatCalculator._();
+
+  static int effectiveArmorPiercing({
+    required int armorPiercing,
+    required int range,
+    required int? weaponRangeLong,
+    required String? weaponNotes,
+  }) {
+    if (weaponRangeLong != null &&
+        range > weaponRangeLong &&
+        !(weaponNotes ?? '').toLowerCase().contains('gyrojet')) {
+      return armorPiercing - 1 < 0 ? 0 : armorPiercing - 1;
+    }
+    return armorPiercing;
+  }
+
+  static RangedToHitResult evaluateRangedRoll({
+    required RangedToHitResult result,
+    required int naturalRoll,
+  }) {
+    final modifiedRoll = naturalRoll + result.totalModifier;
+    final isCoverHit =
+        modifiedRoll < result.targetNumber &&
+        modifiedRoll - result.coverModifierApplied >= result.targetNumber;
+    return RangedToHitResult(
+      totalModifier: result.totalModifier,
+      targetNumber: result.targetNumber,
+      coverModifierApplied: result.coverModifierApplied,
+      isCoverHit: isCoverHit,
+    );
+  }
 
   static const Map<String, List<String>> _adjacentLocations = {
     'Head': ['Chest'],
@@ -154,8 +188,11 @@ class CombatCalculator {
       return armorBarForDamageType(piece, damageType);
     }
 
-    final layers = protectionForLocation(person, location, battleArmor: false)
-        .where((armor) => armor.type != 'Barrier');
+    final layers = protectionForLocation(
+      person,
+      location,
+      battleArmor: false,
+    ).where((armor) => armor.type != 'Barrier');
     var totalBar = 0;
     for (final armor in layers) {
       totalBar += armorBarForDamageType(armor, damageType);
@@ -205,14 +242,15 @@ class CombatCalculator {
     List<Armor>? currentProtection,
   }) {
     final useBattleArmor = battleArmor && person.battleArmor != null;
-    final barriers = (currentProtection ??
-            protectionForLocation(
-              person,
-              struckLocation,
-              battleArmor: useBattleArmor,
-            ))
-        .where((armor) => armor.type == 'Barrier')
-        .toList();
+    final barriers =
+        (currentProtection ??
+                protectionForLocation(
+                  person,
+                  struckLocation,
+                  battleArmor: useBattleArmor,
+                ))
+            .where((armor) => armor.type == 'Barrier')
+            .toList();
 
     final targetLocation = weakestSplashLocation(
       person,
@@ -664,6 +702,8 @@ class CombatCalculator {
     required int defenderTN,
     required int skillModifiers,
     required int carefulAim,
+    String losMode = 'direct',
+    int customModifier = 0,
   }) {
     if (selectedWeaponIndex < 0 ||
         selectedWeaponIndex >= attacker.weapons.length) {
@@ -684,9 +724,33 @@ class CombatCalculator {
     }
 
     final blast = weapon.damageEffect == 'A' ? 2 : 0;
-    final coverMod = coverModifier(defenderCover);
-    final lineMod = lineOfFire ? -1 : 0;
-    final aimedMod = aimed ? aimedShotModifier(hitLocation) : 0;
+    var coverMod = coverModifier(defenderCover);
+    var losMod = 0;
+    var aimedAllowed = true;
+    switch (losMode) {
+      case 'blind':
+        coverMod = 0;
+        losMod = -4;
+        aimedAllowed = false;
+        break;
+      case 'indirect_spotter':
+        losMod = -2;
+        aimedAllowed = false;
+        break;
+      case 'indirect_no_spotter':
+        losMod = -4;
+        aimedAllowed = false;
+        break;
+      case 'direct':
+      default:
+        losMod = 0;
+    }
+    final fireModeNormalized = fireMode == 'Select Mode' ? 'Single' : fireMode;
+    if (fireModeNormalized == 'Burst' || fireModeNormalized == 'Suppression') {
+      aimedAllowed = false;
+    }
+    final lineMod = losMode == 'direct' && lineOfFire ? -1 : 0;
+    final aimedMod = aimed && aimedAllowed ? aimedShotModifier(hitLocation) : 0;
 
     final offhandMod =
         (offhand && attacker.handedNess != HandedNess.ambidextrous) ? -1 : 0;
@@ -699,12 +763,12 @@ class CombatCalculator {
     final fatigueMod = fatigueModifier(attacker);
 
     var burstMod = 0;
-    if (fireMode == 'Burst') {
-      burstMod = weapon.recoil ?? -1000;
-    } else if (fireMode == 'Controlled') {
+    if (fireModeNormalized == 'Burst') {
+      burstMod = weapon.recoil ?? 0;
+    } else if (fireModeNormalized == 'Controlled') {
       burstMod = -1;
-    } else if (fireMode == 'Suppression') {
-      burstMod = weapon.recoil == null ? -1000 : -6 + shotsPerMeter + weapon.recoil!;
+    } else if (fireModeNormalized == 'Suppression') {
+      burstMod = -6 + shotsPerMeter + (weapon.recoil ?? 0);
     }
 
     final skillResult = weaponSkillRoll(attacker, selectedWeaponIndex);
@@ -727,11 +791,14 @@ class CombatCalculator {
         fromBehindMod +
         handArmMod +
         blast +
-        burstMod;
+        burstMod +
+        losMod +
+        customModifier;
 
     return RangedToHitResult(
       totalModifier: total,
       targetNumber: skillResult.targetNumber,
+      coverModifierApplied: coverMod,
     );
   }
 

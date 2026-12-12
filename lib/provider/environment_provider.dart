@@ -9,10 +9,10 @@ import '../models/armor.dart';
 
 class EnvironmentNotifier extends StateNotifier<List<Armor>> {
   EnvironmentNotifier()
-  : super([
-       //   Armor(melee: 5, ballistic: 5, energy: 5, explosive: 5, name: 'Barrier', type: 'Barrier'),
-        ]); // Initiele functie
-/*
+    : super([
+        //   Armor(melee: 5, ballistic: 5, energy: 5, explosive: 5, name: 'Barrier', type: 'Barrier'),
+      ]); // Initiele functie
+  /*
   swap(int first, int second) {
     List<Person> newState = [...state];
 
@@ -108,6 +108,25 @@ class EnvironmentNotifier extends StateNotifier<List<Armor>> {
     //print('Armor added');
   }
 
+  void damageBarrier(String barrierId, int integrityLoss) {
+    final index = state.indexWhere((barrier) => barrier.id == barrierId);
+    if (index == -1) return;
+    final current = state[index].integrity ?? 0;
+    final next = (current - integrityLoss).clamp(0, 1 << 30).toInt();
+    state = [...state]..[index].integrity = next;
+  }
+
+  void setBarrierIntegrity(String barrierId, int newIntegrity) {
+    final index = state.indexWhere((barrier) => barrier.id == barrierId);
+    if (index == -1) return;
+    state = [...state]
+      ..[index].integrity = newIntegrity.clamp(0, 1 << 30).toInt();
+  }
+
+  void removeBarrierById(String barrierId) {
+    state = state.where((barrier) => barrier.id != barrierId).toList();
+  }
+
   void updateBarrier(int armorIndex, newIntegrity) {
     List<Armor> newState = [...state];
     if (newState[armorIndex].type == 'Barrier') {
@@ -127,7 +146,7 @@ class EnvironmentNotifier extends StateNotifier<List<Armor>> {
     return;
     //print('Armor removed');
   }
-/*
+  /*
   void damagePerson(int damage, int personIndex, bool noFatigue) {
     List<Person> newState = [...state];
     int hp = newState[personIndex].condition.hitPoints;
@@ -773,5 +792,5 @@ class EnvironmentNotifier extends StateNotifier<List<Armor>> {
 
 final EnvironmentNotifierProvider =
     StateNotifierProvider<EnvironmentNotifier, List<Armor>>((ref) {
-  return EnvironmentNotifier();
-});
+      return EnvironmentNotifier();
+    });

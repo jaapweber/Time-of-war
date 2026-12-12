@@ -43,6 +43,20 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
       return [protection, damage];
     } //Barrier destroyed
 
+    final barrierBar = protection.ballistic;
+    int integrityLoss;
+    if (barrierBar <= 1) {
+      integrityLoss = damage.damage > 0 ? damage.damage : 0;
+    } else {
+      integrityLoss = (damage.damage / barrierBar).round();
+    }
+    if (damage.armorPiercing >= barrierBar && damage.damage > 0) {
+      integrityLoss = integrityLoss < 1 ? 1 : integrityLoss;
+    }
+    if (integrityLoss > 0) {
+      protection.integrity = max(protection.integrity! - integrityLoss, 0);
+    }
+
     if (damage.armorPiercing < protection.ballistic) {
       // Barrier absorbs damage
       int newDamage = max(
@@ -55,17 +69,15 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
       );
       damage.damage = newDamage;
       damage.armorPiercing = newAP;
-      protection.integrity = max(protection.integrity! - newDamage, 0);
+      if (protection.integrity! <= 0) {
+        protection.integrity = 0;
+      }
       // Degrade barrier integrity
 
       return [protection, damage];
     }
     if (damage.armorPiercing >= protection.ballistic) {
       // -> Damage flies through barrier (full damage)
-      protection.integrity = max(
-        protection.integrity! - damage.damage,
-        0,
-      ); // degrade barrier integrity
       return [protection, damage];
     }
   }
@@ -118,38 +130,32 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
     // AP minder dan BAR --> damage en AP verlagen met mate van superioriteit BAR.
     newDamage = max((damage.damage + damage.armorPiercing) - bar, 0);
     newAP = max(damage.armorPiercing + damage.armorPiercing - bar, 0);
-    (newDamage >= 5)
-        ? {
-            protection.ballistic = max(protection.ballistic - 1, 0),
-            protection.explosive = max(protection.explosive - 1, 0),
-            protection.energy = max(protection.energy - 1, 0),
-            protection.melee = max(protection.melee - 1, 0),
-          }
-        : {};
+    final isStandardDamage = damage.damageType == 'B';
+    final isSubduingDamage = (damage.damageEffect ?? '').toUpperCase().contains(
+      'D',
+    );
+    if (isStandardDamage && !isSubduingDamage && newDamage >= 5) {
+      protection.melee = max(protection.melee - 1, 0);
+      protection.ballistic = max(protection.ballistic - 1, 0);
+      protection.explosive = max(protection.explosive - 1, 0);
+      protection.energy = max(protection.energy - 1, 0);
+    }
     damage.armorPiercing = newAP;
     damage.damage = newDamage;
     return [protection, damage];
   }
   if (damage.armorPiercing >= bar) {
     // -> Full damage on next layer
-    (damage.damage >= 5) // check for armor degridation
-        ? {
-            protection.ballistic = max(protection.ballistic - 1, 0),
-            protection.explosive = max(protection.explosive - 1, 0),
-            protection.energy = max(protection.energy - 1, 0),
-            protection.melee = max(protection.melee - 1, 0),
-            if (protection.ballistic == 0 ||
-                protection.explosive == 0 ||
-                protection.energy == 0 ||
-                protection.melee == 0) // Armor destoryed
-              {
-                protection.ballistic = 0,
-                protection.explosive = 0,
-                protection.energy = 0,
-                protection.melee = 0,
-              },
-          }
-        : {}; // no armor degridation
+    final isStandardDamage = damage.damageType == 'B';
+    final isSubduingDamage = (damage.damageEffect ?? '').toUpperCase().contains(
+      'D',
+    );
+    if (isStandardDamage && !isSubduingDamage && damage.damage >= 5) {
+      protection.melee = max(protection.melee - 1, 0);
+      protection.ballistic = max(protection.ballistic - 1, 0);
+      protection.explosive = max(protection.explosive - 1, 0);
+      protection.energy = max(protection.energy - 1, 0);
+    }
     return [protection, damage];
   }
   return [protection, damage];

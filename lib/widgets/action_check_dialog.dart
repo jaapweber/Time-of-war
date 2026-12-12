@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
@@ -196,8 +196,8 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
           ),
         ],
       ),
-      content: SizedBox(
-        width: 560,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560, minWidth: 320),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -317,7 +317,6 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Expanded(
                   child: Text(
@@ -345,33 +344,33 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                         style: TextStyle(fontSize: 12, color: Colors.black54),
                       ),
                     )
-                  : ListView.builder(
-                      itemCount: entries.length,
-                      itemBuilder: (context, index) {
-                        final entry = entries[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 1.5),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  entry.key,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12),
+                  : SingleChildScrollView(
+                      child: Column(
+                        children: entries.map((entry) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 1.5),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    entry.key,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                _formatSigned(entry.value),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                Text(
+                                  _formatSigned(entry.value),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
                     ),
             ),
           ],
@@ -392,7 +391,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
             Expanded(
               child: DropdownButtonFormField<ActionDifficulty>(
                 isExpanded: true,
-                initialValue: _difficulty,
+                value: _difficulty,
                 decoration: const InputDecoration(
                   isDense: true,
                   labelText: 'Difficulty',
@@ -416,7 +415,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
             Expanded(
               child: DropdownButtonFormField<ActionCondition>(
                 isExpanded: true,
-                initialValue: _condition,
+                value: _condition,
                 decoration: const InputDecoration(
                   isDense: true,
                   labelText: 'Conditions',
@@ -446,7 +445,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                 flex: 2,
                 child: DropdownButtonFormField<SpecialtyMatch>(
                   isExpanded: true,
-                  initialValue: _specialtyMatch,
+                  value: _specialtyMatch,
                   decoration: InputDecoration(
                     isDense: true,
                     labelText: 'Specialty (${widget.skill!.specialisation})',
@@ -478,7 +477,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                 flex: 2,
                 child: DropdownButtonFormField<String?>(
                   isExpanded: true,
-                  initialValue: _secondAttribute,
+                  value: _secondAttribute,
                   decoration: const InputDecoration(
                     isDense: true,
                     labelText: '2nd Attribute (Double Check)',
