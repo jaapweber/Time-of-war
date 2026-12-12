@@ -16,11 +16,8 @@ class Fatigue extends ConsumerWidget {
     var wilIndex = person.attributes.indexWhere(
       (element) => element.statName == "WIL",
     );
-    int fatigue;
+    final int fatigue = person.condition.fatigue;
     int max = person.attributes[wilIndex].statValue * 2;
-    (person.condition.fatigue != null
-        ? fatigue = person.condition.fatigue
-        : fatigue = 0);
 
     if (fatigue == 0) {
       return Row(
@@ -241,12 +238,9 @@ class Health extends ConsumerWidget {
     var bodIndex = person.attributes.indexWhere(
       (element) => element.statName == "BOD",
     );
-    int damage;
-    (person.condition.damageReceived != null)
-        ? (person.condition.damageReceived >= 0)
-              ? damage = person.condition.damageReceived
-              : damage = 0
-        : damage = 0;
+    final int damage = (person.condition.damageReceived >= 0)
+        ? person.condition.damageReceived
+        : 0;
 
     int hitPoints = person.attributes[bodIndex].statValue * 2;
     int mark25 = (hitPoints / 4).ceil();

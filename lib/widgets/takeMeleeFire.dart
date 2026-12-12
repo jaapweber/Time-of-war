@@ -14,15 +14,15 @@ import 'armorsList.dart';
 
 class TakeMeleeFire extends ConsumerStatefulWidget {
   final int personIndex;
-  Damage totalDamage;
+  final Damage totalDamage;
   final Function(List<Armor>) function;
   final String dropDownValue;
-  String? fireMode;
-  int? shotsFired;
+  final String? fireMode;
+  final int? shotsFired;
 
-  List<Armor> protection;
+  final List<Armor> protection;
 
-  TakeMeleeFire({
+  const TakeMeleeFire({
     required this.personIndex,
     required this.totalDamage,
     required this.function,
@@ -35,15 +35,30 @@ class TakeMeleeFire extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<TakeMeleeFire> createState() => _TakeMeleeFireState();
-  int tacDamage = 0;
 }
 
 class _TakeMeleeFireState extends ConsumerState<TakeMeleeFire> {
+  int tacDamage = 0;
+  late List<Armor> protection;
+
+  @override
+  void initState() {
+    super.initState();
+    protection = widget.protection;
+  }
+
+  @override
+  void didUpdateWidget(covariant TakeMeleeFire oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.protection != widget.protection) {
+      protection = widget.protection;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     String dropDownValue = widget.dropDownValue;
     //'Location';
-    List<Armor> protection = widget.protection;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,7 +128,6 @@ class _TakeMeleeFireState extends ConsumerState<TakeMeleeFire> {
     int newDamage = 0;
     var v = widget.dropDownValue;
 
-    int? newPenalty;
     String result = '';
     bool shatteredLA;
     bool shatteredRA;
@@ -604,12 +618,12 @@ Shattered Limb Character cannot use the affected limb (check for bleeding)*
     Damage damage,
   ) {
     int bar = 0;
-    (damage.damageType == 'B') ? bar = widget.protection[0].ballistic : {};
-    (damage.damageType == 'X') ? bar = widget.protection[0].explosive : {};
-    (damage.damageType == 'M') ? bar = widget.protection[0].melee : {};
-    (damage.damageType == 'E') ? bar = widget.protection[0].energy : {};
+    (damage.damageType == 'B') ? bar = protection[0].ballistic : {};
+    (damage.damageType == 'X') ? bar = protection[0].explosive : {};
+    (damage.damageType == 'M') ? bar = protection[0].melee : {};
+    (damage.damageType == 'E') ? bar = protection[0].energy : {};
 
-    var type = widget.protection[0].type;
+    var type = protection[0].type;
     int newDamage;
     int newAP;
     int index;
@@ -628,7 +642,7 @@ Shattered Limb Character cannot use the affected limb (check for bleeding)*
     damage.damage = damage.damage + mosDamage;
     // Personal Armor
     if (type == 'Personal') {
-      index = widget.protection[0].armorIndex!;
+      index = protection[0].armorIndex!;
       if (damage.armorPiercing < bar) {
         // AP minder dan BAR
         newDamage = max((damage.damage + damage.armorPiercing) - bar, 0);
@@ -660,18 +674,18 @@ Shattered Limb Character cannot use the affected limb (check for bleeding)*
     }
 
     if (type == 'Barrier') {
-      index = widget.protection[0].armorIndex!;
+      index = protection[0].armorIndex!;
 
       if (ref
               .read(personsNotifierProvider)[widget.personIndex]
               .armor[index]
               .integrity ==
           0) {
-        int index = widget.protection[0].armorIndex!;
+        int index = protection[0].armorIndex!;
         ref
             .read(personsNotifierProvider.notifier)
             .removeBarrier(personIndex, index);
-        widget.protection = LowerArmorIndex(widget.protection);
+        protection = LowerArmorIndex(protection);
 
         return;
       } //Barrier destroyed
@@ -693,7 +707,7 @@ Shattered Limb Character cannot use the affected limb (check for bleeding)*
                 ref
                     .read(personsNotifierProvider.notifier)
                     .removeBarrier(personIndex, index),
-                widget.protection = LowerArmorIndex(widget.protection),
+                protection = LowerArmorIndex(protection),
               }
             : ref
                   .read(personsNotifierProvider.notifier)
@@ -709,11 +723,10 @@ Shattered Limb Character cannot use the affected limb (check for bleeding)*
         // -> Damage flies through barrier (full damage)
         int newIntegrity = max(
           ref
-                      .read(personsNotifierProvider)[widget.personIndex]
-                      .armor[index]
-                      .integrity! -
-                  damage.damage
-              as int,
+                  .read(personsNotifierProvider)[widget.personIndex]
+                  .armor[index]
+                  .integrity! -
+              damage.damage,
           0,
         ); // degrade barrier integrity
         (newIntegrity == 0)
@@ -721,7 +734,7 @@ Shattered Limb Character cannot use the affected limb (check for bleeding)*
                 ref
                     .read(personsNotifierProvider.notifier)
                     .removeBarrier(personIndex, index),
-                widget.protection = LowerArmorIndex(widget.protection),
+                protection = LowerArmorIndex(protection),
               }
             : ref
                   .read(personsNotifierProvider.notifier)
@@ -735,36 +748,36 @@ Shattered Limb Character cannot use the affected limb (check for bleeding)*
     }
     // else
     if (type == 'Battle Armor') {
-      if (widget.protection[0].integrity == 0 ||
-          widget.protection[0].integrity == null) {
+      if (protection[0].integrity == 0 ||
+          protection[0].integrity == null) {
         modifyDamageForLocation(widget.personIndex, damage.damage);
         ref
             .read(personsNotifierProvider.notifier)
             .damagePerson(widget.totalDamage.damage, widget.personIndex, false);
-        widget.function(widget.protection);
+        widget.function(protection);
       } //No Armor on location --> Do normal personal damage
 
-      if (widget.protection[0].integrity! > 0) {
+      if (protection[0].integrity! > 0) {
         // Barrier absorbs damage
         (widget.totalDamage.armorPiercing >= bar)
-            ? widget.tacDamage = (damage.damage / bar).round()
-            : widget.tacDamage = max(
+            ? tacDamage = (damage.damage / bar).round()
+            : tacDamage = max(
                 ((damage.damage + widget.totalDamage.armorPiercing - bar) / bar)
                     .round(),
                 0,
               );
 
-        if (widget.protection[0].integrity! - widget.tacDamage > 0) {
+        if (protection[0].integrity! - tacDamage > 0) {
           // Location still sound
           ref
               .read(personsNotifierProvider.notifier)
               .damageArmor(
                 widget.personIndex,
                 widget.dropDownValue,
-                widget.tacDamage,
+                tacDamage,
               );
-          if (widget.tacDamage > 1) {
-            modifyDamageForLocation(widget.personIndex, widget.tacDamage - 1);
+          if (tacDamage > 1) {
+            modifyDamageForLocation(widget.personIndex, tacDamage - 1);
             ref
                 .read(personsNotifierProvider.notifier)
                 .damagePerson(
@@ -773,14 +786,14 @@ Shattered Limb Character cannot use the affected limb (check for bleeding)*
                   false,
                 );
           }
-          widget.function(widget.protection);
+          widget.function(protection);
         }
-        if (widget.protection[0].integrity! - widget.tacDamage <= 0) {
+        if (protection[0].integrity! - tacDamage <= 0) {
           // location will be detroyed
           modifyDamageForLocation(
             widget.personIndex, // apply integrity -1 + remaining tacdamage * 6 to person
-            (widget.protection[0].integrity! - 1) +
-                ((widget.tacDamage - widget.protection[0].integrity!) * 6),
+            (protection[0].integrity! - 1) +
+                ((tacDamage - protection[0].integrity!) * 6),
           );
           ref
               .read(personsNotifierProvider.notifier)
@@ -796,10 +809,10 @@ Shattered Limb Character cannot use the affected limb (check for bleeding)*
                 // destroy integrity of location
                 widget.personIndex,
                 widget.dropDownValue,
-                widget.protection[0].integrity!,
+                protection[0].integrity!,
               ); // damage
 
-          widget.function(widget.protection);
+          widget.function(protection);
         }
       }
 

@@ -60,9 +60,7 @@ class _addTraitState extends State<addTrait> {
               itemBuilder: (context, index) {
                 final trait = widget.myList[index];
                 return ListTile(
-                  title: (trait.traitName != null)
-                      ? Text(trait.traitName)
-                      : const Text(""),
+                  title: Text(trait.traitName),
                   trailing: (trait.traitValue != null)
                       ? Text(trait.traitValue.toString())
                       : const Text(""),

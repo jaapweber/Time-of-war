@@ -9,10 +9,10 @@ import '../models/traits.dart';
 import 'myCard.dart';
 
 class TraitsList extends ConsumerWidget {
-  List<Trait> traits;
-  int personIndex;
+  final List<Trait> traits;
+  final int personIndex;
 
-  TraitsList({super.key, required this.traits, required this.personIndex});
+  const TraitsList({super.key, required this.traits, required this.personIndex});
 
   Widget showTrait(index) {
     String text;
@@ -59,11 +59,11 @@ class TraitsList extends ConsumerWidget {
 }
 
 class TraitsListEdit extends ConsumerStatefulWidget {
-  List<Trait> traits;
-  int personIndex;
+  final List<Trait> traits;
+  final int personIndex;
   final Function onTraitChanged;
 
-  TraitsListEdit({
+  const TraitsListEdit({
     super.key,
     required this.traits,
     required this.personIndex,

@@ -16,9 +16,9 @@ class armorsList extends ConsumerStatefulWidget {
   final Function onArmorChanged;
 
   //int personIndex;
-  String title;
+  final String title;
 
-  armorsList({
+  const armorsList({
     super.key,
     required this.armor,
     required this.title,

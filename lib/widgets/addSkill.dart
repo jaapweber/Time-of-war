@@ -64,9 +64,7 @@ class _addSkillState extends State<addSkill> {
               itemBuilder: (context, index) {
                 final skill = widget.myList[index];
                 return ListTile(
-                  title: (skill.skillName != null)
-                      ? Text(skill.skillName)
-                      : const Text(""),
+                  title: Text(skill.skillName),
                   onTap: () {
                     setState(() {
                       selectedSkill = skill;

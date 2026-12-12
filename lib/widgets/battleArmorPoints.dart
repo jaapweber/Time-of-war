@@ -8,12 +8,12 @@ import '../utils/columnBuilder.dart';
 import '../utils/createChoices.dart';
 
 class BattleArmorPoints extends ConsumerWidget {
-  int? damagePoints;
-  int? integrityPoints;
-  String? location;
-  int personIndex;
+  final int? damagePoints;
+  final int? integrityPoints;
+  final String? location;
+  final int personIndex;
 
-  BattleArmorPoints({
+  const BattleArmorPoints({
     required this.damagePoints,
     required this.integrityPoints,
     required this.location,

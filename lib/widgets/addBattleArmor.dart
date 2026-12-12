@@ -4,8 +4,7 @@ import '../models/armor.dart';
 import '../data/armor.dart';
 
 class addBattleArmor extends StatefulWidget {
-  addBattleArmor({super.key, required this.onAddArmor});
-  List<BattleArmor> myList = listOfBattleArmor;
+  const addBattleArmor({super.key, required this.onAddArmor});
 
   final Function onAddArmor;
 
@@ -15,6 +14,7 @@ class addBattleArmor extends StatefulWidget {
 
 class _addBattleArmorState extends State<addBattleArmor> {
   final queryController = TextEditingController();
+  List<BattleArmor> myList = listOfBattleArmor;
 
   @override
   Widget build(BuildContext context) {
@@ -40,9 +40,9 @@ class _addBattleArmorState extends State<addBattleArmor> {
           ),
           Expanded(
             child: ListView.builder(
-              itemCount: widget.myList.length,
+              itemCount: myList.length,
               itemBuilder: (context, index) {
-                final armor = widget.myList[index];
+                final armor = myList[index];
                 return ListTile(
                   title: (armor.name != null)
                       ? Text(armor.name!)
@@ -84,7 +84,7 @@ class _addBattleArmorState extends State<addBattleArmor> {
     }).toList();
 
     setState(() {
-      widget.myList = filter;
+      myList = filter;
     });
   }
 }

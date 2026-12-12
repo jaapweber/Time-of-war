@@ -20,10 +20,6 @@ class DropdownWeapon extends StatelessWidget {
     var selectedValue = person.id;
 
     if (weapons.isNotEmpty) {
-      List weaponItems = List.generate(
-        weapons.length,
-        (index) => weapons[index].weaponName,
-      );
       loadout = person.weapons; // as List;
     }
 

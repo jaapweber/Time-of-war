@@ -29,26 +29,25 @@ int rangeModifier(int range, Weapon weapon) // needs range! and ranges!
 {
   int newHitModifier;
   int short = weapon.rangeShort;
-  int medium = weapon.rangeMedium!;
-  int long = weapon.rangeLong!;
-  int exterme = weapon.rangeExtreme!;
+  int? medium = weapon.rangeMedium;
+  int? long = weapon.rangeLong;
+  int? exterme = weapon.rangeExtreme;
 
-  (range == null)
-      ? newHitModifier = 1000
-      : (medium == null)
-      ? newHitModifier = 1000
-      : (range <= 1)
-      ? newHitModifier = 1
-      : //  Point blank   -1
-        (range > 1 && range <= short)
-      ? newHitModifier = 0
-      : (range > short && range <= medium)
-      ? newHitModifier = -2
-      : (range > medium && range <= long)
-      ? newHitModifier = -4
-      : (range > long && range <= exterme)
-      ? newHitModifier = -6
-      : newHitModifier = 1000;
+  if (medium == null || long == null || exterme == null) {
+    newHitModifier = 1000;
+  } else if (range <= 1) {
+    newHitModifier = 1; // Point blank -1
+  } else if (range > 1 && range <= short) {
+    newHitModifier = 0;
+  } else if (range > short && range <= medium) {
+    newHitModifier = -2;
+  } else if (range > medium && range <= long) {
+    newHitModifier = -4;
+  } else if (range > long && range <= exterme) {
+    newHitModifier = -6;
+  } else {
+    newHitModifier = 1000;
+  }
   return newHitModifier;
 }
 
@@ -170,8 +169,7 @@ Attacker jumping/gliding/flying -3
 Attacker using offhand -1
     */
 
-    // = ModalRoute.of(context)?.settings.arguments as int;
-    Person person = ref.watch(personsNotifierProvider)[attackerIndex];
+    ref.watch(personsNotifierProvider);
 
     return Row(
       children: [
@@ -543,30 +541,10 @@ class DefenderStatusWidgetState extends ConsumerState<DefenderStatusWidget> {
   Widget build(BuildContext context) {
     var defenderIndex = widget.defenderIndex;
 
-    // = ModalRoute.of(context)?.settings.arguments as int;
-    Person person = ref.watch(personsNotifierProvider)[defenderIndex];
-    (ref.watch(personsNotifierProvider)[defenderIndex].condition.prone != null)
-        ? prone = ref
-              .read(personsNotifierProvider)[defenderIndex]
-              .condition
-              .prone
-        : prone = false;
-
-    (ref.watch(personsNotifierProvider)[defenderIndex].condition.stunned !=
-            null)
-        ? stunned = ref
-              .read(personsNotifierProvider)[defenderIndex]
-              .condition
-              .stunned
-        : stunned = false;
-
-    (ref.watch(personsNotifierProvider)[defenderIndex].condition.evading !=
-            null)
-        ? evade = ref
-              .read(personsNotifierProvider)[defenderIndex]
-              .condition
-              .evading
-        : evade = false;
+    final condition = ref.watch(personsNotifierProvider)[defenderIndex].condition;
+    prone = condition.prone;
+    stunned = condition.stunned;
+    evade = condition.evading;
 
     List<bool> defenderStatus = [
       jumpDefender,

@@ -31,62 +31,13 @@ class DefenderModifierWidgetState
 
     // = ModalRoute.of(context)?.settings.arguments as int;
     // Person person = ref.watch(personsNotifierProvider)[personIndex];
-    bool? prone;
-    (ref.watch(personsNotifierProvider)[personIndex].condition.prone != null)
-        ? prone = ref.read(personsNotifierProvider)[personIndex].condition.prone
-        : prone = false;
-    bool? stunned;
-    (ref.read(personsNotifierProvider)[personIndex].condition.stunned != null)
-        ? stunned = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .stunned
-        : stunned = false;
-    bool? unconscious;
-    (ref.read(personsNotifierProvider)[personIndex].condition.unconscious !=
-            null)
-        ? unconscious = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .unconscious
-        : unconscious = false;
-    bool? bleeding;
-    (ref.read(personsNotifierProvider)[personIndex].condition.bleeding != null)
-        ? bleeding = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .bleeding
-        : bleeding = false;
-
-    bool checkbleeding = false;
-    (ref.read(personsNotifierProvider)[personIndex].condition.bleedingCheck !=
-            null)
-        ? checkbleeding = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .bleedingCheck
-        : checkbleeding = false;
-
-    bool checkunconscious = false;
-    (ref
-                .read(personsNotifierProvider)[personIndex]
-                .condition
-                .unconsciousCheck !=
-            null)
-        ? checkunconscious = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .unconsciousCheck
-        : checkunconscious = false;
-
-    bool checkknockdown = false;
-    (ref.read(personsNotifierProvider)[personIndex].condition.knockDownCheck !=
-            null)
-        ? checkknockdown = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .knockDownCheck
-        : checkknockdown = false;
+    final condition = ref.watch(personsNotifierProvider)[personIndex].condition;
+    final bool stunned = condition.stunned;
+    final bool unconscious = condition.unconscious;
+    final bool bleeding = condition.bleeding;
+    final bool checkbleeding = condition.bleedingCheck;
+    final bool checkunconscious = condition.unconsciousCheck;
+    final bool checkknockdown = condition.knockDownCheck;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,62 +182,13 @@ class SmallDefenderModifierWidgetState
 
     // = ModalRoute.of(context)?.settings.arguments as int;
     // Person person = ref.watch(personsNotifierProvider)[personIndex];
-    bool? prone;
-    (ref.watch(personsNotifierProvider)[personIndex].condition.prone != null)
-        ? prone = ref.read(personsNotifierProvider)[personIndex].condition.prone
-        : prone = false;
-    bool? stunned;
-    (ref.read(personsNotifierProvider)[personIndex].condition.stunned != null)
-        ? stunned = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .stunned
-        : stunned = false;
-    bool? unconscious;
-    (ref.read(personsNotifierProvider)[personIndex].condition.unconscious !=
-            null)
-        ? unconscious = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .unconscious
-        : unconscious = false;
-    bool? bleeding;
-    (ref.read(personsNotifierProvider)[personIndex].condition.bleeding != null)
-        ? bleeding = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .bleeding
-        : bleeding = false;
-
-    bool checkbleeding = false;
-    (ref.read(personsNotifierProvider)[personIndex].condition.bleedingCheck !=
-            null)
-        ? checkbleeding = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .bleedingCheck
-        : checkbleeding = false;
-
-    bool checkunconscious = false;
-    (ref
-                .read(personsNotifierProvider)[personIndex]
-                .condition
-                .unconsciousCheck !=
-            null)
-        ? checkunconscious = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .unconsciousCheck
-        : checkunconscious = false;
-
-    bool checkknockdown = false;
-    (ref.read(personsNotifierProvider)[personIndex].condition.knockDownCheck !=
-            null)
-        ? checkknockdown = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .knockDownCheck
-        : checkknockdown = false;
+    final condition = ref.watch(personsNotifierProvider)[personIndex].condition;
+    final bool stunned = condition.stunned;
+    final bool unconscious = condition.unconscious;
+    final bool bleeding = condition.bleeding;
+    final bool checkbleeding = condition.bleedingCheck;
+    final bool checkunconscious = condition.unconsciousCheck;
+    final bool checkknockdown = condition.knockDownCheck;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -4,30 +4,16 @@
 import '../models/person.dart';
 
 int rightMod(Person person) {
-    int rightHandMod = 0;
-    int rightArmMod = 0;
-
-    (person.condition.rightHandModifier != null )
-        ? rightHandMod = person.condition.rightHandModifier
-        : rightHandMod = 0;
-    (person.condition.rightArmModifier != null)
-        ? rightArmMod = person.condition.rightArmModifier
-        : rightArmMod = 0;
+    final int rightHandMod = person.condition.rightHandModifier;
+    final int rightArmMod = person.condition.rightArmModifier;
 
     return (rightArmMod + rightHandMod) * -1;
   }
 
 
   int leftMod(Person person) {
-    int leftHandMod = 0;
-    int leftArmMod = 0;
-
-    (person.condition.leftHandModifier != null)
-        ? leftHandMod = person.condition.leftHandModifier
-        : leftHandMod = 0;
-    (person.condition.leftArmModifier != null)
-        ? leftArmMod = person.condition.leftArmModifier
-        : leftArmMod = 0;
+    final int leftHandMod = person.condition.leftHandModifier;
+    final int leftArmMod = person.condition.leftArmModifier;
 
     return (leftArmMod + leftHandMod) * -1;
   }

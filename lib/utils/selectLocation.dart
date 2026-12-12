@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 class selectLocation extends StatefulWidget {
-  selectLocation({super.key, required this.onChanged});
+  const selectLocation({super.key, required this.onChanged});
 
-  Function onChanged;
+  final Function onChanged;
 
   @override
   State<selectLocation> createState() => _selectLocationState();

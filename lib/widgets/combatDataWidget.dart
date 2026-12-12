@@ -173,11 +173,11 @@ Widget CombatDataSmall(
 }
 
 class FatigueGensture extends StatelessWidget {
-  Person person;
-  int personIndex;
-  var ref;
+  final Person person;
+  final int personIndex;
+  final WidgetRef ref;
 
-  FatigueGensture({
+  const FatigueGensture({
     super.key,
     required this.person,
     required this.personIndex,
@@ -188,10 +188,7 @@ class FatigueGensture extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onLongPress: () async {
-        int fatigue;
-        (person.condition.fatigue == null)
-            ? fatigue = 0
-            : fatigue = person.condition.fatigue;
+        final int fatigue = person.condition.fatigue;
         final value = await showChoicesDialog(
           context,
           title: 'Fatigue',
@@ -208,11 +205,11 @@ class FatigueGensture extends StatelessWidget {
 }
 
 class HealthGesture extends StatelessWidget {
-  Person person;
-  int personIndex;
-  var ref;
+  final Person person;
+  final int personIndex;
+  final WidgetRef ref;
 
-  HealthGesture({
+  const HealthGesture({
     super.key,
     required this.person,
     required this.personIndex,
@@ -223,10 +220,7 @@ class HealthGesture extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onLongPress: () async {
-        int damageRec;
-        (person.condition.damageReceived == null)
-            ? damageRec = 0
-            : damageRec = person.condition.damageReceived;
+        final int damageRec = person.condition.damageReceived;
         final value = await showChoicesDialog(
           context,
           title: 'Damage',
@@ -257,21 +251,8 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
     var personIndex = widget.personIndex;
 
     Person person = ref.watch(personsNotifierProvider)[personIndex];
-    bool? stunned;
-    (ref.read(personsNotifierProvider)[personIndex].condition.stunned != null)
-        ? stunned = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .stunned
-        : stunned = false;
-    bool? unconscious;
-    (ref.read(personsNotifierProvider)[personIndex].condition.unconscious !=
-            null)
-        ? unconscious = ref
-              .read(personsNotifierProvider)[personIndex]
-              .condition
-              .unconscious
-        : unconscious = false;
+    final bool stunned = person.condition.stunned;
+    final bool unconscious = person.condition.unconscious;
 
     return myCard(
       Column(

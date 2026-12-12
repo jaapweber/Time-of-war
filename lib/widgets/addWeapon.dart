@@ -5,8 +5,7 @@ import '../data/weapons.dart';
 import '../models/weapon.dart';
 
 class addWeapon extends StatefulWidget {
-  addWeapon({super.key, required this.onAddWeapon});
-  List<Weapon> myList = listofWeapons;
+  const addWeapon({super.key, required this.onAddWeapon});
 
   final Function onAddWeapon;
 
@@ -16,6 +15,7 @@ class addWeapon extends StatefulWidget {
 
 class _addWeaponState extends State<addWeapon> {
   final queryController = TextEditingController();
+  List<Weapon> myList = listofWeapons;
 
   @override
   Widget build(BuildContext context) {
@@ -40,9 +40,9 @@ class _addWeaponState extends State<addWeapon> {
           ),
           Expanded(
             child: ListView.builder(
-              itemCount: widget.myList.length,
+              itemCount: myList.length,
               itemBuilder: (context, index) {
-                final weapon = widget.myList[index];
+                final weapon = myList[index];
                 return ListTile(
                   title: Text(weapon.weaponName),
                   trailing: Text(weapon.weaponSkill),
@@ -68,7 +68,7 @@ class _addWeaponState extends State<addWeapon> {
     }).toList();
 
     setState(() {
-      widget.myList = filter;
+      myList = filter;
     });
   }
 }

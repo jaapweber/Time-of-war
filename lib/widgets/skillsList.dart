@@ -281,11 +281,11 @@ class SkillsListSmall extends ConsumerWidget {
 }
 
 class SkillsListEdit extends ConsumerStatefulWidget {
-  int personIndex;
-  Person person;
+  final int personIndex;
+  final Person person;
   final Function onSkillChanged;
 
-  SkillsListEdit({
+  const SkillsListEdit({
     super.key,
     required this.person,
     required this.personIndex,

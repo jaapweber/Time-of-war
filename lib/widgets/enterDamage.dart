@@ -246,7 +246,7 @@ class enterDamageSmall extends StatelessWidget {
           ),
         ),
         style: TextStyle(fontSize: 15, color: Colors.black),
-        initialValue: (damage.damageType == null) ? ' ' : damage.damageEffect,
+        initialValue: damage.damageEffect,
         onChanged: (newValue) {
           (newValue == null)
               ? damage.damageEffect = ''
@@ -473,10 +473,10 @@ class enterRange extends StatelessWidget {
 }
 
 class enterDefenseTN extends StatelessWidget {
-  enterDefenseTN({super.key, required this.onChanged, required this.tn});
+  const enterDefenseTN({super.key, required this.onChanged, required this.tn});
 
   final Function onChanged;
-  int tn;
+  final int tn;
 
   @override
   Widget build(BuildContext context) {
@@ -499,9 +499,9 @@ class enterDefenseTN extends StatelessWidget {
                     ),
                   ),
                   onChanged: (String input) {
-                    (input.isEmpty || input == '-')
-                        ? {}
-                        : {tn = int.parse(input), onChanged(tn)};
+                    if (input.isNotEmpty && input != '-') {
+                      onChanged(int.parse(input));
+                    }
                   },
                   decoration: const InputDecoration(
                     enabledBorder: UnderlineInputBorder(
@@ -520,10 +520,10 @@ class enterDefenseTN extends StatelessWidget {
 }
 
 class enterOwnTN extends StatelessWidget {
-  enterOwnTN({super.key, required this.onChanged, required this.tn});
+  const enterOwnTN({super.key, required this.onChanged, required this.tn});
 
   final Function onChanged;
-  int tn;
+  final int tn;
 
   @override
   Widget build(BuildContext context) {
@@ -546,8 +546,7 @@ class enterOwnTN extends StatelessWidget {
                   ),
                   onChanged: (String input) {
                     (input.isEmpty) ? input = '0' : {};
-                    tn = int.parse(input);
-                    onChanged(tn);
+                    onChanged(int.parse(input));
                   },
                   decoration: const InputDecoration(
                     enabledBorder: UnderlineInputBorder(
@@ -566,7 +565,7 @@ class enterOwnTN extends StatelessWidget {
 }
 
 class enterBurstDamage extends StatelessWidget {
-  enterBurstDamage({
+  const enterBurstDamage({
     super.key,
     required this.onShotsChanged,
     required this.mode,
@@ -578,8 +577,8 @@ class enterBurstDamage extends StatelessWidget {
   final Function onShotsChanged;
   final String mode;
   final int burstRating;
-  int shots;
-  int shotsPerMeter;
+  final int shots;
+  final int shotsPerMeter;
 
   // burst ==> shots mod recoil, max shots == burst --> MoS --> extra damage op basis van shots // no careful aim, no aimed shot
   // single ==> no mod
@@ -617,9 +616,10 @@ class enterBurstDamage extends StatelessWidget {
                   ),
                   onChanged: (input) {
                     (input.isEmpty) ? input = '0' : {};
-                    shots = int.parse(input);
-                    (mode != 'Suppression') ? shotsPerMeter = 0 : {};
-                    onShotsChanged(shots, shotsPerMeter);
+                    final newShots = int.parse(input);
+                    final newShotsPerMeter =
+                        (mode != 'Suppression') ? 0 : shotsPerMeter;
+                    onShotsChanged(newShots, newShotsPerMeter);
                   },
                   decoration: InputDecoration(
                     label: Text(
@@ -643,8 +643,7 @@ class enterBurstDamage extends StatelessWidget {
                     ),
                     onChanged: (String input) {
                       (input.isEmpty) ? input = '0' : {};
-                      shotsPerMeter = int.parse(input);
-                      onShotsChanged(shots, shotsPerMeter);
+                      onShotsChanged(shots, int.parse(input));
                     },
                     decoration: const InputDecoration(
                       label: Text(

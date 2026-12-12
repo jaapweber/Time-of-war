@@ -258,9 +258,9 @@ class MeleeWeaponDataTile extends ConsumerWidget {
 }
 
 class WeaponDataTile extends ConsumerWidget {
-  int personIndex;
+  final int personIndex;
 
-  WeaponDataTile({super.key, required this.personIndex});
+  const WeaponDataTile({super.key, required this.personIndex});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -302,7 +302,6 @@ class WeaponDataTile extends ConsumerWidget {
               itemCount: person.weapons.length,
               itemBuilder: (BuildContext ctxt, int index) {
                 int skillint = 0;
-                String skillLevel;
                 Skill mySkill = findSkillFromData(
                   person.weapons[index].weaponSkill,
                 );
@@ -329,6 +328,7 @@ class WeaponDataTile extends ConsumerWidget {
                           .getAttributeModifier(link2, person)
                     : linkModifier2 = 0;
                 int link = linkModifier1 + linkModifier2;
+                String skillLevel;
                 (skillint == -1)
                     ? skillLevel = 'No skill'
                     : skillLevel = '+$skillint';
@@ -405,9 +405,9 @@ class WeaponDataTile extends ConsumerWidget {
 }
 
 class WeaponDataTileMedium extends ConsumerWidget {
-  int personIndex;
+  final int personIndex;
 
-  WeaponDataTileMedium({super.key, required this.personIndex});
+  const WeaponDataTileMedium({super.key, required this.personIndex});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -442,7 +442,6 @@ class WeaponDataTileMedium extends ConsumerWidget {
               itemCount: person.weapons.length,
               itemBuilder: (BuildContext ctxt, int index) {
                 int skillint = 0;
-                String skillLevel;
                 Skill mySkill = findSkillFromData(
                   person.weapons[index].weaponSkill,
                 );
@@ -469,9 +468,6 @@ class WeaponDataTileMedium extends ConsumerWidget {
                           .getAttributeModifier(link2, person)
                     : linkModifier2 = 0;
                 int link = linkModifier1 + linkModifier2;
-                (skillint == -1)
-                    ? skillLevel = '3D6'
-                    : skillLevel = '+$skillint';
                 if (skillint != -1) {
                   bool hasSpecSkill =
                       !(person.skills[skillIndex].specialisation == null ||
@@ -487,7 +483,6 @@ class WeaponDataTileMedium extends ConsumerWidget {
                       : {};
                 }
                 String roll = '';
-                int temp;
                 if (skillint == -1 && link == 0) {
                   roll = '3D6';
                 }
@@ -538,9 +533,9 @@ class WeaponDataTileMedium extends ConsumerWidget {
 }
 
 class WeaponDataTileSmall extends ConsumerWidget {
-  int personIndex;
+  final int personIndex;
 
-  WeaponDataTileSmall({super.key, required this.personIndex});
+  const WeaponDataTileSmall({super.key, required this.personIndex});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -594,9 +589,9 @@ class WeaponDataTileSmall extends ConsumerWidget {
 }
 
 class WeaponDataTileXSmall extends ConsumerWidget {
-  int personIndex;
+  final int personIndex;
 
-  WeaponDataTileXSmall({super.key, required this.personIndex});
+  const WeaponDataTileXSmall({super.key, required this.personIndex});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -653,11 +648,11 @@ class WeaponDataTileXSmall extends ConsumerWidget {
 }
 
 class WeaponDataTileEdit extends ConsumerStatefulWidget {
-  int personIndex;
-  Person person;
+  final int personIndex;
+  final Person person;
   final Function onWeaponChanged;
 
-  WeaponDataTileEdit({
+  const WeaponDataTileEdit({
     super.key,
     required this.person,
     required this.personIndex,
@@ -873,9 +868,9 @@ class WeaponDataTileEditState extends ConsumerState<WeaponDataTileEdit> {
 }
 
 class WeaponCalculationTile extends StatelessWidget {
-  WeaponCalculationTile({super.key, required this.weapons});
+  const WeaponCalculationTile({super.key, required this.weapons});
 
-  List<Weapon> weapons;
+  final List<Weapon> weapons;
 
   @override
   Widget build(BuildContext context) {
@@ -965,9 +960,9 @@ class WeaponCalculationTile extends StatelessWidget {
 }
 
 class WeaponCalculationTileSmall extends StatelessWidget {
-  WeaponCalculationTileSmall({super.key, required this.weapons});
+  const WeaponCalculationTileSmall({super.key, required this.weapons});
 
-  List<Weapon> weapons;
+  final List<Weapon> weapons;
 
   @override
   Widget build(BuildContext context) {
