@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
@@ -10,10 +10,7 @@ import 'weaponDataTile.dart';
 
 class CharDataTile extends ConsumerWidget {
   final String id;
-  const CharDataTile({
-    required this.id,
-    super.key,
-  });
+  const CharDataTile({required this.id, super.key});
 
   Future<void> _confirmDelete(
     BuildContext context,
@@ -56,10 +53,7 @@ class CharDataTile extends ConsumerWidget {
 
     return GestureDetector(
       onTap: () {
-        Navigator.of(context).pushNamed(
-          CharSheet.routeName,
-          arguments: index,
-        );
+        Navigator.of(context).pushNamed(CharSheet.routeName, arguments: index);
       },
       child: Card(
         elevation: 5,
@@ -98,10 +92,7 @@ class CharDataTile extends ConsumerWidget {
 }
 
 class CharName extends StatelessWidget {
-  const CharName({
-    super.key,
-    required this.person,
-  });
+  const CharName({super.key, required this.person});
 
   final Person person;
 
@@ -112,10 +103,7 @@ class CharName extends StatelessWidget {
         width: 90,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(person.name ?? ''),
-            Text(person.squad ?? ''),
-          ],
+          children: [Text(person.name ?? ''), Text(person.squad ?? '')],
         ),
       ),
       'Character',

@@ -97,7 +97,7 @@ flutter:
   # see https://flutter.dev/to/font-from-package
 
 ===== lib\main.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'screens/charSheetEdit.dart';
@@ -7982,7 +7982,7 @@ final EnvironmentNotifierProvider =
 
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../models/armor.dart';
@@ -9557,7 +9557,7 @@ final WeaponNotifierProvider =
 ===== lib\screens\calculator.dart =====
 // ignore_for_file: file_names, non_constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../provider/environment_provider.dart';
@@ -10084,7 +10084,7 @@ class RangedDamageCalculatorState
 
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../screens/charSheetEdit.dart';
@@ -10283,7 +10283,7 @@ class CharSheetState extends ConsumerState<CharSheet> {
 
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
@@ -10599,7 +10599,7 @@ Widget _buildXpSummary(Person p) {
 ===== lib\screens\damage.dart =====
 // ignore_for_file: file_names, non_constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/damage.dart';
@@ -11067,7 +11067,7 @@ class TakeDamageState extends ConsumerState<TakeDamage> {
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -11358,7 +11358,7 @@ class HomeState extends ConsumerState<Home> {
 }
 
 ===== lib\screens\melee.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/combat_calculator.dart';
@@ -12154,7 +12154,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
 ===== lib\screens\ranged.dart =====
 // ignore_for_file: file_names, non_constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/damage.dart';
@@ -15047,7 +15047,7 @@ List<Armor> feetArmor(List<Armor> armor) {
 ===== lib\utils\columnBuilder.dart =====
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ColumnBuilder extends StatelessWidget {
   final IndexedWidgetBuilder itemBuilder;
@@ -15124,7 +15124,7 @@ class RowBuilder extends StatelessWidget {
 ===== lib\utils\createChoices.dart =====
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 List<int> createChoices(int hp, int damage) {
   return List<int>.generate(hp + 1, (index) => (index - hp + damage) * -1);
@@ -15340,7 +15340,7 @@ Damage modifyDamageForMoSandEffect(Damage Inputdamage, int distance) {
 }
 
 ===== lib\utils\printWounds.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget printWounds(List<String>? wounds) {
   if (wounds == null) {
@@ -15355,7 +15355,7 @@ Widget printWounds(List<String>? wounds) {
 }
 
 ===== lib\utils\selectChar.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../provider/persons_provider.dart';
 
@@ -15419,7 +15419,7 @@ class _SelectCharState extends ConsumerState<SelectChar> {
 }
 
 ===== lib\utils\selectGrap.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SelectGrap extends StatefulWidget {
   const SelectGrap({super.key, required this.onChanged});
@@ -15465,7 +15465,7 @@ class _SelectGrapState extends State<SelectGrap> {
 }
 
 ===== lib\utils\selectLocation.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class selectLocation extends StatefulWidget {
   const selectLocation({super.key, required this.onChanged});
@@ -15601,7 +15601,7 @@ Widget selectEffect(BuildContext context) {
 }
 
 ===== lib\utils\selectMovement.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SelectMovement extends StatefulWidget {
   const SelectMovement({super.key, required this.onChanged});
@@ -15660,7 +15660,7 @@ class _SelectMovementState extends State<SelectMovement> {
 }
 
 ===== lib\utils\selectSize.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SelectSize extends StatefulWidget {
   const SelectSize({super.key, required this.onChanged, required this.size});
@@ -16034,7 +16034,7 @@ Shattered Limb Character cannot use the affected limb (check for bleeding)*
 ===== lib\widgets\action_check_dialog.dart =====
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
@@ -16769,7 +16769,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
 }
 
 ===== lib\widgets\addArmor.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/armor.dart';
 import '../data/armor.dart';
@@ -16850,7 +16850,7 @@ class _AddArmorState extends State<AddArmor> {
 ===== lib\widgets\addBarrier.dart =====
 // ignore_for_file: camel_case_types, file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/armor.dart';
 
@@ -17001,7 +17001,7 @@ class _addBarrierState extends State<addBarrier> {
 }
 
 ===== lib\widgets\addBattleArmor.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/armor.dart';
 import '../data/armor.dart';
@@ -17095,7 +17095,7 @@ class _addBattleArmorState extends State<addBattleArmor> {
 ===== lib\widgets\addSkill.dart =====
 // ignore_for_file: must_be_immutable
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/skills.dart';
 import '../data/skills.dart';
@@ -17271,7 +17271,7 @@ class _addSkillState extends State<addSkill> {
 ===== lib\widgets\addTrait.dart =====
 // ignore_for_file: must_be_immutable
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/archetypes.dart';
 import '../models/traits.dart';
@@ -17463,7 +17463,7 @@ class _addTraitState extends State<addTrait> {
 }
 
 ===== lib\widgets\addWeapon.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/weapons.dart';
 
@@ -17545,7 +17545,7 @@ class _addWeaponState extends State<addWeapon> {
 
 // ignore_for_file: file_names, camel_case_types
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../widgets/myCard.dart';
@@ -17686,7 +17686,7 @@ class armorsListState extends ConsumerState<armorsList> {
 }
 
 ===== lib\widgets\attributeBlock.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
@@ -17931,7 +17931,7 @@ class _AttributeBlockEditState extends State<AttributeBlockEdit> {
 ===== lib\widgets\battleArmorDiagram.dart =====
 // ignore_for_file: prefer_const_literals_to_create_immutables, prefer_const_constructors, file_names, non_constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/armor.dart';
 
@@ -18193,7 +18193,7 @@ Widget BattleArmorDiagram(BattleArmor battleArmor, int personIndex) {
 ===== lib\widgets\battleArmorPoints.dart =====
 // ignore_for_file: non_constant_identifier_names, file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../provider/persons_provider.dart';
@@ -18314,7 +18314,7 @@ dam > 0
 }
 
 ===== lib\widgets\CharDataTile.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
@@ -18442,7 +18442,7 @@ class CharName extends StatelessWidget {
 ===== lib\widgets\combatDataWidget.dart =====
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
@@ -18894,7 +18894,7 @@ class CombatDataWidgetSmallState extends ConsumerState<CombatDataWidgetSmall> {
 ===== lib\widgets\condition.dart =====
 // Toevoegen stun & unconscious toggles
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../utils/columnBuilder.dart';
@@ -19741,7 +19741,7 @@ class Health extends ConsumerWidget {
 ===== lib\widgets\defenderModifierWidget.dart =====
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../provider/persons_provider.dart';
@@ -20053,7 +20053,7 @@ class SmallDefenderModifierWidgetState
 ===== lib\widgets\determineToHitModifier.dart =====
 // ignore_for_file: constant_identifier_names, file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/condition.dart';
@@ -20823,7 +20823,7 @@ import '../models/person.dart';
 
 import '../models/weapon.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ignore: must_be_immutable
 class DropdownWeapon extends StatelessWidget {
@@ -20882,7 +20882,7 @@ class DropdownWeapon extends StatelessWidget {
 ===== lib\widgets\enterDamage.dart =====
 // ignore_for_file: camel_case_types, file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/damage.dart';
 
@@ -21547,7 +21547,7 @@ class enterBurstDamage extends StatelessWidget {
 ===== lib\widgets\hit_location_resolution.dart =====
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/armor.dart';
@@ -21986,7 +21986,7 @@ ArmorLayerAbsorptionResult absorbTopArmorLayer({
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../utils/selectGrap.dart';
@@ -22264,7 +22264,7 @@ class MeleeStatusWidgetState extends ConsumerState<MeleeStatusWidget> {
 // Enivronmental condition - p230-238
 
 ===== lib\widgets\myCard.dart =====
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget myCard(Widget mainbody, String title) {
   return Stack(
@@ -22381,7 +22381,7 @@ Widget myOutlineCard(Widget mainbody) {
 ===== lib\widgets\skillsList.dart =====
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/skills.dart';
@@ -23047,7 +23047,7 @@ class SkillsListEditState extends ConsumerState<SkillsListEdit> {
 ===== lib\widgets\takeFire.dart =====
 // ignore_for_file: file_names, non_constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/armor.dart';
@@ -23211,7 +23211,7 @@ class _TakeFireState extends ConsumerState<TakeFire> {
 ===== lib\widgets\takeMeleeFire.dart =====
 // ignore_for_file: file_names, non_constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/armor.dart';
@@ -23353,7 +23353,7 @@ class _TakeMeleeFireState extends ConsumerState<TakeMeleeFire> {
 ===== lib\widgets\traitList.dart =====
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../utils/columnBuilder.dart';
@@ -23550,7 +23550,7 @@ class TraitsListEditState extends ConsumerState<TraitsListEdit> {
 
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';

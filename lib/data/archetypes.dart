@@ -33,7 +33,16 @@ Skill addSkillLevel(Skill skill, int level) {
   return skill;
 }
 
-List<Stat> setAttributes(str, bod, dex, rfl, int, wil, cha, edg) {
+List<Stat> setAttributes(
+  int str,
+  int bod,
+  int dex,
+  int rfl,
+  int int,
+  int wil,
+  int cha,
+  int edg,
+) {
   List<Stat> list = [
     Stat('STR', str),
     Stat('BOD', bod),

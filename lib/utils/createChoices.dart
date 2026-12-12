@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 List<int> createChoices(int hp, int damage) {
   return List<int>.generate(hp + 1, (index) => (index - hp + damage) * -1);

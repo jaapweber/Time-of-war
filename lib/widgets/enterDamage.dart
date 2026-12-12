@@ -1,6 +1,6 @@
 // ignore_for_file: camel_case_types, file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/damage.dart';
 
@@ -617,8 +617,9 @@ class enterBurstDamage extends StatelessWidget {
                   onChanged: (input) {
                     (input.isEmpty) ? input = '0' : {};
                     final newShots = int.parse(input);
-                    final newShotsPerMeter =
-                        (mode != 'Suppression') ? 0 : shotsPerMeter;
+                    final newShotsPerMeter = (mode != 'Suppression')
+                        ? 0
+                        : shotsPerMeter;
                     onShotsChanged(newShots, newShotsPerMeter);
                   },
                   decoration: InputDecoration(

@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../utils/columnBuilder.dart';
@@ -12,7 +12,11 @@ class TraitsList extends ConsumerWidget {
   final List<Trait> traits;
   final int personIndex;
 
-  const TraitsList({super.key, required this.traits, required this.personIndex});
+  const TraitsList({
+    super.key,
+    required this.traits,
+    required this.personIndex,
+  });
 
   Widget showTrait(index) {
     String text;

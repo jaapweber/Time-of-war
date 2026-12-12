@@ -1,6 +1,6 @@
 // ignore_for_file: file_names, non_constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/armor.dart';
@@ -55,8 +55,7 @@ class _TakeMeleeFireState extends ConsumerState<TakeMeleeFire> {
   @override
   Widget build(BuildContext context) {
     final String dropDownValue = widget.dropDownValue;
-    final activeProtection =
-        CombatCalculator.isSplashDamage(widget.totalDamage)
+    final activeProtection = CombatCalculator.isSplashDamage(widget.totalDamage)
         ? CombatCalculator.splashProtectionForLocation(
             ref.watch(personsNotifierProvider)[widget.personIndex],
             dropDownValue,

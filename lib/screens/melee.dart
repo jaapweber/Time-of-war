@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/combat_calculator.dart';
@@ -80,13 +80,13 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     super.initState();
   }
 
-  void updateDamage(damage) {
+  void updateDamage(Damage damage) {
     setState(() {
       outgoingDamage = damage;
     });
   }
 
-  void updateDefenderDamage(damage) {
+  void updateDefenderDamage(Damage damage) {
     setState(() {
       defenderDamage = damage;
     });

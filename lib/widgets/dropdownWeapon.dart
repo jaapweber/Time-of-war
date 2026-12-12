@@ -4,7 +4,7 @@ import '../models/person.dart';
 
 import '../models/weapon.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // ignore: must_be_immutable
 class DropdownWeapon extends StatelessWidget {

@@ -1,8 +1,9 @@
 // ignore_for_file: file_names
 
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
@@ -52,7 +53,9 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
   }
 
   void _savePerson(int personIndex, Person person) {
-    ref.read(personsNotifierProvider.notifier).updatePerson(personIndex, person);
+    ref
+        .read(personsNotifierProvider.notifier)
+        .updatePerson(personIndex, person);
   }
 
   @override
