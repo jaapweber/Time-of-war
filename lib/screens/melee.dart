@@ -6,15 +6,12 @@ import '../utils/selectChar.dart';
 
 import '../data/skills.dart';
 import '../models/damage.dart';
-import '../models/skills.dart';
 import '../provider/persons_provider.dart';
-import '../utils/modifiers.dart';
 import '../utils/selectMovement.dart';
 import '../utils/selectSize.dart';
 
 import '../widgets/addBarrier.dart';
 import '../widgets/combatDataWidget.dart';
-import '../widgets/determineToHitModifier.dart';
 import '../widgets/enterDamage.dart';
 import '../widgets/meleeState.dart';
 import '../widgets/myCard.dart';
