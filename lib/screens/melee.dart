@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../services/combat_calculator.dart';
 import '../utils/selectChar.dart';
 
 import '../data/skills.dart';
@@ -595,7 +596,18 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(width: 220, child: SelectChar(onChanged: () {})),
+                  SizedBox(
+                    width: 220,
+                    child: SelectChar(
+                      index: defenderIndex,
+                      onChanged: (v) {
+                        setState(() {
+                          defenderIndex = v;
+                          toHit = calculateToHitModifiers(persons);
+                        });
+                      },
+                    ),
+                  ),
                   enterDefenseTN(
                     onChanged: (int value) {
                       setState(() {
@@ -640,126 +652,54 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
   }
 
   int calculateDefenseModifier(List<Person> persons) {
-    // Movement defense modifier
-    int moveOwnDefenseModifier = 0;
-    switch (attackerMove) {
-      case 'Stand':
-      case 'Walk':
-      case 'Treading water':
-      case 'Swim':
-      case 'Run':
-        break;
-      case 'Jump':
-      case 'Glide':
-      case 'Fly':
-        moveOwnDefenseModifier = -2;
-        break;
-      case 'Evade':
-        moveOwnDefenseModifier = acrobaticsMod(persons[attackerIndex]);
-        break;
-      case 'Immobile':
-        moveOwnDefenseModifier = 4;
-        break;
-      case 'Crawl':
-      case 'Prone':
-        moveOwnDefenseModifier = 2;
-        break;
-    }
-    int sizeMod = getSizeModifier(attackerSize);
-    int moveMod = targetMovement(movement);
-
-    int stunSurppriseMod = 0;
-
-    (attackerStunned || attackerSurprised)
-        ? stunSurppriseMod = 2
-        : stunSurppriseMod = 0;
-
-    return sizeMod + moveMod + moveOwnDefenseModifier + stunSurppriseMod;
+    return CombatCalculator.calculateMeleeDefenseModifier(
+      person: persons[attackerIndex],
+      moveMode: attackerMove,
+      size: attackerSize,
+      distanceMoved: movement,
+      stunned: attackerStunned,
+      surprised: attackerSurprised,
+    );
   }
 
   int calculateToHitModifiers(List<Person> persons) {
-    int moveAttackModifier = 0;
-    switch (attackerMove) {
-      case 'Stand':
-        moveAttackModifier = 0;
-        break;
-      case 'Walk':
-      case 'Treading water':
-        moveAttackModifier = -1;
-        break;
-      case 'Run':
-      case 'Crawl':
-      case 'Swim':
-        moveAttackModifier = -2;
-        break;
-      case 'Jump':
-      case 'Glide':
-      case 'Fly':
-        moveAttackModifier = -3;
-        break;
-      case 'Evade':
-        moveAttackModifier = -1000;
-        break;
-      case 'Immobile':
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Immobile'),
-            content: Text(
-              'Unable to defend against melee.\n Defense failed with a MoS of -3',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text('Failed'),
-              ),
-            ],
+    final result = CombatCalculator.calculateMeleeToHitModifiers(
+      attacker: persons[attackerIndex],
+      selectedWeaponIndex: selectedweaponIndex,
+      attackerMove: attackerMove,
+      attackerSurprised: attackerSurprised,
+      aimed: aimed,
+      hitLocation: dropDownValue,
+      targetDefenseModifier: targetDefenseModifier,
+      attackerDefenseModifier: attackerDefenseModifier,
+    );
+
+    if (result.targetImmobile) {
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Immobile'),
+          content: const Text(
+            'Unable to defend against melee.\n Defense failed with a MoS of -3',
           ),
-        );
-        return -1000;
-      case 'Prone':
-        moveAttackModifier = 0;
-        break;
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text('Failed'),
+            ),
+          ],
+        ),
+      );
+      return -1000;
     }
-    // Weapon skill:
 
-    // blast to hit
-    int blast = 0;
-    (persons[attackerIndex].weapons[selectedweaponIndex].damageEffect == 'A')
-        ? blast = 2
-        : blast = 0;
-
-    int aimedMod = 0;
-    (aimed) ? aimedMod = AimedShotModifier(dropDownValue) : aimedMod = 0;
-
-    skillRoll = GetWeaponMods(attackerIndex, selectedweaponIndex);
-
-    Person attacker = ref.read(personsNotifierProvider)[attackerIndex];
-    if (selectedweaponIndex >= attacker.weapons.length) return 0;
-
-    int attackersurprisedMod = 0;
-    (attackerSurprised) ? attackersurprisedMod = -6 : attackersurprisedMod = 0;
-
-    int fatigueModifier = ref
-        .read(personsNotifierProvider.notifier)
-        .getFatigueModifier(attackerIndex);
-
-    // Burst Weapons
-    int burstMod = 0; // only Single shot allowed in code
-
-    int total =
-        targetDefenseModifier +
-        attackersurprisedMod +
-        moveAttackModifier +
-        skillRoll +
-        fatigueModifier +
-        aimedMod +
-        blast +
-        attackerDefenseModifier +
-        burstMod;
-    return total;
+    skillRoll = CombatCalculator.meleeWeaponSkillRoll(
+      persons[attackerIndex],
+      selectedweaponIndex,
+    );
+    return result.totalModifier;
   }
 
   Widget selectMeleeWeapon(int attackerIndex) {
@@ -835,52 +775,8 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
 
   // Returns weaponskill + stat modifiers + specilisation modifier
   int GetWeaponMods(int attackerIndex, int weaponIndex) {
-    Person person = ref.read(personsNotifierProvider)[attackerIndex];
-
-    int skillint = 0; // int van het skill level, -1 voor unskilled
-    int weaponRoll = 0;
-    Skill mySkill = findSkillFromData(person.weapons[weaponIndex].weaponSkill);
-
-    int skillIndex = person.skills.indexWhere(
-      (element) => element.skillName == person.weapons[weaponIndex].weaponSkill,
-    );
-    (skillIndex == -1)
-        ? skillint = -1
-        : (person.skills[skillIndex].skillLevel == null)
-        ? skillint = 0
-        : skillint = person.skills[skillIndex].skillLevel!;
-    String link1 = mySkill.link1;
-    String? link2 = mySkill.link2;
-
-    int linkModifier1 = ref
-        .read(personsNotifierProvider.notifier)
-        .getAttributeModifier(link1, person);
-    int linkModifier2 = 0;
-    (link2 != null)
-        ? linkModifier2 = ref
-              .read(personsNotifierProvider.notifier)
-              .getAttributeModifier(link2, person)
-        : linkModifier2 = 0;
-    int link = linkModifier1 + linkModifier2;
-
-    (skillint == -1) ? weaponRoll = -4 + link : weaponRoll = skillint + link;
-
-    if (skillint != -1) {
-      bool hasSpecSkill =
-          !(person.skills[skillIndex].specialisation == null ||
-              person.skills[skillIndex].specialisation ==
-                  ''); // Skill is specialised
-      bool usesSpecSkill =
-          (person.skills[skillIndex].specialisation ==
-          person.weapons[weaponIndex].weaponSpecialisation); // Specialised skill is used by weapon -> true +1, false -1
-      (hasSpecSkill)
-          ? (usesSpecSkill)
-                ? weaponRoll = weaponRoll + 1
-                : weaponRoll = weaponRoll - 1
-          : {};
-    }
-
-    return weaponRoll;
+    final person = ref.read(personsNotifierProvider)[attackerIndex];
+    return CombatCalculator.meleeWeaponSkillRoll(person, weaponIndex);
   }
 
   String meleeResult(
@@ -889,27 +785,11 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     int attackStr,
     int targetStr,
   ) {
-    String text = "";
-    int attackerNettoMoS = attackerMoS - defenderMoS;
-    int attackStrDam = (attackStr / 4).round();
-    int targetStrDam = (attackStr / 4).round();
-    int MoSDam = (attackerNettoMoS / 4).round();
-
-    if (attackerMoS >= 0 && attackerNettoMoS >= 0) {
-      text =
-          'You damage your target with your weapon damage and an additional ${attackStrDam + MoSDam} damage.';
-    }
-    if (attackerMoS >= 0 && attackerNettoMoS < 0) {
-      text =
-          'Your target may choose to either block the attack completely, or allow both sides to deliver damage.\nYou damage your target with your weapon damage and an additional ${attackStrDam + MoSDam} damage.\nYour target damages you with weapon damage and an additional ${targetStrDam + (MoSDam * -1)} damage.';
-    }
-    if (attackerMoS < 0 && defenderMoS >= 0) {
-      text =
-          'You suffer damage from your target\'s counterstrike.\nYour target damages you with weapon damage and an additional ${targetStrDam + (MoSDam * -1)} damage.';
-    }
-    if (attackerMoS < 0 && defenderMoS < 0) {
-      text = 'All attacks fail, nobody takes damage';
-    }
-    return text;
+    return CombatCalculator.calculateMeleeResultText(
+      attackerMoS: attackerMoS,
+      defenderMoS: defenderMoS,
+      attackStr: attackStr,
+      targetStr: targetStr,
+    );
   }
 }

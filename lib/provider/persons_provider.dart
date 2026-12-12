@@ -1,6 +1,7 @@
 // ignore_for_file: non_constant_identifier_names
 
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
@@ -66,6 +67,36 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     if (value < 7) return 0;
     if (value < 10) return 1;
     return 2;
+  }
+
+  void burnEdge(int personIndex, int points) {
+    if (personIndex < 0 || personIndex >= state.length) return;
+
+    final newState = [...state];
+    final person = newState[personIndex];
+    final edgeIndex = person.attributes.indexWhere(
+      (attribute) => attribute.statName == 'EDG',
+    );
+    final maxEdge = edgeIndex == -1
+        ? 0
+        : person.attributes[edgeIndex].statValue;
+    final burned = person.condition.burnedEdge + points;
+    person.condition.burnedEdge = burned.clamp(0, maxEdge).toInt();
+
+    state = newState;
+    _save();
+  }
+
+  void recoverEdge(int personIndex, int points) {
+    if (personIndex < 0 || personIndex >= state.length) return;
+
+    final newState = [...state];
+    final person = newState[personIndex];
+    final remaining = person.condition.burnedEdge - (points > 0 ? points : 0);
+    person.condition.burnedEdge = remaining < 0 ? 0 : remaining;
+
+    state = newState;
+    _save();
   }
 
   void swap(int first, int second) {

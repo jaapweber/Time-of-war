@@ -90,6 +90,11 @@ class TakeDamageState extends ConsumerState<TakeDamage> {
                     onChanged: (bool value) {
                       setState(() {
                         BA = value;
+                        protection = protectionForLocation(
+                          persons[defenderIndex],
+                          dropDownValue,
+                          battleArmor: BA,
+                        );
                       });
                     },
                   ),
@@ -171,56 +176,13 @@ class TakeDamageState extends ConsumerState<TakeDamage> {
                   ),
                   selectLocation(
                     onChanged: (v) {
-                      (BA == false)
-                          ? (v == 'Head')
-                                ? protection = headIndex(persons[defenderIndex])
-                                : (v == 'Chest')
-                                ? {
-                                    protection = chestIndex(
-                                      persons[defenderIndex],
-                                    ),
-                                  }
-                                : (v == 'Abdomen')
-                                ? protection = chestIndex(
-                                    persons[defenderIndex],
-                                  )
-                                : (v == 'Left arm')
-                                ? protection = armsIndex(persons[defenderIndex])
-                                : (v == 'Right arm')
-                                ? protection = armsIndex(persons[defenderIndex])
-                                : (v == 'Left leg')
-                                ? protection = legsIndex(persons[defenderIndex])
-                                : (v == 'Right leg')
-                                ? protection = legsIndex(persons[defenderIndex])
-                                : (v == 'Right foot')
-                                ? protection = feetIndex(persons[defenderIndex])
-                                : (v == 'Left foot')
-                                ? protection = feetIndex(persons[defenderIndex])
-                                : (v == 'Right hand')
-                                ? protection = handsIndex(
-                                    persons[defenderIndex],
-                                  )
-                                : (v == 'Left hand')
-                                ? protection = handsIndex(
-                                    persons[defenderIndex],
-                                  )
-                                : print('no selection')
-                          : (v == 'Head')
-                          ? protection = BAheadIndex(persons[defenderIndex])
-                          : (v == 'Chest' || v == 'Abdomen')
-                          ? protection = BAchestIndex(persons[defenderIndex])
-                          : (v == 'Left arm' || v == 'Left hand')
-                          ? protection = BAlarmIndex(persons[defenderIndex])
-                          : (v == 'Right arm' || v == 'Right hand')
-                          ? protection = BArarmIndex(persons[defenderIndex])
-                          : (v == 'Left leg' || v == 'Left foot')
-                          ? protection = BAllegIndex(persons[defenderIndex])
-                          : (v == 'Right leg' || v == 'Right foot')
-                          ? protection = BArlegIndex(persons[defenderIndex])
-                          : print('no selection');
-
                       setState(() {
                         dropDownValue = v!;
+                        protection = protectionForLocation(
+                          persons[defenderIndex],
+                          dropDownValue,
+                          battleArmor: BA,
+                        );
                       });
                     },
                   ),
@@ -476,9 +438,12 @@ class TakeDamageState extends ConsumerState<TakeDamage> {
           defenderIndex = persons.indexWhere(
             (element) => element.name == _selectedValue,
           );
-          //if (persons[defenderIndex].battleArmor == null) {
           BA = false;
-          //}
+          protection = protectionForLocation(
+            persons[defenderIndex],
+            dropDownValue,
+            battleArmor: false,
+          );
         });
       },
       items: listitems.map<DropdownMenuItem<String>>((value) {

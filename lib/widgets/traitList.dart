@@ -155,9 +155,8 @@ class TraitsListEditState extends ConsumerState<TraitsListEdit> {
                 width: 300,
                 child: ReorderableListView.builder(
                   shrinkWrap: true,
-                  onReorder: (oldIndex, newIndex) {
+                  onReorderItem: (oldIndex, newIndex) {
                     setState(() {
-                      if (newIndex > oldIndex) newIndex--;
                       final item = widget.traits.removeAt(oldIndex);
                       widget.traits.insert(newIndex, item);
                     });

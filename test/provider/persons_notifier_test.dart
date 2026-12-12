@@ -78,29 +78,38 @@ void main() {
       expect(found.first.name, 'Kai Allard');
     });
 
-    test('updatePerson updates stats, recalculates HP (BOD * 2), and saves', () async {
-      final notifier = PersonsNotifier();
-      await Future<void>.delayed(Duration.zero);
+    test(
+      'updatePerson updates stats, recalculates HP (BOD * 2), and saves',
+      () async {
+        final notifier = PersonsNotifier();
+        await Future<void>.delayed(Duration.zero);
 
-      final custom = createTestPerson(id: 'custom-2', name: 'Natasha', bod: 5);
-      notifier.addPerson(custom);
+        final custom = createTestPerson(
+          id: 'custom-2',
+          name: 'Natasha',
+          bod: 5,
+        );
+        notifier.addPerson(custom);
 
-      final index = notifier.state.indexWhere((p) => p.id == 'custom-2');
-      final updated = notifier.state[index];
-      updated.name = 'Natasha Kerensky';
-      // Verhoog BOD van 5 naar 8 -> hitPoints moet 16 worden
-      updated.attributes[1].statValue = 8;
+        final index = notifier.state.indexWhere((p) => p.id == 'custom-2');
+        final updated = notifier.state[index];
+        updated.name = 'Natasha Kerensky';
+        // Verhoog BOD van 5 naar 8 -> hitPoints moet 16 worden
+        updated.attributes[1].statValue = 8;
 
-      notifier.updatePerson(index, updated);
-      await Future<void>.delayed(Duration.zero);
+        notifier.updatePerson(index, updated);
+        await Future<void>.delayed(Duration.zero);
 
-      final reloadedNotifier = PersonsNotifier();
-      await Future<void>.delayed(Duration.zero);
+        final reloadedNotifier = PersonsNotifier();
+        await Future<void>.delayed(Duration.zero);
 
-      final restored = reloadedNotifier.state.firstWhere((p) => p.id == 'custom-2');
-      expect(restored.name, 'Natasha Kerensky');
-      expect(restored.condition.hitPoints, 16);
-    });
+        final restored = reloadedNotifier.state.firstWhere(
+          (p) => p.id == 'custom-2',
+        );
+        expect(restored.name, 'Natasha Kerensky');
+        expect(restored.condition.hitPoints, 16);
+      },
+    );
 
     test('deletePerson removes character and persists removal', () async {
       final notifier = PersonsNotifier();
@@ -151,6 +160,34 @@ void main() {
   });
 
   group('PersonsNotifier combat & condition state', () {
+    test('burnEdge and recoverEdge clamp and persist burned edge', () async {
+      final notifier = PersonsNotifier();
+      await Future<void>.delayed(Duration.zero);
+
+      notifier.addPerson(createTestPerson(id: 'edge-1'));
+      final index = notifier.state.indexWhere((p) => p.id == 'edge-1');
+
+      notifier.burnEdge(index, 3);
+      expect(notifier.state[index].condition.burnedEdge, 3);
+
+      notifier.burnEdge(index, 99);
+      expect(notifier.state[index].condition.burnedEdge, 5);
+
+      notifier.recoverEdge(index, 2);
+      expect(notifier.state[index].condition.burnedEdge, 3);
+
+      notifier.recoverEdge(index, 99);
+      expect(notifier.state[index].condition.burnedEdge, 0);
+      await Future<void>.delayed(Duration.zero);
+
+      final reloadedNotifier = PersonsNotifier();
+      await Future<void>.delayed(Duration.zero);
+      final restored = reloadedNotifier.state.firstWhere(
+        (p) => p.id == 'edge-1',
+      );
+      expect(restored.condition.burnedEdge, 0);
+    });
+
     test('damagePerson applies damage, stuns, and adds fatigue', () async {
       final notifier = PersonsNotifier();
       await Future<void>.delayed(Duration.zero);
@@ -167,18 +204,21 @@ void main() {
       expect(person.condition.unconsciousCheck, isTrue);
     });
 
-    test('passedKnockdownCheck and failedKnockdownCheck update prone state', () async {
-      final notifier = PersonsNotifier();
-      await Future<void>.delayed(Duration.zero);
+    test(
+      'passedKnockdownCheck and failedKnockdownCheck update prone state',
+      () async {
+        final notifier = PersonsNotifier();
+        await Future<void>.delayed(Duration.zero);
 
-      notifier.addPerson(createTestPerson(id: 'prone-1'));
-      final index = notifier.state.indexWhere((p) => p.id == 'prone-1');
+        notifier.addPerson(createTestPerson(id: 'prone-1'));
+        final index = notifier.state.indexWhere((p) => p.id == 'prone-1');
 
-      notifier.failedKnockdownCheck(index);
-      expect(notifier.state[index].condition.prone, isTrue);
+        notifier.failedKnockdownCheck(index);
+        expect(notifier.state[index].condition.prone, isTrue);
 
-      notifier.passedKnockdownCheck(index);
-      expect(notifier.state[index].condition.prone, isFalse);
-    });
+        notifier.passedKnockdownCheck(index);
+        expect(notifier.state[index].condition.prone, isFalse);
+      },
+    );
   });
 }

@@ -282,6 +282,82 @@ List<Armor> feetIndex(Person person) {
 
 
 
+List<Armor> protectionForLocation(
+  Person person,
+  String location, {
+  bool battleArmor = false,
+}) {
+  if (battleArmor && person.battleArmor != null) {
+    switch (location) {
+      case 'Head':
+        return BAheadIndex(person);
+      case 'Chest':
+      case 'Abdomen':
+        return BAchestIndex(person);
+      case 'Left arm':
+      case 'Left hand':
+        return BAlarmIndex(person);
+      case 'Right arm':
+      case 'Right hand':
+        return BArarmIndex(person);
+      case 'Left leg':
+      case 'Left foot':
+        return BAllegIndex(person);
+      case 'Right leg':
+      case 'Right foot':
+        return BArlegIndex(person);
+      default:
+        return [];
+    }
+  }
+
+  switch (location) {
+    case 'Head':
+      return headIndex(person);
+    case 'Chest':
+    case 'Abdomen':
+      return chestIndex(person);
+    case 'Left arm':
+    case 'Right arm':
+      return armsIndex(person);
+    case 'Left leg':
+    case 'Right leg':
+      return legsIndex(person);
+    case 'Left foot':
+    case 'Right foot':
+      return feetIndex(person);
+    case 'Left hand':
+    case 'Right hand':
+      return handsIndex(person);
+    default:
+      return [];
+  }
+}
+
+List<Armor> environmentArmorForLocation(List<Armor> armor, String? location) {
+  switch (location) {
+    case 'Head':
+      return headArmor(armor);
+    case 'Chest':
+    case 'Abdomen':
+      return chestArmor(armor);
+    case 'Left arm':
+    case 'Right arm':
+      return armsArmor(armor);
+    case 'Left leg':
+    case 'Right leg':
+      return legsArmor(armor);
+    case 'Left foot':
+    case 'Right foot':
+      return feetArmor(armor);
+    case 'Left hand':
+    case 'Right hand':
+      return handsArmor(armor);
+    default:
+      return [];
+  }
+}
+
 List<Armor> headArmor(List<Armor> armor) {
   List<Armor> protection = [];
 

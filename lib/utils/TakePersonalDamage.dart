@@ -123,7 +123,7 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
             protection.ballistic = max(protection.ballistic - 1, 0),
             protection.explosive = max(protection.explosive - 1, 0),
             protection.energy = max(protection.energy - 1, 0),
-            protection.explosive = max(protection.explosive, 0),
+            protection.melee = max(protection.melee - 1, 0),
           }
         : {};
     damage.armorPiercing = newAP;
@@ -137,16 +137,16 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
             protection.ballistic = max(protection.ballistic - 1, 0),
             protection.explosive = max(protection.explosive - 1, 0),
             protection.energy = max(protection.energy - 1, 0),
-            protection.explosive = max(protection.explosive, 0),
+            protection.melee = max(protection.melee - 1, 0),
             if (protection.ballistic == 0 ||
                 protection.explosive == 0 ||
                 protection.energy == 0 ||
-                protection.explosive == 0) // Armor destoryed
+                protection.melee == 0) // Armor destoryed
               {
                 protection.ballistic = 0,
                 protection.explosive = 0,
                 protection.energy = 0,
-                protection.explosive = 0,
+                protection.melee = 0,
               },
           }
         : {}; // no armor degridation
@@ -201,9 +201,9 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
   int tacDamage = 0;
 
   if (protection.integrity! > 0) {
-    // Barrier absorbs damage
+    // Battle Armor absorbs damage
     (damage.armorPiercing >= bar)
-        ? {tacDamage = (damage.damage / bar).round()}
+        ? tacDamage = (damage.damage / bar).round()
         : {
             tacDamage = max(
               ((damage.damage + damage.armorPiercing - bar) / bar).round(),
@@ -215,22 +215,16 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
             ),
           };
 
-    if (protection.integrity! - tacDamage > 0) {
-      protection.integrity = max(protection.integrity! - tacDamage, 0);
+    final previousIntegrity = protection.integrity!;
+    if (previousIntegrity - tacDamage > 0) {
+      protection.integrity = max(previousIntegrity - tacDamage, 0);
+      damage.damage = max(tacDamage - 1, 0);
+    } else {
+      // Location is destroyed; remaining damage transfers to the wearer.
+      protection.integrity = 0;
+      damage.damage =
+          (previousIntegrity - 1) + ((tacDamage - previousIntegrity) * bar);
     }
-
-    damage.damage = max(tacDamage - 1, 0);
-    return [
-      protection,
-      damage,
-    ]; // TacDamage on person / next layer through BattleArmor
-  }
-
-  if (protection.integrity! - tacDamage <= 0) {
-    // location will be destroyed
-    protection.integrity = 0;
-    damage.damage =
-        damage.damage - tacDamage; // apply remaining damage on next layer
     return [protection, damage];
   }
 

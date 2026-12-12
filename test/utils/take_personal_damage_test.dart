@@ -48,6 +48,74 @@ void main() {
       expect(remainingDamage.damage, 6);
       expect(remainingDamage.armorPiercing, 4);
     });
+
+    for (final damageType in ['M', 'B', 'E', 'X']) {
+      test(
+        'degrades all armor ratings including melee when absorbed $damageType damage >= 5',
+        () {
+          final result = damagePersonalArmor(
+            createArmor(type: 'Personal'),
+            createDamage(
+              armorPiercing: 2,
+              damage: 7,
+              damageType: damageType,
+            ),
+          );
+          final armor = result[0] as Armor;
+          final remainingDamage = result[1] as Damage;
+
+          expect(remainingDamage.damage, 5);
+          expect(armor.melee, 3);
+          expect(armor.ballistic, 3);
+          expect(armor.energy, 3);
+          expect(armor.explosive, 3);
+        },
+      );
+
+      test(
+        'degrades all armor ratings including melee when penetrating $damageType damage >= 5',
+        () {
+          final result = damagePersonalArmor(
+            createArmor(type: 'Personal'),
+            createDamage(
+              armorPiercing: 4,
+              damage: 5,
+              damageType: damageType,
+            ),
+          );
+          final armor = result[0] as Armor;
+          final remainingDamage = result[1] as Damage;
+
+          expect(remainingDamage.damage, 5);
+          expect(armor.melee, 3);
+          expect(armor.ballistic, 3);
+          expect(armor.energy, 3);
+          expect(armor.explosive, 3);
+        },
+      );
+    }
+
+    test('destroys armor when melee rating degrades to zero', () {
+      final armorInput = Armor(
+        name: 'Fragile melee armor',
+        melee: 1,
+        ballistic: 3,
+        energy: 3,
+        explosive: 3,
+        type: 'Personal',
+      );
+
+      final result = damagePersonalArmor(
+        armorInput,
+        createDamage(armorPiercing: 1, damage: 5, damageType: 'M'),
+      );
+      final armor = result[0] as Armor;
+
+      expect(armor.melee, 0);
+      expect(armor.ballistic, 0);
+      expect(armor.energy, 0);
+      expect(armor.explosive, 0);
+    });
   });
 
   group('damageBarrier', () {

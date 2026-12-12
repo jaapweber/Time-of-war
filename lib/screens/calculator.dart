@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../provider/environment_provider.dart';
 import '../provider/weapon_provider.dart';
 
+import '../services/combat_calculator.dart';
 import '../utils/MoSandEffect.dart';
 import '../utils/armorLocation.dart';
 import '../utils/TakePersonalDamage.dart';
@@ -16,14 +17,13 @@ import '../models/armor.dart';
 import '../models/weapon.dart';
 
 import '../widgets/addBarrier.dart';
+import '../widgets/addBattleArmor.dart';
 import '../widgets/addWeapon.dart';
 import '../widgets/addArmor.dart';
 import '../widgets/armorsList.dart';
 import '../widgets/enterDamage.dart';
 import '../widgets/weaponDataTile.dart';
 import '../widgets/myCard.dart';
-
-// TODO: Battle armor / tactical damage calculator toevoegen
 
 class RangedDamageCalculator extends ConsumerStatefulWidget {
   const RangedDamageCalculator({super.key});
@@ -40,11 +40,12 @@ class RangedDamageCalculatorState
   Damage totalDamage = Damage(0, 'B', 0, ' ', 0, 0, ' ', 0);
   String? _selectedMode = 'Select Mode';
   List<Armor> protection = [];
+  BattleArmor? selectedBattleArmor;
 
   int shotsPerMeter = 0;
   int shots = 0;
 
-  var location;
+  String? location;
 
   void updateDamage(damage) {
     setState(() {
@@ -52,60 +53,35 @@ class RangedDamageCalculatorState
     });
   }
 
+  List<Armor> _effectiveProtection() {
+    if (selectedBattleArmor == null) {
+      return protection;
+    }
+    final barriers = protection.where((a) => a.type == 'Barrier').toList();
+    final baPiece = CombatCalculator.battleArmorPieceForLocation(
+      selectedBattleArmor!,
+      location ?? 'Chest',
+    );
+    if (baPiece == null) {
+      return barriers;
+    }
+    return [...barriers, baPiece];
+  }
+
   @override
   Widget build(BuildContext context) {
     List<Armor> environment = ref.watch(EnvironmentNotifierProvider);
     List<Weapon> weapons = ref.watch(WeaponNotifierProvider);
     Damage modDam = modifyDamageForMoSandEffect(totalDamage, 0);
-    List afterlayer1 = [];
-    List afterlayer2 = [];
-    List afterlayer3 = [];
-    List afterlayer4 = [];
-    List damageResult = [];
-
-    if (protection.isEmpty) {
-      damageResult = DamageOnPerson(
-        damageOnLocation: modDam.damage,
-        dropdownvalue: location,
-      );
-    }
-
-    if (protection.isNotEmpty) {
-      (protection[0].type != 'Barrier')
-          ? afterlayer1 = damagePersonalArmor(protection[0], modDam)
-          : afterlayer1 = damageBarrier(protection[0], modDam);
-      damageResult = DamageOnPerson(
-        damageOnLocation: afterlayer1[1].damage,
-        dropdownvalue: location,
-      );
-    }
-    if (protection.length > 1) {
-      (protection[1].type != 'Barrier')
-          ? afterlayer2 = damagePersonalArmor(protection[1], afterlayer1[1])
-          : afterlayer2 = damageBarrier(protection[1], afterlayer1[1]);
-      damageResult = DamageOnPerson(
-        damageOnLocation: afterlayer2[1].damage,
-        dropdownvalue: location,
-      );
-    }
-    if (protection.length > 2) {
-      (protection[2].type != 'Barrier')
-          ? afterlayer3 = damagePersonalArmor(protection[2], afterlayer2[1])
-          : afterlayer3 = damageBarrier(protection[2], afterlayer2[1]);
-      damageResult = DamageOnPerson(
-        damageOnLocation: afterlayer3[1].damage,
-        dropdownvalue: location,
-      );
-    }
-    if (protection.length > 3) {
-      (protection[2].type != 'Barrier')
-          ? afterlayer4 = damagePersonalArmor(protection[3], afterlayer3[1])
-          : afterlayer4 = damageBarrier(protection[3], afterlayer3[1]);
-      damageResult = DamageOnPerson(
-        damageOnLocation: afterlayer3[1].damage,
-        dropdownvalue: location,
-      );
-    }
+    final activeProtection = _effectiveProtection();
+    final resolution = CombatCalculator.resolveArmorLayers(
+      activeProtection,
+      modDam,
+    );
+    final List damageResult = DamageOnPerson(
+      damageOnLocation: resolution.finalDamage.damage,
+      dropdownvalue: location,
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Ranged fire calculator')),
@@ -258,6 +234,30 @@ class RangedDamageCalculatorState
                               children: [Icon(Icons.add), Text('Add armor')],
                             ),
                           ),
+                          TextButton(
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return addBattleArmor(
+                                    onAddArmor: (armor) {
+                                      setState(() {
+                                        selectedBattleArmor = armor;
+                                      });
+                                    },
+                                  );
+                                },
+                              );
+                            },
+                            child: Row(
+                              children: [
+                                const Icon(Icons.shield),
+                                Text(
+                                  selectedBattleArmor?.name ?? 'Battle Armor',
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -291,6 +291,28 @@ class RangedDamageCalculatorState
                           children: [Icon(Icons.add), Text('Add armor')],
                         ),
                       ),
+                      TextButton(
+                        onPressed: () {
+                          showDialog(
+                            context: context,
+                            builder: (context) {
+                              return addBattleArmor(
+                                onAddArmor: (armor) {
+                                  setState(() {
+                                    selectedBattleArmor = armor;
+                                  });
+                                },
+                              );
+                            },
+                          );
+                        },
+                        child: Row(
+                          children: [
+                            const Icon(Icons.shield),
+                            Text(selectedBattleArmor?.name ?? 'Battle Armor'),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -304,32 +326,11 @@ class RangedDamageCalculatorState
                     onChanged: (v) {
                       setState(() {
                         location = v;
+                        protection = environmentArmorForLocation(
+                          environment,
+                          v,
+                        );
                       });
-                      (v == 'Head')
-                          ? setState(() {
-                              protection = headArmor(environment);
-                            })
-                          : (v == 'Chest' || v == 'Abdomen')
-                          ? setState(() {
-                              protection = chestArmor(environment);
-                            })
-                          : (v == 'Left arm' || v == 'Right arm')
-                          ? setState(() {
-                              protection = armsArmor(environment);
-                            })
-                          : (v == 'Left leg' || v == 'Right leg')
-                          ? setState(() {
-                              protection = legsArmor(environment);
-                            })
-                          : (v == 'Right foot' || v == 'Left foot')
-                          ? setState(() {
-                              protection = feetArmor(environment);
-                            })
-                          : (v == 'Right hand' || v == 'Left hand')
-                          ? setState(() {
-                              protection = handsArmor(environment);
-                            })
-                          : print('no selection');
                     },
                   ),
                 ],
@@ -337,8 +338,10 @@ class RangedDamageCalculatorState
               'Select location',
             ),
             armorsList(
-              armor: protection,
-              title: 'Barriers & Personal',
+              armor: activeProtection,
+              title: selectedBattleArmor != null
+                  ? 'Barriers & ${selectedBattleArmor!.name ?? "Battle Armor"}'
+                  : 'Barriers & Personal',
               onArmorChanged: (armor) {
                 setState(() {
                   protection = armor;
@@ -349,31 +352,25 @@ class RangedDamageCalculatorState
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (protection.isNotEmpty) ...[
+                  if (resolution.steps.isNotEmpty) ...[
                     Text(
-                      'Damage out of weapon: ${modDam.armorPiercing}${modDam.damageType}/${modDam.damage}${modDam.damageEffect}\nDamage after hitting ${afterlayer1[0].name}: ${afterlayer1[1].armorPiercing}${afterlayer1[1].damageType}/${afterlayer1[1].damage}${afterlayer1[1].damageEffect}',
+                      'Damage out of weapon: ${modDam.armorPiercing}${modDam.damageType}/${modDam.damage}${modDam.damageEffect}',
                     ),
+                    for (final step in resolution.steps)
+                      if (step.before.type == 'Battle Armor')
+                        Text(
+                          'Battle Armor (${step.before.name}): ${step.tacticalDamage} tactical damage (Integrity: ${step.after.integrity}/${step.after.maxIntegrity}), remaining personal damage: ${step.damageAfter.damage}',
+                        )
+                      else
+                        Text(
+                          'Damage after hitting ${step.after.name}: ${step.damageAfter.armorPiercing}${step.damageAfter.damageType}/${step.damageAfter.damage}${step.damageAfter.damageEffect}',
+                        ),
                   ],
-                  if (protection.length > 1) ...[
-                    Text(
-                      'Damage after hitting ${afterlayer2[0].name}: ${afterlayer2[1].armorPiercing}${afterlayer2[1].damageType}/${afterlayer2[1].damage}${afterlayer2[1].damageEffect}',
-                    ),
-                  ],
-                  if (protection.length > 2) ...[
-                    Text(
-                      'Damage after hitting ${afterlayer3[0].name}: ${afterlayer3[1].armorPiercing}${afterlayer3[1].damageType}/${afterlayer3[1].damage}${afterlayer3[1].damageEffect}',
-                    ),
-                  ],
-
-                  if (protection.length > 3) ...[
-                    Text(
-                      'Damage after hitting ${afterlayer4[0].name}: ${afterlayer4[1].armorPiercing}${afterlayer4[1].damageType}/${afterlayer3[1].damage}${afterlayer4[1].damageEffect}',
-                    ),
-                  ],
-                  if (protection.length > 4) ...[const Text('To many layers')],
                   if (damageResult.isNotEmpty) ...[
                     Text(
-                      '\nDamage on Person: ${damageResult[0]}\n${damageResult[1]} ',
+                      CombatCalculator.isSubduingDamage(modDam)
+                          ? '\nFatigue Damage on Person: ${damageResult[0]} (Consciousness check required)'
+                          : '\nDamage on Person: ${damageResult[0]}\n${damageResult[1]} ',
                     ),
                   ],
                 ],

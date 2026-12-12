@@ -14,6 +14,7 @@ class Condition {
   int hitPoints;
   int damageReceived;
   int fatigue;
+  int burnedEdge;
   bool stunned;
   bool unconscious;
   bool unconsciousCheck;
@@ -42,6 +43,7 @@ class Condition {
     required this.hitPoints,
     this.damageReceived = 0,
     this.fatigue = 0,
+    this.burnedEdge = 0,
     this.stunned = false,
     this.unconscious = false,
     this.bleeding = false,
@@ -72,6 +74,7 @@ class Condition {
       'hitPoints': hitPoints,
       'damageReceived': damageReceived,
       'fatigue': fatigue,
+      'burnedEdge': burnedEdge,
       'stunned': stunned,
       'unconscious': unconscious,
       'bleeding': bleeding,
@@ -105,6 +108,7 @@ class Condition {
       hitPoints: json['hitPoints'],
       damageReceived: json['damageReceived'],
       fatigue: json['fatigue'],
+      burnedEdge: json['burnedEdge'] ?? 0,
       stunned: json['stunned'],
       unconscious: json['unconscious'],
       bleeding: json['bleeding'],

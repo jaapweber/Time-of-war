@@ -827,9 +827,8 @@ class WeaponDataTileEditState extends ConsumerState<WeaponDataTileEdit> {
                     width: MediaQuery.of(context).size.width * 0.50,
                     child: ReorderableListView.builder(
                       shrinkWrap: true,
-                      onReorder: (oldIndex, newIndex) {
+                      onReorderItem: (oldIndex, newIndex) {
                         setState(() {
-                          if (newIndex > oldIndex) newIndex--;
                           final item = widget.person.weapons.removeAt(oldIndex);
                           widget.person.weapons.insert(newIndex, item);
                         });

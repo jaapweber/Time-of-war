@@ -23,16 +23,17 @@ import '../models/weapon.dart';
 import '../models/person.dart';
 
 import '../utils/modifiers.dart';
+import '../services/combat_calculator.dart';
 import '../widgets/addBarrier.dart';
 import '../widgets/addWeapon.dart';
 import '../widgets/armorsList.dart';
+import '../widgets/battleArmorDiagram.dart';
 import '../widgets/combatDataWidget.dart';
 import '../widgets/determineToHitModifier.dart';
 import '../widgets/enterDamage.dart';
 import '../widgets/weaponDataTile.dart';
 import '../widgets/takeFire.dart';
 import '../widgets/myCard.dart';
-import '../utils/TakePersonalDamage.dart';
 
 class RangedCombatFire extends ConsumerStatefulWidget {
   const RangedCombatFire({super.key});
@@ -105,6 +106,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   //bool evade = false;
   int movement = 0;
   int defenderTN = 0;
+  bool BA = false;
 
   List<Armor> protection = [];
 
@@ -168,20 +170,15 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       });
     }
 
-    //TO DO aanpassen voor Battle Armor
-    bool BA = false;
-    if (persons[defenderIndex].battleArmor == null) BA = false;
+    final bool useBattleArmor = BA && persons[defenderIndex].battleArmor != null;
+    final toHitResult = _calculateRangedToHit(persons);
 
     // Damage after barrier 1 calculation
-    List afterlayer1 = [];
-    Damage firedamage = totalDamage;
-
-    if (environment.isNotEmpty) {
-      (environment[0].type != 'Barrier')
-          ? afterlayer1 = damagePersonalArmor(environment[0], modDam)
-          : afterlayer1 = damageBarrier(environment[0], modDam);
-      firedamage = afterlayer1[1];
-    }
+    final envResolution = environment.isNotEmpty
+        ? CombatCalculator.resolveArmorLayers([environment[0]], modDam)
+        : null;
+    final afterLayer1Step = envResolution?.steps.firstOrNull;
+    final Damage firedamage = afterLayer1Step?.damageAfter ?? totalDamage;
 
     return Scaffold(
       appBar: AppBar(
@@ -624,82 +621,13 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                             dropdownColor: Colors.amberAccent,
                             value: dropDownValue,
                             onChanged: (v) {
-                              (BA == false)
-                                  ? (v == 'Head')
-                                        ? protection = headIndex(
-                                            persons[defenderIndex],
-                                          )
-                                        : (v == 'Chest')
-                                        ? {
-                                            protection = chestIndex(
-                                              persons[defenderIndex],
-                                            ),
-                                          }
-                                        : (v == 'Abdomen')
-                                        ? protection = chestIndex(
-                                            persons[defenderIndex],
-                                          )
-                                        : (v == 'Left arm')
-                                        ? protection = armsIndex(
-                                            persons[defenderIndex],
-                                          )
-                                        : (v == 'Right arm')
-                                        ? protection = armsIndex(
-                                            persons[defenderIndex],
-                                          )
-                                        : (v == 'Left leg')
-                                        ? protection = legsIndex(
-                                            persons[defenderIndex],
-                                          )
-                                        : (v == 'Right leg')
-                                        ? protection = legsIndex(
-                                            persons[defenderIndex],
-                                          )
-                                        : (v == 'Right foot')
-                                        ? protection = feetIndex(
-                                            persons[defenderIndex],
-                                          )
-                                        : (v == 'Left foot')
-                                        ? protection = feetIndex(
-                                            persons[defenderIndex],
-                                          )
-                                        : (v == 'Right hand')
-                                        ? protection = handsIndex(
-                                            persons[defenderIndex],
-                                          )
-                                        : (v == 'Left hand')
-                                        ? protection = handsIndex(
-                                            persons[defenderIndex],
-                                          )
-                                        : print('no selection')
-                                  : (v == 'Head')
-                                  ? protection = BAheadIndex(
-                                      persons[defenderIndex],
-                                    )
-                                  : (v == 'Chest' || v == 'Abdomen')
-                                  ? protection = BAchestIndex(
-                                      persons[defenderIndex],
-                                    )
-                                  : (v == 'Left arm' || v == 'Left hand')
-                                  ? protection = BAlarmIndex(
-                                      persons[defenderIndex],
-                                    )
-                                  : (v == 'Right arm' || v == 'Right hand')
-                                  ? protection = BArarmIndex(
-                                      persons[defenderIndex],
-                                    )
-                                  : (v == 'Left leg' || v == 'Left foot')
-                                  ? protection = BAllegIndex(
-                                      persons[defenderIndex],
-                                    )
-                                  : (v == 'Right leg' || v == 'Right foot')
-                                  ? protection = BArlegIndex(
-                                      persons[defenderIndex],
-                                    )
-                                  : print('no selection');
-
                               setState(() {
                                 dropDownValue = v!;
+                                protection = protectionForLocation(
+                                  persons[defenderIndex],
+                                  dropDownValue,
+                                  battleArmor: useBattleArmor,
+                                );
                               });
                             },
                             items:
@@ -747,12 +675,12 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      (calculateTotalModifiers(persons) >= 0)
+                      (toHitResult.totalModifier >= 0)
                           ? Text(
-                              'TN: $targetNumber, Roll +${calculateTotalModifiers(persons)}',
+                              'TN: ${toHitResult.targetNumber}, Roll +${toHitResult.totalModifier}',
                             )
                           : Text(
-                              'TN: $targetNumber, Roll ${calculateTotalModifiers(persons)}',
+                              'TN: ${toHitResult.targetNumber}, Roll ${toHitResult.totalModifier}',
                             ),
                     ],
                   ),
@@ -1030,12 +958,43 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                   });
                 },
               ),
-              if (protection.isNotEmpty) ...[
+              if (protection.isNotEmpty && afterLayer1Step != null) ...[
                 myCard(
                   Text(
-                    'Damage out of weapon: ${modDam.armorPiercing}${modDam.damageType}/${modDam.damage}${modDam.damageEffect}\nDamage after hitting ${afterlayer1[0].name}: ${afterlayer1[1].armorPiercing}${afterlayer1[1].damageType}/${afterlayer1[1].damage}${afterlayer1[1].damageEffect}',
+                    'Damage out of weapon: ${modDam.armorPiercing}${modDam.damageType}/${modDam.damage}${modDam.damageEffect}\nDamage after hitting ${afterLayer1Step.after.name}: ${afterLayer1Step.damageAfter.armorPiercing}${afterLayer1Step.damageAfter.damageType}/${afterLayer1Step.damageAfter.damage}${afterLayer1Step.damageAfter.damageEffect}',
                   ),
                   'After 1st barrier',
+                ),
+              ],
+            ],
+
+            if (persons[defenderIndex].battleArmor != null) ...[
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Personal Armor'),
+                  Switch(
+                    value: useBattleArmor,
+                    activeThumbColor: Colors.blue,
+                    inactiveThumbColor: Colors.amber,
+                    onChanged: (bool value) {
+                      setState(() {
+                        BA = value;
+                        protection = protectionForLocation(
+                          persons[defenderIndex],
+                          dropDownValue,
+                          battleArmor: BA,
+                        );
+                      });
+                    },
+                  ),
+                  const Text('Battle Armor'),
+                ],
+              ),
+              if (useBattleArmor) ...[
+                BattleArmorDiagram(
+                  persons[defenderIndex].battleArmor!,
+                  defenderIndex,
                 ),
               ],
             ],
@@ -1128,214 +1087,45 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   }
 
   int calculateOwnModifier(List<Person> persons) {
-    // Movement defense modifier
-    int moveOwnDefenseModifier = 0;
-    switch (moveAttacker) {
-      case 'Stand':
-      case 'Walk':
-      case 'Treading water':
-      case 'Swim':
-      case 'Run':
-        break;
-      case 'Jump':
-      case 'Glide':
-      case 'Fly':
-        moveOwnDefenseModifier = -2;
-        break;
-      case 'Evade':
-        moveOwnDefenseModifier = acrobaticsMod(persons[attackerIndex!]);
-        break;
-      case 'Immobile':
-        moveOwnDefenseModifier = 4;
-        break;
-      case 'Crawl':
-      case 'Prone':
-        moveOwnDefenseModifier = -1;
-        break;
+    if (attackerIndex == null) return 0;
+    return CombatCalculator.calculateRangedOwnDefenseModifier(
+      person: persons[attackerIndex!],
+      moveMode: moveAttacker,
+      size: defenderSize,
+      distanceMoved: movement,
+      stunned: attackerStunned,
+      surprised: attackerSurprised,
+    );
+  }
+
+  RangedToHitResult _calculateRangedToHit(List<Person> persons) {
+    if (attackerIndex == null) {
+      return const RangedToHitResult(totalModifier: 0, targetNumber: 0);
     }
-    int sizeMod = getSizeModifier(defenderSize);
-
-    int moveMod = targetMovement(movement);
-
-    int stunSurppriseMod = 0;
-
-    (attackerStunned || attackerSurprised)
-        ? stunSurppriseMod = 2
-        : stunSurppriseMod = 0;
-
-    return sizeMod + moveMod + moveOwnDefenseModifier + stunSurppriseMod;
+    return CombatCalculator.calculateRangedToHitModifiers(
+      attacker: persons[attackerIndex!],
+      selectedWeaponIndex: selectedweaponIndex,
+      range: totalDamage.range,
+      moveAttacker: moveAttacker,
+      defenderCover: defenderCover,
+      lineOfFire: lineOfFire,
+      aimed: aimed,
+      hitLocation: dropDownValue,
+      offhand: offhand,
+      vsMelee: vsMelee,
+      secondTarget: target,
+      friendlyInMelee: friendly,
+      fromBehind: fromBehind,
+      fireMode: _selectedMode ?? 'Select Mode',
+      shotsPerMeter: shotsPerMeter,
+      defenderTN: defenderTN,
+      skillModifiers: skillModifiers,
+      carefulAim: carefulaim,
+    );
   }
 
   int calculateTotalModifiers(List<Person> persons) {
-    int moveAttackModifier = 0;
-    // Movement Attacker modifier
-    switch (moveAttacker) {
-      case 'Stand':
-        moveAttackModifier = 0;
-        break;
-      case 'Walk':
-      case 'Treading water':
-        moveAttackModifier = -1;
-        break;
-      case 'Run':
-      case 'Crawl':
-      case 'Swim':
-        moveAttackModifier = -2;
-        break;
-      case 'Jump':
-      case 'Glide':
-      case 'Fly':
-        moveAttackModifier = -3;
-        break;
-      case 'Evade':
-        moveAttackModifier = -1000;
-        break;
-      case 'Immobile':
-      case 'Prone':
-        moveAttackModifier = 0;
-        break;
-    }
-    // Weapon skill:
-
-    // Range to target based on weapon
-    int rangeMod = 0;
-    if (attackerIndex == null) return 0;
-    if (selectedweaponIndex >= persons[attackerIndex!].weapons.length) return 0;
-    (totalDamage.range != null)
-        ? (persons[attackerIndex!].weapons[selectedweaponIndex].weaponSkill ==
-                      'Melee Weapons' ||
-                  persons[attackerIndex!]
-                          .weapons[selectedweaponIndex]
-                          .weaponSkill ==
-                      'Martial Arts')
-              ? (totalDamage.range! > 1)
-                    ? rangeMod = 1000
-                    : rangeMod = 0
-              : rangeMod = rangeModifier(
-                  totalDamage.range!,
-                  persons[attackerIndex!].weapons[selectedweaponIndex],
-                )
-        : rangeMod = 0;
-
-    // blast to hit
-    int blast = 0;
-    (persons[attackerIndex!].weapons[selectedweaponIndex].damageEffect == 'A')
-        ? blast = 2
-        : blast = 0;
-
-    int coverMod = getCoverModifier(defenderCover);
-    int lineMod = 0;
-    (lineOfFire) ? lineMod = -1 : lineMod = 0;
-
-    int aimedMod = 0;
-    (aimed) ? aimedMod = AimedShotModifier(dropDownValue) : aimedMod = 0;
-
-    final handedNess = persons[attackerIndex!].handedNess;
-    int offhandMod = 0;
-    if (offhand && handedNess != HandedNess.ambidextrous) {
-      offhandMod = -1;
-    }
-    int vsMeleeMod = 0;
-    (vsMelee) ? vsMeleeMod = -1 : vsMeleeMod = 0;
-    int targetMod = 0;
-    (target) ? targetMod = -1 : targetMod = 0;
-    int friendlyMod = 0;
-    (friendly) ? friendlyMod = -2 : friendlyMod = 0;
-
-    int fromBehindMod = 0;
-    (fromBehind) ? fromBehindMod = 1 : fromBehindMod = 0;
-
-    final condition = persons[attackerIndex!].condition;
-    final leftHandMod = condition.leftHandModifier;
-    final leftArmMod = condition.leftArmModifier;
-    final rightHandMod = condition.rightHandModifier;
-    final rightArmMod = condition.rightArmModifier;
-
-    int handArmMod;
-    switch (handedNess) {
-      case HandedNess.left:
-        handArmMod =
-            (offhand ? rightArmMod + rightHandMod : leftArmMod + leftHandMod) *
-            -1;
-      case HandedNess.right:
-        handArmMod =
-            (!offhand ? rightArmMod + rightHandMod : leftArmMod + leftHandMod) *
-            -1;
-      case HandedNess.ambidextrous:
-        final ambidextrousMod = min(
-          rightArmMod + rightHandMod,
-          leftArmMod + leftHandMod,
-        );
-        handArmMod = ambidextrousMod * -1;
-      case null:
-        handArmMod = 1000;
-    }
-    int fatigueModifier = 0;
-
-    var wilIndex = persons[attackerIndex!].attributes.indexWhere(
-      (element) => element.statName == "WIL",
-    );
-    int fatigue;
-    int wil = persons[attackerIndex!].attributes[wilIndex].statValue;
-
-    (fatigue = persons[attackerIndex!].condition.fatigue);
-
-    (fatigue - wil > 0)
-        ? fatigueModifier = (fatigue - wil) * -1
-        : fatigueModifier = 0;
-
-    // Burst Weapons
-    int burstMod = 0;
-    //B = Burst (Burst, Single, Controlled Burst - 2/3 shots, -1 Mod, Suppressionfire),
-    //TODO: S = Splash => Damage Weakest point next to impact site (damage transfer diagram),
-    //TODO: D = Subduing => Damage is fatigue + ConsciousnessCheck
-    //TODO: A = Area of Effect / Blast ==> +2 to Hit
-
-    if (_selectedMode == 'Select Mode') burstMod = 0;
-    if (_selectedMode == 'Burst') {
-      burstMod =
-          (persons[attackerIndex!].weapons[selectedweaponIndex].recoil == null)
-          ? -1000
-          : persons[attackerIndex!].weapons[selectedweaponIndex].recoil!;
-    }
-    if (_selectedMode == 'Single') burstMod = 0;
-    if (_selectedMode == 'Controlled') {
-      burstMod = -1;
-    }
-    if (_selectedMode == 'Suppression') {
-      burstMod =
-          (persons[attackerIndex!].weapons[selectedweaponIndex].recoil == null)
-          ? -1000
-          : -6 +
-                shotsPerMeter +
-                persons[attackerIndex!].weapons[selectedweaponIndex].recoil!;
-    }
-    int skillLevel = GetWeaponMods(
-      persons[attackerIndex!],
-      selectedweaponIndex,
-    );
-
-    int total =
-        defenderTN +
-        moveAttackModifier +
-        skillLevel +
-        fatigueModifier +
-        skillModifiers +
-        carefulaim +
-        rangeMod +
-        coverMod +
-        lineMod +
-        aimedMod +
-        offhandMod +
-        vsMeleeMod +
-        targetMod +
-        friendlyMod +
-        fromBehindMod +
-        handArmMod +
-        blast +
-        burstMod;
-
-    return total;
+    return _calculateRangedToHit(persons).totalModifier;
   }
 
   Widget selectAttacker() {
@@ -1448,6 +1238,12 @@ Indirect Attack (without Spotter)–4†
           _selectedValue = newValue;
           defenderIndex = persons.indexWhere(
             (element) => element.name == _selectedValue,
+          );
+          BA = false;
+          protection = protectionForLocation(
+            persons[defenderIndex],
+            dropDownValue,
+            battleArmor: false,
           );
         });
       },
@@ -1736,7 +1532,9 @@ Indirect Attack (without Spotter)–4†
       initialValue: defenderSize,
       onChanged: (newValue) {
         setState(() {
-          (newValue == null) ? defenderSize = 'none' : defenderSize = newValue;
+          (newValue == null)
+              ? defenderSize = 'Medium'
+              : defenderSize = newValue;
         });
       },
       items: listitems.map<DropdownMenuItem<String>>((value) {

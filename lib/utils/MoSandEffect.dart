@@ -4,71 +4,43 @@ import '../models/damage.dart';
 
 Damage modifyDamageForMoSandEffect(Damage Inputdamage, int distance) {
   Damage myDamageValue = Damage(
-      Inputdamage.armorPiercing,
-      Inputdamage.damageType,
-      Inputdamage.damage,
-      Inputdamage.damageEffect,
-      Inputdamage.range,
-      Inputdamage.MoS,
-      Inputdamage.fireMode,
-      Inputdamage.shotsFired);
+    Inputdamage.armorPiercing,
+    Inputdamage.damageType,
+    Inputdamage.damage,
+    Inputdamage.damageEffect,
+    Inputdamage.range,
+    Inputdamage.MoS,
+    Inputdamage.fireMode,
+    Inputdamage.shotsFired,
+  );
 
-  int myDamage = Inputdamage.damage;
-  int myShots = Inputdamage.shotsFired!;
-  int myMoS = Inputdamage.MoS!;
-/* 
-continuous: zie pagina 180 (damage zonder MoS)
-subduing: standaard damage maar als fatigue
-splash: standaard damage (want hit rules zijn in effect) --> -1 AP, lowest BAR of all body locations adjeacent to the location struck
-'', A, B, C, D, S,
-BS, BSC, CS, AS, BCS
-*/
-  if (Inputdamage.damageEffect == null ||
-      Inputdamage.damageEffect == ' ' ||
-      Inputdamage.damageEffect == '') {
-    myDamageValue.damage = Inputdamage.damage + (Inputdamage.MoS! ~/ 4);
-    return myDamageValue;
-  }
+  final int myDamage = Inputdamage.damage;
+  final int myShots = Inputdamage.shotsFired ?? 0;
+  final int myMoS = Inputdamage.MoS ?? 0;
+  final String effect = (Inputdamage.damageEffect ?? '').trim();
+  final String fireMode = Inputdamage.fireMode ?? '';
 
-  if (Inputdamage.damageEffect == 'A') {
-    myDamageValue.damage = max(Inputdamage.damage - distance, 0);
+  if (effect.contains('A')) {
+    myDamageValue.damage = max(myDamage - distance, 0);
     myDamageValue.armorPiercing = max(Inputdamage.armorPiercing - distance, 0);
-    return myDamageValue;
-  }
-
-  if (Inputdamage.damageEffect == 'B') {
-    if (Inputdamage.shotsFired == null || Inputdamage.MoS == null) {
-      return myDamageValue;
+  } else if (effect.contains('B')) {
+    if (fireMode == 'Burst' || fireMode == 'Controlled') {
+      myDamageValue.damage = myDamage + min(myShots, myMoS);
+    } else if (!effect.contains('C') ||
+        fireMode == 'Select Mode' ||
+        fireMode == 'Single' ||
+        fireMode == 'Suppression' ||
+        fireMode.isEmpty) {
+      myDamageValue.damage = myDamage + (myMoS ~/ 4);
     }
-
-    if (Inputdamage.fireMode == 'Select Mode' ||
-        Inputdamage.fireMode == 'Single' || Inputdamage.fireMode == null || Inputdamage.fireMode == '') {
-      myDamageValue.damage = Inputdamage.damage + (Inputdamage.MoS! ~/ 4);
-      return myDamageValue;
-    }
-
-    if (Inputdamage.fireMode == 'Burst' ||
-        Inputdamage.fireMode == 'Controlled') {
-      if (myShots < myMoS) {
-        int myNewDamage = (myDamage + myShots);
-        myDamageValue.damage = myNewDamage;
-        return myDamageValue;
-      }
-      if (Inputdamage.shotsFired! >= Inputdamage.MoS!) {
-        myDamageValue.damage = (Inputdamage.damage + Inputdamage.MoS!);
-        return myDamageValue;
-      }
-      return myDamageValue;
-    }
-  }
-  if (Inputdamage.fireMode == 'Suppression') {
-    myDamageValue.damage = Inputdamage.damage + (Inputdamage.MoS! ~/ 4);
-    return myDamageValue;
+  } else if (!effect.contains('C')) {
+    // Standard, Subduing (D), and Splash (S) apply standard MoS damage bonus.
+    myDamageValue.damage = myDamage + (myMoS ~/ 4);
   }
 
-  if (Inputdamage.damageEffect == 'S') {
-    myDamageValue.armorPiercing = max(Inputdamage.armorPiercing - 1, 0);
-    return myDamageValue;
+  if (effect.contains('S')) {
+    myDamageValue.armorPiercing = max(myDamageValue.armorPiercing - 1, 0);
   }
+
   return myDamageValue;
 }

@@ -472,9 +472,8 @@ class SkillsListEditState extends ConsumerState<SkillsListEdit> {
                     ),
                     ReorderableListView.builder(
                       shrinkWrap: true,
-                      onReorder: (oldIndex, newIndex) {
+                      onReorderItem: (oldIndex, newIndex) {
                         setState(() {
-                          if (newIndex > oldIndex) newIndex--;
                           final item = widget.person.skills.removeAt(oldIndex);
                           widget.person.skills.insert(newIndex, item);
                         });

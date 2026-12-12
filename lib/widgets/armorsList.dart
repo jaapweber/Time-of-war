@@ -62,9 +62,8 @@ class armorsListState extends ConsumerState<armorsList> {
             width: 475,
             child: ReorderableListView.builder(
               shrinkWrap: true,
-              onReorder: (oldIndex, newIndex) {
+              onReorderItem: (oldIndex, newIndex) {
                 setState(() {
-                  if (newIndex > oldIndex) newIndex--;
                   final item = widget.armor.removeAt(oldIndex);
                   widget.armor.insert(newIndex, item);
                   widget.onArmorChanged(widget.armor);
