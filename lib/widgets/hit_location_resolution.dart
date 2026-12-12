@@ -247,6 +247,14 @@ void applyLocationDamageAndEffects({
 
   totalDamage.damage = newDamage;
   notifier.damagePerson(totalDamage.damage, personIndex, false);
+
+  if (context.mounted) {
+    notifier.checkBleeding(
+      personIndex,
+      context,
+      attackStandardDamage: newDamage,
+    );
+  }
 }
 
 int applyFireModeMosBonus({

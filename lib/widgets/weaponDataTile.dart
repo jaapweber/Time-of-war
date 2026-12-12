@@ -370,17 +370,22 @@ class WeaponDataTile extends ConsumerWidget {
                       ),
                       SizedBox(
                         width: 70, // MediaQuery.of(context).size.width * 0.05,
-                        child: Row(
-                          children: [
-                            Text(
-                              person.weapons[index].armorPiercing.toString(),
-                            ),
-                            Text(person.weapons[index].damageType),
-                            Text('/${person.weapons[index].damage.toString()}'),
-                            (person.weapons[index].damageEffect != null)
-                                ? Text(person.weapons[index].damageEffect!)
-                                : const Text(''),
-                          ],
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                person.weapons[index].armorPiercing.toString(),
+                              ),
+                              Text(person.weapons[index].damageType),
+                              Text('/${person.weapons[index].damage.toString()}'),
+                              (person.weapons[index].damageEffect != null)
+                                  ? Text(person.weapons[index].damageEffect!)
+                                  : const Text(''),
+                            ],
+                          ),
                         ),
                       ),
                       SizedBox(

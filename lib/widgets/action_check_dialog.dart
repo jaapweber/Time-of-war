@@ -391,7 +391,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
             Expanded(
               child: DropdownButtonFormField<ActionDifficulty>(
                 isExpanded: true,
-                value: _difficulty,
+                initialValue: _difficulty,
                 decoration: const InputDecoration(
                   isDense: true,
                   labelText: 'Difficulty',
@@ -415,7 +415,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
             Expanded(
               child: DropdownButtonFormField<ActionCondition>(
                 isExpanded: true,
-                value: _condition,
+                initialValue: _condition,
                 decoration: const InputDecoration(
                   isDense: true,
                   labelText: 'Conditions',
@@ -445,7 +445,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                 flex: 2,
                 child: DropdownButtonFormField<SpecialtyMatch>(
                   isExpanded: true,
-                  value: _specialtyMatch,
+                  initialValue: _specialtyMatch,
                   decoration: InputDecoration(
                     isDense: true,
                     labelText: 'Specialty (${widget.skill!.specialisation})',
@@ -477,7 +477,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                 flex: 2,
                 child: DropdownButtonFormField<String?>(
                   isExpanded: true,
-                  value: _secondAttribute,
+                  initialValue: _secondAttribute,
                   decoration: const InputDecoration(
                     isDense: true,
                     labelText: '2nd Attribute (Double Check)',

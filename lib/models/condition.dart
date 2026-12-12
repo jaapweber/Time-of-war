@@ -66,8 +66,8 @@ class Condition {
     this.unconsciousCheck = false,
     this.knockDown = false,
     this.knockDownCheck = false,
-    this.wounds,
-  });
+    List<String>? wounds,
+  }) : wounds = wounds ?? <String>[];
 
   Map<String, dynamic> toJson() {
     return {

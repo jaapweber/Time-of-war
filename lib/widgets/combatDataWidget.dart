@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
-import '../utils/printWounds.dart';
-
 import '../provider/persons_provider.dart';
 import '../utils/createChoices.dart';
+import '../utils/printWounds.dart';
 import 'condition.dart';
-import './myCard.dart';
+import 'medical_treatment_dialog.dart';
+import 'myCard.dart';
 
 Widget CombatDataBig(
   BuildContext context,
@@ -45,7 +45,6 @@ Widget CombatDataBig(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    //   Text(""),
                     HealthGesture(
                       person: person,
                       personIndex: personIndex,
@@ -115,13 +114,13 @@ Widget CombatDataSmall(
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: EdgeInsets.only(left: 0.0),
+              padding: const EdgeInsets.only(left: 0.0),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Health:"),
-                  Text("Fatigue:"),
+                  const Text("Health:"),
+                  const Text("Fatigue:"),
                   Text(() {
                     switch (person.handedNess) {
                       case HandedNess.left:
@@ -248,11 +247,11 @@ class CombatDataWidget extends ConsumerStatefulWidget {
 class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
   @override
   Widget build(BuildContext context) {
-    var personIndex = widget.personIndex;
-
-    Person person = ref.watch(personsNotifierProvider)[personIndex];
+    final int personIndex = widget.personIndex;
+    final Person person = ref.watch(personsNotifierProvider)[personIndex];
     final bool stunned = person.condition.stunned;
     final bool unconscious = person.condition.unconscious;
+    final bool bleeding = person.condition.bleeding;
 
     return myCard(
       Column(
@@ -299,41 +298,135 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
               ),
             ],
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text('Stun:'),
-              Switch(
-                // This bool value toggles the switch.
-                value: stunned,
-                activeThumbColor: Colors.red,
-                inactiveThumbColor: Colors.green,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Stun:'),
+                  Switch(
+                    value: stunned,
+                    activeThumbColor: Colors.red,
+                    inactiveThumbColor: Colors.green,
+                    onChanged: (bool value) {
+                      setState(() {
+                        ref
+                            .read(personsNotifierProvider.notifier)
+                            .toggleStun(personIndex);
+                      });
+                    },
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Unconscious:'),
+                  Switch(
+                    value: unconscious,
+                    activeThumbColor: Colors.red,
+                    inactiveThumbColor: Colors.green,
+                    onChanged: (bool value) {
+                      setState(() {
+                        ref
+                            .read(personsNotifierProvider.notifier)
+                            .toggleConsious(personIndex);
+                      });
+                    },
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Bleeding:'),
+                  Switch(
+                    value: bleeding,
+                    activeThumbColor: Colors.red,
+                    inactiveThumbColor: Colors.green,
+                    onChanged: (bool value) {
+                      if (value) {
+                        ref
+                            .read(personsNotifierProvider.notifier)
+                            .failedBleedingCheck(personIndex);
+                      } else {
+                        ref
+                            .read(personsNotifierProvider.notifier)
+                            .passedBleedingCheck(personIndex);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              if (bleeding)
+                OutlinedButton.icon(
+                  icon: const Icon(
+                    Icons.water_drop,
+                    color: Colors.red,
+                    size: 16,
+                  ),
+                  label: const Text('End Phase: +1 Bleeding Damage'),
+                  onPressed: () {
                     ref
                         .read(personsNotifierProvider.notifier)
-                        .toggleStun(personIndex);
-                  });
-                },
-              ),
-              const Text('Unconscious'),
-              Switch(
-                // This bool value toggles the switch.
-                value: unconscious,
-                activeThumbColor: Colors.red,
-                inactiveThumbColor: Colors.green,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .toggleConsious(personIndex);
-                  });
-                },
-              ),
+                        .damagePerson(1, personIndex, false);
+                  },
+                ),
             ],
           ),
+          if (person.condition.damageReceived > 0 ||
+              bleeding ||
+              (person.condition.wounds ?? const []).isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                if (bleeding)
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.healing, size: 16, color: Colors.red),
+                    label: const Text('Stop Bleeding'),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => MedicalTreatmentDialog(
+                        patientIndex: personIndex,
+                        initialProcedure: MedicalProcedure.stopBleeding,
+                      ),
+                    ),
+                  ),
+                if (person.condition.damageReceived > 0 || bleeding)
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.medical_services, size: 16),
+                    label: const Text('Stabilize'),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => MedicalTreatmentDialog(
+                        patientIndex: personIndex,
+                        initialProcedure: MedicalProcedure.stabilize,
+                      ),
+                    ),
+                  ),
+                if ((person.condition.wounds ?? const []).isNotEmpty ||
+                    person.condition.damageReceived > 0)
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.local_hospital, size: 16),
+                    label: const Text('Surgery'),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => MedicalTreatmentDialog(
+                        patientIndex: personIndex,
+                        initialProcedure: MedicalProcedure.surgery,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 6),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -379,72 +472,3 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
     );
   }
 }
-/*
-class CombatDataWidgetSmall extends ConsumerStatefulWidget {
-  final int personIndex;
-  const CombatDataWidgetSmall({
-    required this.personIndex,
-    Key? key,
-  }) : super(key: key);
-  @override
-  ConsumerState<CombatDataWidgetSmall> createState() =>
-      CombatDataWidgetSmallState();
-}
-
-class CombatDataWidgetSmallState extends ConsumerState<CombatDataWidgetSmall> {
-  @override
-  Widget build(BuildContext context) {
-    var personIndex = widget.personIndex;
-
-    // = ModalRoute.of(context)?.settings.arguments as int;
-    //Person person = ref.watch(personsNotifierProvider)[personIndex];
-    bool? stunned;
-    (ref.read(personsNotifierProvider)[personIndex].condition.stunned != null)
-        ? stunned =
-            ref.read(personsNotifierProvider)[personIndex].condition.stunned
-        : stunned = false;
-    bool? unconscious;
-    (ref.read(personsNotifierProvider)[personIndex].condition.unconscious !=
-            null)
-        ? unconscious =
-            ref.read(personsNotifierProvider)[personIndex].condition.unconscious
-        : unconscious = false;
-
-    return Column(
-      children: [
-        Row(
-          children: [
-            const Text('Stun:'),
-            Switch(
-                // This bool value toggles the switch.
-                value: stunned,
-                activeColor: Colors.red,
-                inactiveThumbColor: Colors.green,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .toggleStun(personIndex);
-                  });
-                }),
-            const Text('Unconscious'),
-            Switch(
-                // This bool value toggles the switch.
-                value: unconscious,
-                activeColor: Colors.red,
-                inactiveThumbColor: Colors.green,
-                onChanged: (bool value) {
-                  // This is called when the user toggles the switch.
-                  setState(() {
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .toggleConsious(personIndex);
-                  });
-                }),
-          ],
-        ),
-      ],
-    );
-  }
-}*/

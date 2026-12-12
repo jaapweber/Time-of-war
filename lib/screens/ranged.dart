@@ -1,6 +1,7 @@
 // ignore_for_file: file_names, non_constant_identifier_names
 
 import 'dart:core';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,7 +24,6 @@ import '../widgets/myCard.dart';
 import '../widgets/takeFire.dart';
 import '../widgets/weaponDataTile.dart';
 import 'home_screen.dart';
-
 
 class RangedCombatFire extends ConsumerStatefulWidget {
   const RangedCombatFire({super.key});
@@ -497,18 +497,30 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                     labelText: 'Line of Sight',
                   ),
                   items: const [
-                    DropdownMenuItem(value: 'direct', child: Text('Direct')),
+                    DropdownMenuItem(
+                      value: 'direct',
+                      child: Text('Direct', style: TextStyle(fontSize: 13)),
+                    ),
                     DropdownMenuItem(
                       value: 'blind',
-                      child: Text('Blind Fire (-4)'),
+                      child: Text(
+                        'Blind Fire (-4)',
+                        style: TextStyle(fontSize: 13),
+                      ),
                     ),
                     DropdownMenuItem(
                       value: 'indirect_spotter',
-                      child: Text('Indirect + Spotter (-2)'),
+                      child: Text(
+                        'Indirect + Spotter (-2)',
+                        style: TextStyle(fontSize: 13),
+                      ),
                     ),
                     DropdownMenuItem(
                       value: 'indirect_no_spotter',
-                      child: Text('Indirect No Spotter (-4)'),
+                      child: Text(
+                        'Indirect No Spotter (-4)',
+                        style: TextStyle(fontSize: 13),
+                      ),
                     ),
                   ],
                   onChanged: (value) => setState(() {
@@ -560,7 +572,11 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
               _compactSwitch('Off-hand', offhand, (v) => offhand = v),
               _compactSwitch('Defending vs Melee', vsMelee, (v) => vsMelee = v),
               _compactSwitch('2nd target', target, (v) => target = v),
-              _compactSwitch('Friendly in Melee', friendly, (v) => friendly = v),
+              _compactSwitch(
+                'Friendly in Melee',
+                friendly,
+                (v) => friendly = v,
+              ),
               _compactSwitch(
                 'Friendly in LoF',
                 lineOfFire,
@@ -711,18 +727,22 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                     value: _selectedMode,
                     underline: Container(),
                     dropdownColor: const Color.fromARGB(250, 255, 214, 64),
-                    items: const [
-                      'Select Mode',
-                      'Single',
-                      'Controlled',
-                      'Burst',
-                      'Suppression',
-                    ].map((value) {
-                      return DropdownMenuItem<String>(
-                        value: value,
-                        child: Text(value, style: const TextStyle(fontSize: 13)),
-                      );
-                    }).toList(),
+                    items:
+                        const [
+                          'Select Mode',
+                          'Single',
+                          'Controlled',
+                          'Burst',
+                          'Suppression',
+                        ].map((value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(
+                              value,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          );
+                        }).toList(),
                     onChanged: (newValue) {
                       setState(() {
                         _selectedMode = newValue!;
@@ -785,9 +805,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 minimumRoll > 12
                     ? 'Need 12 + Bonus!'
                     : 'Need $minimumRoll+ on 2D6',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
                 key: const Key('ranged_need_roll'),
               ),
               Chip(
@@ -918,10 +937,9 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 FilledButton.icon(
                   icon: const Icon(Icons.broken_image, size: 18),
                   onPressed: () {
-                    final barrierRes = CombatCalculator.resolveArmorLayers(
-                      [activeBarrier],
-                      modDam,
-                    );
+                    final barrierRes = CombatCalculator.resolveArmorLayers([
+                      activeBarrier,
+                    ], modDam);
                     final newInt =
                         barrierRes.updatedLayers.first.integrity ?? 0;
                     ref
@@ -1071,7 +1089,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 ),
               ),
               _stepperBox(
-                label: 'Target Moved (m)',
+                label: 'Defender Moved (m)',
                 value: defenderDistanceMoved,
                 min: 0,
                 max: 300,
@@ -1086,24 +1104,28 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                   dropdownColor: const Color.fromARGB(250, 255, 214, 64),
                   decoration: const InputDecoration(
                     isDense: true,
-                    labelText: 'Target Size',
+                    labelText: 'Defender Size',
                   ),
                   initialValue: defenderSize,
-                  items: const <String>[
-                 'Monstrous',
-                 'VeryLarge',
-                 'Large',
-                 'Medium',
-                 'Small',
-                 'VerySmall',
-                 'ExtremelySmall',
-                 'Tiny',
-               ].map<DropdownMenuItem<String>>((value) {
-                 return DropdownMenuItem<String>(
-                   value: value,
-                   child: Text(value, style: const TextStyle(fontSize: 13)),
-                 );
-               }).toList(),
+                  items:
+                      const <String>[
+                        'Monstrous',
+                        'VeryLarge',
+                        'Large',
+                        'Medium',
+                        'Small',
+                        'VerySmall',
+                        'ExtremelySmall',
+                        'Tiny',
+                      ].map<DropdownMenuItem<String>>((value) {
+                        return DropdownMenuItem<String>(
+                          value: value,
+                          child: Text(
+                            value,
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        );
+                      }).toList(),
                   onChanged: (newValue) {
                     setState(() => defenderSize = newValue ?? 'Medium');
                   },
@@ -1296,10 +1318,9 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
               function: (value) {
                 if (activeBarrier != null &&
                     (activeBarrier.integrity ?? 0) > 0) {
-                  final barrierRes = CombatCalculator.resolveArmorLayers(
-                    [activeBarrier],
-                    modifyDamageForMoSandEffect(totalDamage, 0),
-                  );
+                  final barrierRes = CombatCalculator.resolveArmorLayers([
+                    activeBarrier,
+                  ], modifyDamageForMoSandEffect(totalDamage, 0));
                   final newIntegrity =
                       barrierRes.updatedLayers.first.integrity ?? 0;
                   ref

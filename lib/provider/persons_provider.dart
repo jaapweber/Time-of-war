@@ -774,60 +774,169 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     );
   }
 
-  void checkBleeding(int personIndex, BuildContext context) {
-    List<Person> newState = [...state];
-    int bod = newState[personIndex].attributes[1].statValue;
-    int bleedingThreshold = (bod / 2).ceil();
-    int damageReceived = newState[personIndex].condition.damageReceived;
-    bool performBleedingCheck = damageReceived > bleedingThreshold;
+ void checkBleeding(
+    int personIndex,
+    BuildContext context, {
+    int? attackStandardDamage,
+  }) {
+    final person = state[personIndex];
 
-    if (!performBleedingCheck) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Bleeding Check'),
-          content: const Text('No Check needed'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                toggleBleedingCheck(personIndex);
-                Navigator.pop(context);
-              },
-              child: const Text('OK'),
-            ),
-          ],
-        ),
-      );
+    // Page 184: Once bleeding, no further Bleeding Checks are required
+    if (person.condition.bleeding) {
       return;
     }
 
-    showDialog(
+    final bodIndex = person.attributes.indexWhere((a) => a.statName == 'BOD');
+    final int bod = bodIndex != -1 ? person.attributes[bodIndex].statValue : 0;
+    final int bleedingThreshold = (bod / 2).ceil();
+    final int damageToCheck =
+        attackStandardDamage ?? person.condition.damageReceived;
+
+    if (damageToCheck <= bleedingThreshold) {
+      return;
+    }
+
+    const int targetNumber = 12;
+    final int netModifier = bod; // Page 184: unmodified BOD Single Attribute Check
+    final int needRoll = (targetNumber - netModifier).clamp(3, 13);
+    int? selectedRoll;
+
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Bleeding Check'),
-        content: Text('TN = 12\nRoll 2D6 plus $bod'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              failedBleedingCheck(personIndex);
-              toggleBleedingCheck(personIndex);
-              Navigator.pop(context);
-            },
-            child: const Text('Failed'),
-          ),
-          TextButton(
-            onPressed: () {
-              passedBleedingCheck(personIndex);
-              toggleBleedingCheck(personIndex);
-              Navigator.pop(context);
-            },
-            child: const Text('Passed'),
-          ),
-        ],
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final int? total =
+              selectedRoll != null ? selectedRoll! + netModifier : null;
+          final bool? passed = selectedRoll != null
+              ? (selectedRoll != 2 && total! >= targetNumber)
+              : null;
+
+          return AlertDialog(
+            title: const Text('Bleeding Check (Unmodified BOD)'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${person.name} suffered $damageToCheck Standard damage '
+                    '(exceeds BOD/2 threshold of $bleedingThreshold).',
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    needRoll > 12
+                        ? 'Need 12 + Edge/Bonus (TN $targetNumber)'
+                        : 'Need $needRoll+ on 2D6',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Modifier Breakdown (p. 184):',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text('• Base Single Attribute TN: $targetNumber'),
+                        Text('• BOD Attribute: ${bod >= 0 ? '+$bod' : '$bod'}'),
+                        const Text('• Injury / Fatigue Mods: +0 (Unmodified check)'),
+                        Text(
+                          '• Net Roll Modifier: ${netModifier >= 0 ? '+$netModifier' : '$netModifier'}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Tap physical 2D6 roll:',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      for (int roll = 2; roll <= 12; roll++)
+                        SizedBox(
+                          width: 40,
+                          height: 36,
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              backgroundColor:
+                                  selectedRoll == roll ? Colors.amber : null,
+                            ),
+                            onPressed: () =>
+                                setDialogState(() => selectedRoll = roll),
+                            child: Text(
+                              '$roll',
+                              style: TextStyle(
+                                fontWeight: selectedRoll == roll
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (selectedRoll != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      'Roll $selectedRoll ${netModifier >= 0 ? '+ $netModifier' : '- ${netModifier.abs()}'} = $total vs TN $targetNumber',
+                    ),
+                    Text(
+                      passed!
+                          ? 'PASSED — Not Bleeding'
+                          : 'FAILED — Bleeding (1 Standard damage per End Phase)',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: passed ? Colors.green.shade800 : Colors.red.shade800,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  failedBleedingCheck(personIndex);
+                  Navigator.of(dialogContext).pop();
+                },
+                child: const Text('Failed (Bleeding)'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  if (passed == false) {
+                    failedBleedingCheck(personIndex);
+                  } else {
+                    passedBleedingCheck(personIndex);
+                  }
+                  Navigator.of(dialogContext).pop();
+                },
+                child: Text(
+                  selectedRoll == null
+                      ? 'Passed'
+                      : (passed! ? 'Confirm Passed' : 'Confirm Bleeding'),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
-}
+  }
 
 final personsNotifierProvider =
     StateNotifierProvider<PersonsNotifier, List<Person>>((ref) {

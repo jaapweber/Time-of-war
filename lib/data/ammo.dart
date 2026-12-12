@@ -1,43 +1,754 @@
+// ignore_for_file: file_names
+
 class Ammo {
-late String ammoName;
-late int armorPiercing;
-late  String? damageType; // Ballistic, Energy, Melee, Special, Explosive
-late  int damage;
-late  String?
-      damageEffect; // Area-Effect, Burst-Fire, Continuous Damage, Subduing/Disabling daamge, Splash Damage
-late  String? notes;
+  late String ammoName;
+  late String category; // 'Specialty' or 'Ordnance'
+  String? ordnanceClass; // 'A', 'B', 'C', 'D', 'E' for Ordnance
+  late int armorPiercing;
+  String? damageType; // 'B', 'E', 'M', 'S', 'X'
+  late int damage;
+  String? damageEffect; // 'A', 'B', 'C', 'D', 'S', 'AC', 'AD', 'ACD', 'ACS', 'CS'
+  double? massKg;
+  double? costModifierOrBase;
+  String? notes;
 
-Ammo ({required this.ammoName, required this.armorPiercing, this.damageType, required this.damage, this.damageEffect, this.notes});
+  Ammo({
+    required this.ammoName,
+    this.category = 'Specialty',
+    this.ordnanceClass,
+    required this.armorPiercing,
+    this.damageType,
+    required this.damage,
+    this.damageEffect,
+    this.massKg,
+    this.costModifierOrBase,
+    this.notes,
+  });
 
-Map toJson() => {
+  Map<String, dynamic> toJson() => {
         'ammoName': ammoName,
+        'category': category,
+        'ordnanceClass': ordnanceClass,
         'armorPiercing': armorPiercing,
         'damageType': damageType,
         'damage': damage,
         'damageEffect': damageEffect,
+        'massKg': massKg,
+        'costModifierOrBase': costModifierOrBase,
         'notes': notes,
       };
 
-Ammo.fromJson(Map<String, dynamic> json) {
-ammoName = json['ammoName'];
-        armorPiercing = json['armorPiercing'];
-        damageType = json['damageType'];
-        damage = json['damage'];
-        damageEffect = json['damageEffect'];
-        notes = json['notes'];  
+  Ammo.fromJson(Map<String, dynamic> json) {
+    ammoName = json['ammoName'];
+    category = json['category'] ?? 'Specialty';
+    ordnanceClass = json['ordnanceClass'];
+    armorPiercing = json['armorPiercing'];
+    damageType = json['damageType'];
+    damage = json['damage'];
+    damageEffect = json['damageEffect'];
+    massKg = (json['massKg'] as num?)?.toDouble();
+    costModifierOrBase = (json['costModifierOrBase'] as num?)?.toDouble();
+    notes = json['notes'];
   }
 }
 
-List <Ammo> ammoLoads = 
-[
-Ammo(ammoName: 'AET', armorPiercing: 0,  damage: 0, notes: 'AP 50% (ROUND DOWN) VS. BARRIERS'),
-Ammo(ammoName: 'AIR-BURST', armorPiercing: -1, damage: -1, damageEffect: 'S', damageType: 'X', notes: 'AVAILABLE TO RIFLES ONLY; REQUIRES GUIDED RIFLE MODULE; COMPLEX ACTION TO ATTACK, *On a Fumble, weapon explosively misfires and delivers half AP/BD damage to attacker. (The weapon is also destroyed.)',),
-Ammo(ammoName: 'ARMOR-PIERCING', armorPiercing: 2, damage: -1, damageType: 'B'),
-Ammo(ammoName: 'EXPLOSIVE', armorPiercing: -1, damage: 1, damageType: 'X', damageEffect: 'S', notes: 'On a Fumble, weapon explosively misfires and delivers half AP/BD damage to attacker. (The weapon is also destroyed.)'),
-Ammo(ammoName: 'FLECHETTE', armorPiercing: -3, damage: 1, damageEffect: 'S', damageType: 'B', notes: 'UNAVAILABLE TO SHOTGUNS'),
-Ammo(ammoName: 'FRANGIBLE', armorPiercing: -1, damage: 0, damageType: 'B', notes: '0 AP VS. BARRIERS'),
-Ammo(ammoName: 'INCENDIARY', armorPiercing: -1, damage: -1, damageEffect: 'CS', damageType: 'B'),
-Ammo(ammoName: 'RADIOACTIVE TRACKER', armorPiercing: 0, damage: 0, notes: 'TARGET “TAGGED” ON A SUCCESSFUL HIT (EVEN IF UNDAMAGED); SIGNATURE LASTS 1 MONTH; REQUIRES TRACKER SCANNER TO SPOT.'),
-Ammo(ammoName: 'SUBSONIC', armorPiercing: -2, damage: -1, damageType: 'B', notes: 'HALF RANGE, –1 PERCEPTION TO HEAR THE SHOT'),
-Ammo(ammoName: 'TRACER', armorPiercing: 0, damage: 0, notes: '+1 ATTACK ROLL MODIFIER FOR SUPPRESSION FIRE OR IN DARKNESS; +2 PERCEPTION TO SPOT ATTACKER USING TRACER AMMO'),
+List<Ammo> ammoLoads = [
+  // ---------------------------------------------------------------------------
+  // BOW & ARROW SPECIALTY AMMO (p. 285)
+  // ---------------------------------------------------------------------------
+  Ammo(
+    ammoName: 'BOW: EXPLOSIVE',
+    category: 'Specialty',
+    armorPiercing: -1,
+    damageType: 'X',
+    damage: 1,
+    damageEffect: 'S',
+    costModifierOrBase: 3.0,
+    notes: 'Bow and crossbow specialty ammo; Cost x3.',
+  ),
+  Ammo(
+    ammoName: 'BOW: INCENDIARY',
+    category: 'Specialty',
+    armorPiercing: -1,
+    damageType: 'B',
+    damage: -1,
+    damageEffect: 'CS',
+    costModifierOrBase: 1.5,
+    notes: 'Bow and crossbow specialty ammo; changes BD to Continuous/Splash; Cost x1.5.',
+  ),
+
+  // ---------------------------------------------------------------------------
+  // SLUG-THROWER SPECIALTY AMMO (p. 285)
+  // ---------------------------------------------------------------------------
+  Ammo(
+    ammoName: 'AET',
+    category: 'Specialty',
+    armorPiercing: 0,
+    damage: 0,
+    costModifierOrBase: 2.0,
+    notes: 'AP 50% (round down) vs. barriers; Cost x2.',
+  ),
+  Ammo(
+    ammoName: 'AIR-BURST',
+    category: 'Specialty',
+    armorPiercing: -1,
+    damageType: 'X',
+    damage: -1,
+    damageEffect: 'S',
+    costModifierOrBase: 8.0,
+    notes:
+        'Available to rifles only; requires Guided Rifle Module; Complex Action to attack. On Fumble, weapon explosively misfires for half AP/BD to attacker and is destroyed.',
+  ),
+  Ammo(
+    ammoName: 'ARMOR-PIERCING',
+    category: 'Specialty',
+    armorPiercing: 2,
+    damageType: 'B',
+    damage: -1,
+    costModifierOrBase: 3.0,
+    notes: 'Cost x3.',
+  ),
+  Ammo(
+    ammoName: 'EXPLOSIVE',
+    category: 'Specialty',
+    armorPiercing: -1,
+    damageType: 'X',
+    damage: 1,
+    damageEffect: 'S',
+    costModifierOrBase: 3.0,
+    notes:
+        'On Fumble, weapon explosively misfires for half AP/BD to attacker and is destroyed; Cost x3.',
+  ),
+  Ammo(
+    ammoName: 'FLECHETTE',
+    category: 'Specialty',
+    armorPiercing: -3,
+    damageType: 'B',
+    damage: 1,
+    damageEffect: 'S',
+    costModifierOrBase: 1.0,
+    notes: 'Unavailable to shotguns; Cost x1.',
+  ),
+  Ammo(
+    ammoName: 'FRANGIBLE',
+    category: 'Specialty',
+    armorPiercing: -1,
+    damageType: 'B',
+    damage: 0,
+    costModifierOrBase: 2.0,
+    notes: 'Unavailable to shotguns; 0 AP vs. barriers; Cost x2.',
+  ),
+  Ammo(
+    ammoName: 'INCENDIARY',
+    category: 'Specialty',
+    armorPiercing: -1,
+    damageType: 'B',
+    damage: -1,
+    damageEffect: 'CS',
+    costModifierOrBase: 1.5,
+    notes: 'Adds Continuous/Splash to BD; Cost x1.5.',
+  ),
+  Ammo(
+    ammoName: 'RADIOACTIVE TRACKER',
+    category: 'Specialty',
+    armorPiercing: 0,
+    damageType: 'B',
+    damage: 0,
+    costModifierOrBase: 3.5,
+    notes:
+        'Target tagged on successful hit (even if undamaged); signature lasts 1 month; requires Tracker Scanner to spot.',
+  ),
+  Ammo(
+    ammoName: 'SUBSONIC',
+    category: 'Specialty',
+    armorPiercing: -2,
+    damageType: 'B',
+    damage: -1,
+    costModifierOrBase: 1.0,
+    notes: 'Half range; -1 Perception to hear the shot.',
+  ),
+  Ammo(
+    ammoName: 'TRACER',
+    category: 'Specialty',
+    armorPiercing: 0,
+    damage: 0,
+    costModifierOrBase: 1.5,
+    notes:
+        '+1 attack roll modifier for Suppression Fire or in darkness; +2 Perception to spot attacker using tracer ammo.',
+  ),
+
+  // ---------------------------------------------------------------------------
+  // GAUSS & GYROJET SPECIALTY AMMO (p. 285)
+  // ---------------------------------------------------------------------------
+  Ammo(
+    ammoName: 'GDPC ROUNDS (GAUSS)',
+    category: 'Specialty',
+    armorPiercing: 1,
+    damageType: 'S',
+    damage: 5,
+    damageEffect: 'ACD',
+    costModifierOrBase: 2.0,
+    notes:
+        'Support Gauss weapons only; replaces normal weapon damage with Class D Gas Ordnance (1S/5ACD, 12m radius).',
+  ),
+  Ammo(
+    ammoName: 'GUIDED GYROJET ROUNDS',
+    category: 'Specialty',
+    armorPiercing: -1,
+    damage: -1,
+    costModifierOrBase: 8.0,
+    notes:
+        'Requires Guided Rifle Module; Complex Action to attack; +2 to attack roll; Cost x8.',
+  ),
+
+  // ---------------------------------------------------------------------------
+  // ORDNANCE MUNITIONS (pp. 282-284) — No AP reduction at Extreme Range
+  // ---------------------------------------------------------------------------
+  // Anti-Personnel
+  Ammo(
+    ammoName: 'ORDNANCE, ANTI-PERSONNEL (CLASS A)',
+    category: 'Ordnance',
+    ordnanceClass: 'A',
+    armorPiercing: 2,
+    damageType: 'X',
+    damage: 8,
+    damageEffect: 'A',
+    massKg: 0.2,
+    costModifierOrBase: 2,
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, ANTI-PERSONNEL (CLASS B)',
+    category: 'Ordnance',
+    ordnanceClass: 'B',
+    armorPiercing: 3,
+    damageType: 'X',
+    damage: 10,
+    damageEffect: 'A',
+    massKg: 0.45,
+    costModifierOrBase: 8,
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, ANTI-PERSONNEL (CLASS C)',
+    category: 'Ordnance',
+    ordnanceClass: 'C',
+    armorPiercing: 4,
+    damageType: 'X',
+    damage: 12,
+    damageEffect: 'A',
+    massKg: 0.6,
+    costModifierOrBase: 16,
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, ANTI-PERSONNEL (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 4,
+    damageType: 'X',
+    damage: 13,
+    damageEffect: 'A',
+    massKg: 2.0,
+    costModifierOrBase: 24,
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, ANTI-PERSONNEL (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 4,
+    damageType: 'X',
+    damage: 14,
+    damageEffect: 'A',
+    massKg: 4.0,
+    costModifierOrBase: 32,
+  ),
+
+  // Air-Burst (Mortars Only)
+  Ammo(
+    ammoName: 'ORDNANCE, AIR-BURST (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 5,
+    damageType: 'X',
+    damage: 10,
+    damageEffect: 'A',
+    massKg: 2.0,
+    costModifierOrBase: 60,
+    notes: 'Mortars only; ignores ground-level cover.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, AIR-BURST (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 5,
+    damageType: 'X',
+    damage: 11,
+    damageEffect: 'A',
+    massKg: 4.0,
+    costModifierOrBase: 80,
+    notes: 'Mortars only; ignores ground-level cover.',
+  ),
+
+  // Anti-Vehicle (Max 1m blast area; halve AP/BD if not directly hit)
+  Ammo(
+    ammoName: 'ORDNANCE, ANTI-VEHICLE (CLASS C)',
+    category: 'Ordnance',
+    ordnanceClass: 'C',
+    armorPiercing: 8,
+    damageType: 'X',
+    damage: 10,
+    damageEffect: 'A',
+    massKg: 1.0,
+    costModifierOrBase: 100,
+    notes: 'Max 1m blast area; halve AP/BD for secondary targets.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, ANTI-VEHICLE (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 8,
+    damageType: 'X',
+    damage: 11,
+    damageEffect: 'A',
+    massKg: 3.0,
+    costModifierOrBase: 250,
+    notes: 'Max 1m blast area; halve AP/BD for secondary targets.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, ANTI-VEHICLE (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 8,
+    damageType: 'X',
+    damage: 12,
+    damageEffect: 'A',
+    massKg: 5.0,
+    costModifierOrBase: 400,
+    notes: 'Max 1m blast area; halve AP/BD for secondary targets.',
+  ),
+
+  // Flash
+  Ammo(
+    ammoName: 'ORDNANCE, FLASH (CLASS A)',
+    category: 'Ordnance',
+    ordnanceClass: 'A',
+    armorPiercing: 2,
+    damageType: 'S',
+    damage: 2,
+    damageEffect: 'AD',
+    massKg: 0.2,
+    costModifierOrBase: 2,
+    notes: 'No effect vs. anti-flash BAR higher than AP.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, FLASH (CLASS B)',
+    category: 'Ordnance',
+    ordnanceClass: 'B',
+    armorPiercing: 3,
+    damageType: 'S',
+    damage: 3,
+    damageEffect: 'AD',
+    massKg: 0.45,
+    costModifierOrBase: 8,
+    notes: 'No effect vs. anti-flash BAR higher than AP.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, FLASH (CLASS C)',
+    category: 'Ordnance',
+    ordnanceClass: 'C',
+    armorPiercing: 4,
+    damageType: 'S',
+    damage: 4,
+    damageEffect: 'AD',
+    massKg: 0.6,
+    costModifierOrBase: 16,
+    notes: 'No effect vs. anti-flash BAR higher than AP.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, FLASH (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 5,
+    damageType: 'S',
+    damage: 5,
+    damageEffect: 'AD',
+    massKg: 2.0,
+    costModifierOrBase: 24,
+    notes: 'No effect vs. anti-flash BAR higher than AP.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, FLASH (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 7,
+    damageType: 'S',
+    damage: 6,
+    damageEffect: 'AD',
+    massKg: 4.0,
+    costModifierOrBase: 32,
+    notes: 'No effect vs. anti-flash BAR higher than AP.',
+  ),
+
+  // Gas (Tear Gas / Inhalation)
+  Ammo(
+    ammoName: 'ORDNANCE, GAS (CLASS A)',
+    category: 'Ordnance',
+    ordnanceClass: 'A',
+    armorPiercing: 1,
+    damageType: 'S',
+    damage: 5,
+    damageEffect: 'ACD',
+    massKg: 0.2,
+    costModifierOrBase: 2,
+    notes: '3m radius; lasts 4D6 turns (2D6 in strong winds); no effect in thin atm/vacuum.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, GAS (CLASS B)',
+    category: 'Ordnance',
+    ordnanceClass: 'B',
+    armorPiercing: 1,
+    damageType: 'S',
+    damage: 5,
+    damageEffect: 'ACD',
+    massKg: 0.45,
+    costModifierOrBase: 10,
+    notes: '6m radius; lasts 4D6 turns (2D6 in strong winds); no effect in thin atm/vacuum.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, GAS (CLASS C)',
+    category: 'Ordnance',
+    ordnanceClass: 'C',
+    armorPiercing: 1,
+    damageType: 'S',
+    damage: 5,
+    damageEffect: 'ACD',
+    massKg: 0.6,
+    costModifierOrBase: 20,
+    notes: '9m radius; lasts 4D6 turns (2D6 in strong winds); no effect in thin atm/vacuum.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, GAS (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 1,
+    damageType: 'S',
+    damage: 5,
+    damageEffect: 'ACD',
+    massKg: 2.0,
+    costModifierOrBase: 30,
+    notes: '12m radius; lasts 4D6 turns (2D6 in strong winds); no effect in thin atm/vacuum.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, GAS (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 1,
+    damageType: 'S',
+    damage: 5,
+    damageEffect: 'ACD',
+    massKg: 4.0,
+    costModifierOrBase: 40,
+    notes: '15m radius; lasts 4D6 turns (2D6 in strong winds); no effect in thin atm/vacuum.',
+  ),
+
+  // Guided (Mortars Only, +2 with friendly TAG)
+  Ammo(
+    ammoName: 'ORDNANCE, GUIDED (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 5,
+    damageType: 'X',
+    damage: 10,
+    damageEffect: 'A',
+    massKg: 2.0,
+    costModifierOrBase: 120,
+    notes: 'Mortars only; +2 attack roll vs. target designated by friendly TAG.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, GUIDED (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 5,
+    damageType: 'X',
+    damage: 11,
+    damageEffect: 'A',
+    massKg: 4.0,
+    costModifierOrBase: 160,
+    notes: 'Mortars only; +2 attack roll vs. target designated by friendly TAG.',
+  ),
+
+  // High-Explosive
+  Ammo(
+    ammoName: 'ORDNANCE, HIGH-EXPLOSIVE (CLASS A)',
+    category: 'Ordnance',
+    ordnanceClass: 'A',
+    armorPiercing: 4,
+    damageType: 'X',
+    damage: 6,
+    damageEffect: 'A',
+    massKg: 0.2,
+    costModifierOrBase: 2,
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, HIGH-EXPLOSIVE (CLASS B)',
+    category: 'Ordnance',
+    ordnanceClass: 'B',
+    armorPiercing: 5,
+    damageType: 'X',
+    damage: 8,
+    damageEffect: 'A',
+    massKg: 0.45,
+    costModifierOrBase: 10,
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, HIGH-EXPLOSIVE (CLASS C)',
+    category: 'Ordnance',
+    ordnanceClass: 'C',
+    armorPiercing: 6,
+    damageType: 'X',
+    damage: 10,
+    damageEffect: 'A',
+    massKg: 0.6,
+    costModifierOrBase: 20,
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, HIGH-EXPLOSIVE (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 6,
+    damageType: 'X',
+    damage: 11,
+    damageEffect: 'A',
+    massKg: 2.0,
+    costModifierOrBase: 30,
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, HIGH-EXPLOSIVE (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 6,
+    damageType: 'X',
+    damage: 12,
+    damageEffect: 'A',
+    massKg: 4.0,
+    costModifierOrBase: 40,
+  ),
+
+  // Inferno
+  Ammo(
+    ammoName: 'ORDNANCE, INFERNO (CLASS B)',
+    category: 'Ordnance',
+    ordnanceClass: 'B',
+    armorPiercing: 3,
+    damageType: 'E',
+    damage: 3,
+    damageEffect: 'ACS',
+    massKg: 0.45,
+    costModifierOrBase: 8,
+    notes: 'No effect in thin atm/vacuum; ignites terrain for 4D6 min (2D6 in rain/snow).',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, INFERNO (CLASS C)',
+    category: 'Ordnance',
+    ordnanceClass: 'C',
+    armorPiercing: 3,
+    damageType: 'E',
+    damage: 5,
+    damageEffect: 'ACS',
+    massKg: 0.6,
+    costModifierOrBase: 16,
+    notes: 'No effect in thin atm/vacuum; ignites terrain for 4D6 min (2D6 in rain/snow).',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, INFERNO (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 3,
+    damageType: 'E',
+    damage: 7,
+    damageEffect: 'ACS',
+    massKg: 2.0,
+    costModifierOrBase: 24,
+    notes: 'No effect in thin atm/vacuum; ignites terrain for 4D6 min (2D6 in rain/snow).',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, INFERNO (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 3,
+    damageType: 'E',
+    damage: 9,
+    damageEffect: 'ACS',
+    massKg: 4.0,
+    costModifierOrBase: 32,
+    notes: 'No effect in thin atm/vacuum; ignites terrain for 4D6 min (2D6 in rain/snow).',
+  ),
+
+  // Stun
+  Ammo(
+    ammoName: 'ORDNANCE, STUN (CLASS B)',
+    category: 'Ordnance',
+    ordnanceClass: 'B',
+    armorPiercing: 1,
+    damageType: 'S',
+    damage: 8,
+    damageEffect: 'AD',
+    massKg: 0.45,
+    costModifierOrBase: 10,
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, STUN (CLASS C)',
+    category: 'Ordnance',
+    ordnanceClass: 'C',
+    armorPiercing: 1,
+    damageType: 'S',
+    damage: 10,
+    damageEffect: 'AD',
+    massKg: 0.6,
+    costModifierOrBase: 20,
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, STUN (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 1,
+    damageType: 'S',
+    damage: 12,
+    damageEffect: 'AD',
+    massKg: 2.0,
+    costModifierOrBase: 30,
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, STUN (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 1,
+    damageType: 'S',
+    damage: 14,
+    damageEffect: 'AD',
+    massKg: 4.0,
+    costModifierOrBase: 40,
+  ),
+
+  // Utility Ordnance (FASCAM, Flare, Narc, Smoke)
+  Ammo(
+    ammoName: 'ORDNANCE, FASCAM (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 0,
+    damageType: 'X',
+    damage: 0,
+    massKg: 3.0,
+    costModifierOrBase: 50,
+    notes: 'Deploys minefield (+2 density) across 3m radius.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, FASCAM (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 0,
+    damageType: 'X',
+    damage: 0,
+    massKg: 5.0,
+    costModifierOrBase: 100,
+    notes: 'Deploys minefield (+2 density) across 5m radius.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, FLARE (CLASS A)',
+    category: 'Ordnance',
+    ordnanceClass: 'A',
+    armorPiercing: 0,
+    damage: 0,
+    massKg: 0.2,
+    costModifierOrBase: 1,
+    notes: 'Illuminates 50m radius for 25s; negates darkness mods.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, FLARE (CLASS B)',
+    category: 'Ordnance',
+    ordnanceClass: 'B',
+    armorPiercing: 0,
+    damage: 0,
+    massKg: 0.45,
+    costModifierOrBase: 2,
+    notes: 'Illuminates 75m radius for 25s; negates darkness mods.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, FLARE (CLASS C)',
+    category: 'Ordnance',
+    ordnanceClass: 'C',
+    armorPiercing: 0,
+    damage: 0,
+    massKg: 0.6,
+    costModifierOrBase: 4,
+    notes: 'Illuminates 100m radius for 25s; negates darkness mods.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, FLARE (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 0,
+    damage: 0,
+    massKg: 2.0,
+    costModifierOrBase: 10,
+    notes: 'Illuminates 200m radius for 25s; negates darkness mods.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, FLARE (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 0,
+    damage: 0,
+    massKg: 4.0,
+    costModifierOrBase: 20,
+    notes: 'Illuminates 300m radius for 25s; negates darkness mods.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, SMOKE (CLASS A)',
+    category: 'Ordnance',
+    ordnanceClass: 'A',
+    armorPiercing: 0,
+    damage: 0,
+    massKg: 0.2,
+    costModifierOrBase: 1,
+    notes: '3m radius; lasts 4D6 turns (2D6 in strong winds); no effect in vacuum.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, SMOKE (CLASS B)',
+    category: 'Ordnance',
+    ordnanceClass: 'B',
+    armorPiercing: 0,
+    damage: 0,
+    massKg: 0.45,
+    costModifierOrBase: 2,
+    notes: '6m radius; lasts 4D6 turns (2D6 in strong winds); no effect in vacuum.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, SMOKE (CLASS C)',
+    category: 'Ordnance',
+    ordnanceClass: 'C',
+    armorPiercing: 0,
+    damage: 0,
+    massKg: 0.6,
+    costModifierOrBase: 4,
+    notes: '9m radius; lasts 4D6 turns (2D6 in strong winds); no effect in vacuum.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, SMOKE (CLASS D)',
+    category: 'Ordnance',
+    ordnanceClass: 'D',
+    armorPiercing: 0,
+    damage: 0,
+    massKg: 2.0,
+    costModifierOrBase: 10,
+    notes: '12m radius; lasts 4D6 turns (2D6 in strong winds); no effect in vacuum.',
+  ),
+  Ammo(
+    ammoName: 'ORDNANCE, SMOKE (CLASS E)',
+    category: 'Ordnance',
+    ordnanceClass: 'E',
+    armorPiercing: 0,
+    damage: 0,
+    massKg: 4.0,
+    costModifierOrBase: 20,
+    notes: '15m radius; lasts 4D6 turns (2D6 in strong winds); no effect in vacuum.',
+  ),
 ];
