@@ -286,6 +286,23 @@ void main() {
 
       await _tapVisible(tester, find.text('Apply hit'));
 
+      // Dismiss all post-damage dialogs (Torso/Head hit, Consciousness, Bleeding, Knockdown)
+      while (find.byType(AlertDialog).evaluate().isNotEmpty) {
+        if (find.text('1-3: No effect').evaluate().isNotEmpty) {
+          await tester.tap(find.text('1-3: No effect').first);
+        } else if (find.text('Confirm Passed').evaluate().isNotEmpty) {
+          await tester.tap(find.text('Confirm Passed').first);
+        } else if (find.text('Passed').evaluate().isNotEmpty) {
+          await tester.tap(find.text('Passed').first);
+        } else if (find.text('OK').evaluate().isNotEmpty) {
+          await tester.tap(find.text('OK').first);
+        } else {
+          final NavigatorState nav = tester.state(find.byType(Navigator).last);
+          nav.pop();
+        }
+        await tester.pumpAndSettle();
+      }
+
       // Dismiss the Chest follow-up and any Consciousness/Bleeding dialogs
       // triggered by taking damage.
       if (find.text('No effect').evaluate().isNotEmpty) {

@@ -14,15 +14,19 @@ Future<void> showRoll1D6FatigueDialog(
   WidgetRef ref,
   int personIndex,
 ) async {
+  final rootContext = Navigator.of(context, rootNavigator: true).context;
+  int? rolledFatigue;
+
   await showDialog<void>(
-    context: context,
+    context: rootContext,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Roll'),
-      content: const Text('1D6 Fatigue damage'),
+      title: const Text('Roll 1D6 Fatigue'),
+      content: const Text('Select 1D6 Fatigue damage:'),
       actions: [
         for (int roll = 1; roll <= 6; roll++)
           TextButton(
             onPressed: () {
+              rolledFatigue = roll;
               ref
                   .read(personsNotifierProvider.notifier)
                   .fatiguePerson(roll, personIndex);
@@ -33,28 +37,36 @@ Future<void> showRoll1D6FatigueDialog(
       ],
     ),
   );
+
+  if (rolledFatigue != null && rootContext.mounted) {
+    final notifier = ref.read(personsNotifierProvider.notifier);
+    notifier.toggleUnconsciousCheck(personIndex: personIndex, value: true);
+    notifier.checkContiousness(personIndex, rootContext);
+  }
 }
 
 Future<void> showRoll1D6DamageDialog(
   BuildContext context,
   WidgetRef ref,
-  int personIndex,
-) async {
+  int personIndex, {
+  bool forceInternalBleedingCheck = false,
+}) async {
+  final rootContext = Navigator.of(context, rootNavigator: true).context;
+  int? rolledDamage;
+
   await showDialog<void>(
-    context: context,
+    context: rootContext,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Damage'),
-      content: const Text('1D6 damage'),
+      title: const Text('Torso Internal Damage (1D6)'),
+      content: const Text('Select 1D6 additional standard damage:'),
       actions: [
         for (int roll = 1; roll <= 6; roll++)
           TextButton(
             onPressed: () {
+              rolledDamage = roll;
               ref
                   .read(personsNotifierProvider.notifier)
                   .damagePerson(roll, personIndex, true);
-              ref
-                  .read(personsNotifierProvider.notifier)
-                  .toggleBleedingCheck(personIndex);
               Navigator.of(dialogContext).pop();
             },
             child: Text('$roll'),
@@ -62,6 +74,29 @@ Future<void> showRoll1D6DamageDialog(
       ],
     ),
   );
+
+  if (rolledDamage != null && rootContext.mounted) {
+    final notifier = ref.read(personsNotifierProvider.notifier);
+    if (forceInternalBleedingCheck) {
+      final person = ref.read(personsNotifierProvider)[personIndex];
+      final bodIdx = person.attributes.indexWhere((a) => a.statName == 'BOD');
+      final int bod = bodIdx != -1 ? person.attributes[bodIdx].statValue : 0;
+      final int threshold = (bod / 2).ceil();
+      // Ensure the internal bleeding check opens even if 1D6 <= BOD/2
+      notifier.checkBleeding(
+        personIndex,
+        rootContext,
+        attackStandardDamage:
+            rolledDamage! > threshold ? rolledDamage! : threshold + 1,
+      );
+    } else {
+      notifier.checkBleeding(
+        personIndex,
+        rootContext,
+        attackStandardDamage: rolledDamage!,
+      );
+    }
+  }
 }
 
 Future<void> showHeadHitDialog(
@@ -69,42 +104,43 @@ Future<void> showHeadHitDialog(
   WidgetRef ref,
   int personIndex,
 ) async {
+  final rootContext = Navigator.of(context, rootNavigator: true).context;
   final shouldRollFatigue = await showDialog<bool>(
-    context: context,
+    context: rootContext,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Head hit'),
+      title: const Text('Head Hit Effect'),
       content: const Text(
-        'Roll 1D6\n1-4: 1D6 Fatigue damage\n5: Level 3 Poor hearing\n6: Level 3 Poor Vision',
+        'Roll 1D6:\n1-4: 1D6 Fatigue damage\n5: Level 3 Poor Hearing\n6: Level 3 Poor Vision',
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: const Text('roll 1-4'),
+          child: const Text('1-4: Fatigue'),
         ),
         TextButton(
           onPressed: () {
             ref
                 .read(personsNotifierProvider.notifier)
-                .setPoorHearing(personIndex);
+                .setTemporaryPoorHearing(personIndex, true);
             Navigator.of(dialogContext).pop(false);
           },
-          child: const Text('Poor Hearing'),
+          child: const Text('5: Poor Hearing'),
         ),
         TextButton(
           onPressed: () {
             ref
                 .read(personsNotifierProvider.notifier)
-                .setPoorVision(personIndex);
+                .setTemporaryPoorVision(personIndex, true);
             Navigator.of(dialogContext).pop(false);
           },
-          child: const Text('Poor Vision'),
+          child: const Text('6: Poor Vision'),
         ),
       ],
     ),
   );
 
-  if (shouldRollFatigue == true && context.mounted) {
-    await showRoll1D6FatigueDialog(context, ref, personIndex);
+  if (shouldRollFatigue == true && rootContext.mounted) {
+    await showRoll1D6FatigueDialog(rootContext, ref, personIndex);
   }
 }
 
@@ -113,25 +149,26 @@ Future<void> showTorsoHitDialog(
   WidgetRef ref,
   int personIndex,
 ) async {
+  final rootContext = Navigator.of(context, rootNavigator: true).context;
   String result = '';
   final shouldFollowUp = await showDialog<bool>(
-    context: context,
+    context: rootContext,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Roll 1D6'),
+      title: const Text('Torso Hit Effect (Roll 1D6)'),
       content: const Text(
-        '1-3:No effect\n4: 1D6 Fatigue damage\n5: Knockdown check\n6: 1D6 standard damage & check for Internal beelding',
+        '1-3: No extra effect\n4: 1D6 Fatigue damage\n5: Knockdown check\n6: 1D6 standard damage & check for internal bleeding',
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: const Text('No effect'),
+          child: const Text('1-3: No effect'),
         ),
         TextButton(
           onPressed: () {
             result = 'fatigue';
             Navigator.of(dialogContext).pop(true);
           },
-          child: const Text('Fatigue'),
+          child: const Text('4: Fatigue'),
         ),
         TextButton(
           onPressed: () {
@@ -140,24 +177,29 @@ Future<void> showTorsoHitDialog(
                 .toggleKnockdownCheck(personIndex);
             Navigator.of(dialogContext).pop(false);
           },
-          child: const Text('Knockdown'),
+          child: const Text('5: Knockdown'),
         ),
         TextButton(
           onPressed: () {
             result = 'damage';
             Navigator.of(dialogContext).pop(true);
           },
-          child: const Text('Damage'),
+          child: const Text('6: Damage & Bleed'),
         ),
       ],
     ),
   );
 
-  if (shouldFollowUp == true && context.mounted) {
+  if (shouldFollowUp == true && rootContext.mounted) {
     if (result == 'damage') {
-      await showRoll1D6DamageDialog(context, ref, personIndex);
+      await showRoll1D6DamageDialog(
+        rootContext,
+        ref,
+        personIndex,
+        forceInternalBleedingCheck: true,
+      );
     } else if (result == 'fatigue') {
-      await showRoll1D6FatigueDialog(context, ref, personIndex);
+      await showRoll1D6FatigueDialog(rootContext, ref, personIndex);
     }
   }
 }

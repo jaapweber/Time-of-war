@@ -434,34 +434,60 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     _save();
   }
 
-  void setPoorHearing(int personIndex) {
-    List<Person> newState = [...state];
-    int traitIndex = newState[personIndex].traits.indexWhere(
-      (element) => element.traitName == 'Poor Hearing',
-    );
-    if (traitIndex != -1) {
-      newState[personIndex].traits[traitIndex].traitValue = -3;
-    } else {
-      newState[personIndex].traits.add(
-        Trait(traitName: 'Poor Hearing', traitValue: -3),
-      );
-    }
+ /// Inflicts temporary Head-hit sensory impairment (cleared by Full Heal or MoS +3 Surgery).
+  void setTemporaryPoorHearing(int personIndex, bool value) {
+    final newState = [...state];
+    newState[personIndex].condition.poorHearing = value;
     state = newState;
     _save();
   }
 
-  void setPoorVision(int personIndex) {
-    List<Person> newState = [...state];
-    int traitIndex = newState[personIndex].traits.indexWhere(
-      (element) => element.traitName == 'Poor Vision',
-    );
-    if (traitIndex != -1) {
-      newState[personIndex].traits[traitIndex].traitValue = -3;
+  void setTemporaryPoorVision(int personIndex, bool value) {
+    final newState = [...state];
+    newState[personIndex].condition.poorVision = value;
+    state = newState;
+    _save();
+  }
+
+  /// Grants or updates the PERMANENT Poor Hearing trait (p. 193 Surgery outcomes: -1, -2, or -3 TP).
+  void setPoorHearing(int personIndex, {int traitPoints = -3}) {
+    final newState = [...state];
+    final person = newState[personIndex];
+    person.condition.poorHearing = false;
+    final mutableTraits = [...person.traits];
+    final existingIdx =
+        mutableTraits.indexWhere((t) => t.traitName == 'Poor Hearing');
+    if (existingIdx != -1) {
+      mutableTraits[existingIdx] = Trait(
+        traitName: 'Poor Hearing',
+        traitValue: traitPoints,
+      );
     } else {
-      newState[personIndex].traits.add(
-        Trait(traitName: 'Poor Vision', traitValue: -3),
+      mutableTraits.add(
+        Trait(traitName: 'Poor Hearing', traitValue: traitPoints),
       );
     }
+    person.traits = mutableTraits;
+    state = newState;
+    _save();
+  }
+
+  /// Grants or updates the PERMANENT Poor Vision trait (p. 193 Surgery outcomes: -1, -2, or -3 TP).
+  void setPoorVision(int personIndex, {int traitPoints = -3}) {
+    final newState = [...state];
+    final person = newState[personIndex];
+    person.condition.poorVision = false; // Converted from temporary condition to permanent trait
+    final mutableTraits = [...person.traits];
+    final existingIdx = person.traits.indexWhere((t) => t.traitName == 'Poor Vision');
+    if (existingIdx != -1) {
+      mutableTraits[existingIdx] = Trait(
+        traitName: 'Poor Vision',
+        traitValue: traitPoints,
+      );
+    } else {
+      mutableTraits.add(Trait(traitName: 'Poor Vision', traitValue: traitPoints));
+    }
+    person.traits = mutableTraits;
     state = newState;
     _save();
   }
@@ -774,7 +800,7 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     );
   }
 
- void checkBleeding(
+  void checkBleeding(
     int personIndex,
     BuildContext context, {
     int? attackStandardDamage,
@@ -797,7 +823,8 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     }
 
     const int targetNumber = 12;
-    final int netModifier = bod; // Page 184: unmodified BOD Single Attribute Check
+    final int netModifier =
+        bod; // Page 184: unmodified BOD Single Attribute Check
     final int needRoll = (targetNumber - netModifier).clamp(3, 13);
     int? selectedRoll;
 
@@ -805,8 +832,9 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) {
-          final int? total =
-              selectedRoll != null ? selectedRoll! + netModifier : null;
+          final int? total = selectedRoll != null
+              ? selectedRoll! + netModifier
+              : null;
           final bool? passed = selectedRoll != null
               ? (selectedRoll != 2 && total! >= targetNumber)
               : null;
@@ -827,9 +855,8 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
                     needRoll > 12
                         ? 'Need 12 + Edge/Bonus (TN $targetNumber)'
                         : 'Need $needRoll+ on 2D6',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 6),
                   Container(
@@ -847,7 +874,9 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
                         ),
                         Text('• Base Single Attribute TN: $targetNumber'),
                         Text('• BOD Attribute: ${bod >= 0 ? '+$bod' : '$bod'}'),
-                        const Text('• Injury / Fatigue Mods: +0 (Unmodified check)'),
+                        const Text(
+                          '• Injury / Fatigue Mods: +0 (Unmodified check)',
+                        ),
                         Text(
                           '• Net Roll Modifier: ${netModifier >= 0 ? '+$netModifier' : '$netModifier'}',
                           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -872,8 +901,9 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               padding: EdgeInsets.zero,
-                              backgroundColor:
-                                  selectedRoll == roll ? Colors.amber : null,
+                              backgroundColor: selectedRoll == roll
+                                  ? Colors.amber
+                                  : null,
                             ),
                             onPressed: () =>
                                 setDialogState(() => selectedRoll = roll),
@@ -895,12 +925,12 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
                       'Roll $selectedRoll ${netModifier >= 0 ? '+ $netModifier' : '- ${netModifier.abs()}'} = $total vs TN $targetNumber',
                     ),
                     Text(
-                      passed!
-                          ? 'PASSED — Not Bleeding'
-                          : 'FAILED — Bleeding (1 Standard damage per End Phase)',
+                      passed! ? 'PASSED — Not Bleeding' : 'FAILED — Bleeding (1 Standard damage per End Phase)',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: passed ? Colors.green.shade800 : Colors.red.shade800,
+                        color: passed
+                            ? Colors.green.shade800
+                            : Colors.red.shade800,
                       ),
                     ),
                   ],
@@ -936,7 +966,64 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
       ),
     );
   }
+
+  /// Applies 1 point of End-Phase bleeding damage (p. 184) and triggers a UI rebuild.
+  void applyBleedingTurnDamage(int personIndex) {
+    if (personIndex < 0 || personIndex >= state.length) return;
+    final newState = [...state];
+    final person = newState[personIndex];
+    final maxHp = person.condition.hitPoints;
+    person.condition.damageReceived = (person.condition.damageReceived + 1)
+        .clamp(0, maxHp);
+    state = newState;
+    _save();
   }
+
+  /// Fully heals all Standard damage, Fatigue, specific wounds, limb/sensory
+  /// penalties, bleeding, stun, and unconsciousness (Full Recovery / GM Reset).
+  void fullHealPerson(int personIndex) {
+    if (personIndex < 0 || personIndex >= state.length) return;
+    final newState = [...state];
+    final person = newState[personIndex];
+
+    person.condition.damageReceived = 0;
+    person.condition.fatigue = 0;
+    person.condition.bleeding = false;
+    person.condition.bleedingCheck = false;
+    person.condition.stunned = false;
+    person.condition.unconscious = false;
+    person.condition.unconsciousCheck = false;
+    person.condition.knockDownCheck = false;
+    person.condition.wounds?.clear();
+
+    // Clear limb/hand injury modifiers and restore base movement
+    person.condition.leftArmModifier = 0;
+    person.condition.rightArmModifier = 0;
+    person.condition.leftHandModifier = 0;
+    person.condition.rightHandModifier = 0;
+    person.condition.poorHearing = false;
+    person.condition.poorVision = false;
+
+    final str =
+        person.attributes
+            .where((a) => a.statName == 'STR')
+            .firstOrNull
+            ?.statValue ??
+        5;
+    final rfl =
+        person.attributes
+            .where((a) => a.statName == 'RFL')
+            .firstOrNull
+            ?.statValue ??
+        5;
+    person.movement.walk = str + rfl;
+    person.movement.run = 10 + str + rfl;
+    person.movement.sprint = 20 + ((str + rfl) * 2);
+
+    state = newState;
+    _save();
+  }
+}
 
 final personsNotifierProvider =
     StateNotifierProvider<PersonsNotifier, List<Person>>((ref) {

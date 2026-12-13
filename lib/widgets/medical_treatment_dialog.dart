@@ -20,13 +20,7 @@ enum MedicalEquipmentType {
   hospitalFacility,
 }
 
-enum FieldStimType {
-  none,
-  stimpatch,
-  clanStimpatch,
-  medipack,
-  clanLssu,
-}
+enum FieldStimType { none, stimpatch, clanStimpatch, medipack, clanLssu }
 
 class MedicalTreatmentDialog extends ConsumerStatefulWidget {
   final int patientIndex;
@@ -60,6 +54,7 @@ class _MedicalTreatmentDialogState
   bool _inadequateHospital = true;
   int _gmModifier = 0;
   int? _selectedRoll;
+  String _surgicalTarget = 'General Specific Wound';
 
   @override
   void initState() {
@@ -67,7 +62,20 @@ class _MedicalTreatmentDialogState
     _procedure = widget.initialProcedure;
     final persons = ref.read(personsNotifierProvider);
     final patient = persons[widget.patientIndex];
-    _hasSpecificWounds = (patient.condition.wounds ?? const []).isNotEmpty;
+    final wounds = patient.condition.wounds ?? const [];
+
+    _hasSpecificWounds =
+        wounds.isNotEmpty ||
+        patient.condition.poorVision ||
+        patient.condition.poorHearing;
+
+    if (patient.condition.poorVision) {
+      _surgicalTarget = 'Poor Vision';
+    } else if (patient.condition.poorHearing) {
+      _surgicalTarget = 'Poor Hearing';
+    } else if (wounds.isNotEmpty) {
+      _surgicalTarget = wounds.first;
+    }
 
     _medicIndex = persons.length > 1
         ? (widget.patientIndex == 0 ? 1 : 0)
@@ -76,6 +84,18 @@ class _MedicalTreatmentDialogState
     if (_procedure == MedicalProcedure.surgery) {
       _equipment = MedicalEquipmentType.fieldSurgicalKit;
     }
+  }
+
+  List<String> _availableSurgicalTargets(Person patient) {
+    final targets = <String>[
+      if (patient.condition.poorVision) 'Poor Vision',
+      if (patient.condition.poorHearing) 'Poor Hearing',
+      ...(patient.condition.wounds ?? const <String>[]),
+    ];
+    if (targets.isEmpty) {
+      targets.add('General Specific Wound');
+    }
+    return targets.toSet().toList();
   }
 
   /// Base Injury Modifier per p. 182: -1 per 25% (or fraction thereof) of 2*BOD
@@ -89,8 +109,7 @@ class _MedicalTreatmentDialogState
 
   int _medicSkillAndAttrModifier(Person medic, String skillName) {
     final skillData = findSkillFromData(skillName);
-    final skillIdx =
-        medic.skills.indexWhere((s) => s.skillName == skillName);
+    final skillIdx = medic.skills.indexWhere((s) => s.skillName == skillName);
     if (skillIdx == -1 || medic.skills[skillIdx].skillLevel == null) {
       return CombatCalculator.untrainedSkillRoll(skillData, medic).rollModifier;
     }
@@ -100,8 +119,10 @@ class _MedicalTreatmentDialogState
         ? CombatCalculator.attributeModifier(medic, skillData.link2!)
         : 0;
     final medicFatigue = CombatCalculator.fatigueModifier(medic);
-    final medicHandMod =
-        CombatCalculator.handArmInjuryModifier(medic, offhand: false);
+    final medicHandMod = CombatCalculator.handArmInjuryModifier(
+      medic,
+      offhand: false,
+    );
     return level + link1 + link2 + medicFatigue + medicHandMod;
   }
 
@@ -134,24 +155,26 @@ class _MedicalTreatmentDialogState
   }
 
   int _surgeryHours(Person medic, Person patient) {
-    final skillIdx =
-        medic.skills.indexWhere((s) => s.skillName == 'Surgery');
-    final surgeryLevel =
-        (skillIdx != -1 ? (medic.skills[skillIdx].skillLevel ?? 0) : 0);
+    final skillIdx = medic.skills.indexWhere((s) => s.skillName == 'Surgery');
+    final surgeryLevel = (skillIdx != -1
+        ? (medic.skills[skillIdx].skillLevel ?? 0)
+        : 0);
     final patientInj = _patientBaseInjuryModifier(patient); // negative
     final specificMod = _hasSpecificWounds ? -2 : 0;
     // Page 193: 12 minus (surgeon skill + injury mod + specific wound mod), min 2h
-    final baseHours =
-        (12 - (surgeryLevel + patientInj + specificMod)).clamp(2, 24);
+    final baseHours = (12 - (surgeryLevel + patientInj + specificMod)).clamp(
+      2,
+      24,
+    );
     final isFullHospital =
         _equipment == MedicalEquipmentType.hospitalFacility &&
-            !_inadequateHospital;
+        !_inadequateHospital;
     return isFullHospital ? baseHours : baseHours * 2;
   }
 
   String _surgeryOutcomeLabel(int mos) {
     if (mos >= 3) {
-      return 'FULL RECOVERY (MoS +$mos): Specific injury will be erased once all damage is healed.';
+      return 'FULL RECOVERY (MoS +$mos):$_surgicalTarget will be erased once all damage is healed.';
     }
     if (mos >= 0) {
       return 'PARTIAL RECOVERY (MoS +$mos): Minor lasting effect (-1 TP trait or -1 DEX/RFL mod) once healed.';
@@ -170,27 +193,78 @@ class _MedicalTreatmentDialogState
     switch (_stimType) {
       case FieldStimType.stimpatch:
         final newFatigue = max(currentFatigue - 2, 0);
-        notifier.fatiguePerson(newFatigue - currentFatigue, widget.patientIndex);
+        notifier.fatiguePerson(
+          newFatigue - currentFatigue,
+          widget.patientIndex,
+        );
       case FieldStimType.clanStimpatch:
         final newFatigue = max(currentFatigue - 3, 0);
-        notifier.fatiguePerson(newFatigue - currentFatigue, widget.patientIndex);
+        notifier.fatiguePerson(
+          newFatigue - currentFatigue,
+          widget.patientIndex,
+        );
         if (patient.condition.stunned) {
           notifier.toggleStun(widget.patientIndex);
         }
       case FieldStimType.medipack:
         final newFatigue = max(currentFatigue - 2, 0);
-        notifier.fatiguePerson(newFatigue - currentFatigue, widget.patientIndex);
+        notifier.fatiguePerson(
+          newFatigue - currentFatigue,
+          widget.patientIndex,
+        );
         if (patient.condition.stunned) {
           notifier.toggleStun(widget.patientIndex);
         }
       case FieldStimType.clanLssu:
         final newFatigue = max(currentFatigue - 3, 0);
-        notifier.fatiguePerson(newFatigue - currentFatigue, widget.patientIndex);
+        notifier.fatiguePerson(
+          newFatigue - currentFatigue,
+          widget.patientIndex,
+        );
         if (patient.condition.stunned) {
           notifier.toggleStun(widget.patientIndex);
         }
       case FieldStimType.none:
         break;
+    }
+  }
+
+  void _resolveSurgeryOutcome(
+    PersonsNotifier notifier,
+    Person patient,
+    int effectiveMos,
+  ) {
+    if (_surgicalTarget == 'Poor Hearing' && patient.condition.poorHearing) {
+      if (effectiveMos >= 3) {
+        notifier.setTemporaryPoorHearing(widget.patientIndex, false);
+      } else if (effectiveMos >= 0) {
+        notifier.setPoorHearing(widget.patientIndex, traitPoints: -1);
+      } else if (effectiveMos >= -2) {
+        notifier.setPoorHearing(widget.patientIndex, traitPoints: -2);
+      } else if (effectiveMos >= -5) {
+        notifier.setPoorHearing(widget.patientIndex, traitPoints: -3);
+      }
+      return;
+    }
+
+    if (_surgicalTarget == 'Poor Vision' && patient.condition.poorVision) {
+      if (effectiveMos >= 3) {
+        notifier.setTemporaryPoorVision(widget.patientIndex, false);
+      } else if (effectiveMos >= 0) {
+        notifier.setPoorVision(widget.patientIndex, traitPoints: -1);
+      } else if (effectiveMos >= -2) {
+        notifier.setPoorVision(widget.patientIndex, traitPoints: -2);
+      } else if (effectiveMos >= -5) {
+        notifier.setPoorVision(widget.patientIndex, traitPoints: -3);
+      }
+      return;
+    }
+
+    if (effectiveMos >= 3 &&
+        (patient.condition.wounds ?? const <String>[]).contains(
+          _surgicalTarget,
+        )) {
+      patient.condition.wounds!.remove(_surgicalTarget);
     }
   }
 
@@ -203,10 +277,14 @@ class _MedicalTreatmentDialogState
     final bool isSurgery = _procedure == MedicalProcedure.surgery;
     final bool isFieldStim = _procedure == MedicalProcedure.fieldStim;
 
+    final surgicalTargets = _availableSurgicalTargets(patient);
+    final activeSurgicalTarget = surgicalTargets.contains(_surgicalTarget)
+        ? _surgicalTarget
+        : surgicalTargets.first;
+
     final skillName = isSurgery ? 'Surgery' : 'MedTech';
     final skillData = findSkillFromData(skillName);
-    final skillIdx =
-        medic.skills.indexWhere((s) => s.skillName == skillName);
+    final skillIdx = medic.skills.indexWhere((s) => s.skillName == skillName);
     final bool isUntrained =
         skillIdx == -1 || medic.skills[skillIdx].skillLevel == null;
     final int targetNumber = isUntrained
@@ -220,12 +298,13 @@ class _MedicalTreatmentDialogState
         (_procedure == MedicalProcedure.stabilize && _outOfCombat) ? 2 : 0;
     final int specificWoundMod =
         ((_procedure == MedicalProcedure.stabilize || isSurgery) &&
-                _hasSpecificWounds)
-            ? -2
-            : 0;
+            _hasSpecificWounds)
+        ? -2
+        : 0;
     final int facilityMod = (isSurgery && _inadequateHospital) ? -2 : 0;
 
-    final int netModifier = medicMod +
+    final int netModifier =
+        medicMod +
         patientInjuryMod +
         equipMod +
         outOfCombatMod +
@@ -236,10 +315,11 @@ class _MedicalTreatmentDialogState
     final int needRoll = (targetNumber - netModifier).clamp(3, 13);
     final bool autoStopsBleeding =
         _procedure == MedicalProcedure.stopBleeding &&
-            (_usePlastiflesh || _useLifeSupportUnit);
+        (_usePlastiflesh || _useLifeSupportUnit);
 
-    final int? totalRoll =
-        _selectedRoll != null ? _selectedRoll! + netModifier : null;
+    final int? totalRoll = _selectedRoll != null
+        ? _selectedRoll! + netModifier
+        : null;
     final int? margin = totalRoll != null ? totalRoll - targetNumber : null;
     final int effectiveMos = _selectedRoll == 2 ? -6 : (margin ?? 0);
     final bool passed =
@@ -335,7 +415,35 @@ class _MedicalTreatmentDialogState
                   style: TextStyle(fontSize: 12, color: Colors.black54),
                 ),
               ] else ...[
-                // 2. Medic / Surgeon Picker
+                // 2. Specific Surgical Injury Selector (p. 193: 1 injury per Surgery check)
+                if (isSurgery) ...[
+                  DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    initialValue: activeSurgicalTarget,
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      labelText: 'Specific Injury Being Treated (1 per Surgery)',
+                    ),
+                    items: [
+                      for (final target in surgicalTargets)
+                        DropdownMenuItem<String>(
+                          value: target,
+                          child: Text(target),
+                        ),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() {
+                          _surgicalTarget = val;
+                          _selectedRoll = null;
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                ],
+
+                // 3. Medic / Surgeon Picker
                 DropdownButtonFormField<int>(
                   isExpanded: true,
                   initialValue: _medicIndex,
@@ -367,7 +475,7 @@ class _MedicalTreatmentDialogState
                 ),
                 const SizedBox(height: 10),
 
-                // 3. Medical Equipment Selector
+                // 4. Medical Equipment Selector
                 DropdownButtonFormField<MedicalEquipmentType>(
                   isExpanded: true,
                   initialValue: _equipment,
@@ -387,7 +495,9 @@ class _MedicalTreatmentDialogState
                       ),
                       const DropdownMenuItem(
                         value: MedicalEquipmentType.advancedMedicalKit,
-                        child: Text('Advanced Medical Kit — 4 uses (+2 MedTech)'),
+                        child: Text(
+                          'Advanced Medical Kit — 4 uses (+2 MedTech)',
+                        ),
                       ),
                     ],
                     const DropdownMenuItem(
@@ -404,12 +514,22 @@ class _MedicalTreatmentDialogState
                     ),
                   ],
                   onChanged: (val) {
-                    if (val != null) setState(() => _equipment = val);
+                    if (val != null) {
+                      setState(() {
+                        _equipment = val;
+                        if (val == MedicalEquipmentType.hospitalFacility) {
+                          _inadequateHospital = false;
+                        } else if (val ==
+                            MedicalEquipmentType.fieldSurgicalKit) {
+                          _inadequateHospital = true;
+                        }
+                      });
+                    }
                   },
                 ),
                 const SizedBox(height: 8),
 
-                // 4. Consumables, Monitoring & Situational Toggles
+                // 5. Consumables, Monitoring & Situational Toggles
                 Wrap(
                   spacing: 8,
                   runSpacing: 4,
@@ -421,7 +541,9 @@ class _MedicalTreatmentDialogState
                         onSelected: (v) => setState(() => _useMedipatch = v),
                       ),
                       FilterChip(
-                        label: const Text('Plastiflesh Bandage (Stops 1 bleed)'),
+                        label: const Text(
+                          'Plastiflesh Bandage (Stops 1 bleed)',
+                        ),
                         selected: _usePlastiflesh,
                         onSelected: (v) => setState(() => _usePlastiflesh = v),
                       ),
@@ -462,7 +584,9 @@ class _MedicalTreatmentDialogState
                       ),
                     if (isSurgery)
                       FilterChip(
-                        label: const Text('Field / Inadequate Facility (-2, ×2 hrs)'),
+                        label: const Text(
+                          'Field / Inadequate Facility (-2, ×2 hrs)',
+                        ),
                         selected: _inadequateHospital,
                         onSelected: (v) =>
                             setState(() => _inadequateHospital = v),
@@ -515,9 +639,8 @@ class _MedicalTreatmentDialogState
                   needRoll > 12
                       ? 'Need 12 + Edge/Bonus (TN $targetNumber)'
                       : 'Need $needRoll+ on 2D6',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 if (isSurgery)
                   Padding(
@@ -537,11 +660,11 @@ class _MedicalTreatmentDialogState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '$skillName Modifier Breakdown (TN $targetNumber):',
+                        '$skillName Modifier Breakdown (TN$targetNumber):',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Text(
-                        '• ${medic.name} $skillName + Attrs/Condition: '
+                        '• ${medic.name}$skillName + Attrs/Condition: '
                         '${medicMod >= 0 ? '+$medicMod' : '$medicMod'}',
                       ),
                       Text(
@@ -592,8 +715,9 @@ class _MedicalTreatmentDialogState
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             padding: EdgeInsets.zero,
-                            backgroundColor:
-                                _selectedRoll == roll ? Colors.amber : null,
+                            backgroundColor: _selectedRoll == roll
+                                ? Colors.amber
+                                : null,
                           ),
                           onPressed: () => setState(() => _selectedRoll = roll),
                           child: Text(
@@ -611,17 +735,17 @@ class _MedicalTreatmentDialogState
                 if (_selectedRoll != null) ...[
                   const SizedBox(height: 10),
                   Text(
-                    'Roll $_selectedRoll ${netModifier >= 0 ? '+ $netModifier' : '- ${netModifier.abs()}'} = $totalRoll vs TN $targetNumber',
+                    'Roll $_selectedRoll${netModifier >= 0 ? '+ $netModifier' : '-${netModifier.abs()}'} = $totalRoll vs TN$targetNumber',
                   ),
                   const SizedBox(height: 4),
                   Text(
                     isSurgery
                         ? _surgeryOutcomeLabel(effectiveMos)
                         : passed
-                            ? (_procedure == MedicalProcedure.stopBleeding
-                                ? 'SUCCESS (MoS +$margin): Bleeding stopped!'
-                                : 'SUCCESS (MoS +$margin): Bleeding stopped & patient stabilized!')
-                            : 'FAILED (MoF ${margin!.abs()}): Condition persists.',
+                        ? (_procedure == MedicalProcedure.stopBleeding
+                              ? 'SUCCESS (MoS +$margin): Bleeding stopped!'
+                              : 'SUCCESS (MoS +$margin): Bleeding stopped & patient stabilized!')
+                        : 'FAILED (MoF ${margin!.abs()}): Condition persists.',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: (isSurgery ? effectiveMos >= 0 : passed)
@@ -641,7 +765,8 @@ class _MedicalTreatmentDialogState
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: (!isFieldStim && _selectedRoll == null && !autoStopsBleeding)
+          onPressed:
+              (!isFieldStim && _selectedRoll == null && !autoStopsBleeding)
               ? null
               : () {
                   final notifier = ref.read(personsNotifierProvider.notifier);
@@ -654,6 +779,8 @@ class _MedicalTreatmentDialogState
                     }
                     Navigator.of(context).pop();
                   } else {
+                    _surgicalTarget = activeSurgicalTarget;
+                    _resolveSurgeryOutcome(notifier, patient, effectiveMos);
                     Navigator.of(context).pop();
                     if (effectiveMos <= -6 && mounted) {
                       notifier.failedBleedingCheck(widget.patientIndex);

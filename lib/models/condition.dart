@@ -37,6 +37,8 @@ class Condition {
   int rightHandModifier;
   int leftArmModifier;
   int rightArmModifier;
+  bool poorHearing;
+  bool poorVision;
   List<String>? wounds = [];
 
   Condition({
@@ -66,6 +68,8 @@ class Condition {
     this.unconsciousCheck = false,
     this.knockDown = false,
     this.knockDownCheck = false,
+    this.poorHearing = false,
+    this.poorVision = false,
     List<String>? wounds,
   }) : wounds = wounds ?? <String>[];
 
@@ -98,6 +102,8 @@ class Condition {
       'knockDown': knockDown,
       'knockDownCheck': knockDownCheck,
       'wounds': wounds,
+      'poorHearing': poorHearing,
+      'poorVision': poorVision,
     };
   }
 
@@ -109,9 +115,9 @@ class Condition {
       damageReceived: json['damageReceived'],
       fatigue: json['fatigue'],
       burnedEdge: json['burnedEdge'] ?? 0,
-      stunned: json['stunned'],
-      unconscious: json['unconscious'],
-      bleeding: json['bleeding'],
+      stunned: (json['stunned'] as bool?) ?? false,
+      unconscious: (json['unconscious'] as bool?) ?? false,
+      bleeding: (json['bleeding'] as bool?) ?? false,
       encumberance: json['encumberance'] == null
           ? Encumberance.normal
           : requireJsonEnum<Encumberance>(
@@ -120,25 +126,27 @@ class Condition {
               Encumberance.values,
               (Encumberance value) => value.name,
             ),
-      evading: json['evading'],
-      running: json['running'],
-      walking: json['walking'],
-      jumping: json['jumping'],
-      gliding: json['gliding'],
-      crawling: json['crawling'],
-      flying: json['flying'],
-      immobile: json['immobile'],
-      prone: json['prone'],
-      surpised: json['surpised'],
+      evading: (json['evading'] as bool?) ?? false,
+      running: (json['running'] as bool?) ?? false,
+      walking: (json['walking'] as bool?) ?? false,
+      jumping: (json['jumping'] as bool?) ?? false,
+      gliding: (json['gliding'] as bool?) ?? false,
+      crawling: (json['crawling'] as bool?) ?? false,
+      flying: (json['flying'] as bool?) ?? false,
+      immobile: (json['immobile'] as bool?) ?? false,
+      prone: (json['prone'] as bool?) ?? false,
+      surpised: (json['surpised'] as bool?) ?? false,
       leftArmModifier: json['leftArmModifier'],
       rightArmModifier: json['rightArmModifier'],
       leftHandModifier: json['leftHandModifier'],
       rightHandModifier: json['rightHandModifier'],
-      bleedingCheck: json['bleedingCheck'],
-      unconsciousCheck: json['unconsciousCheck'],
-      knockDown: json['knockDown'],
-      knockDownCheck: json['knockDownCheck'],
+      bleedingCheck: (json['bleedingCheck'] as bool?) ?? false,
+      unconsciousCheck: (json['unconsciousCheck'] as bool?) ?? false,
+      knockDown: (json['knockDown'] as bool?) ?? false,
+      knockDownCheck: (json['knockDownCheck'] as bool?) ?? false,
       wounds: json['wounds'] != null ? List<String>.from(json['wounds']) : [],
+      poorHearing: (json['poorHearing'] as bool?) ?? false,
+      poorVision: (json['poorVision'] as bool?) ?? false,
     );
   }
 }

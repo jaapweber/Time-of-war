@@ -45,6 +45,7 @@ Person _buildPatientCharles() {
       fatigue: 5,
       stunned: true,
       bleeding: true,
+      poorVision: true, // Temporary sensory condition from Head hit
       wounds: ['Abdomen'],
     ),
     isNPC: false,
@@ -79,7 +80,7 @@ Person _buildMedicDoctor() {
         skillLevel: 6,
         link1: 'INT',
         link2: 'DEX',
-        targetNumber: 8,
+        targetNumber: 9,
         complexity: 'SA',
       ),
     ],
@@ -99,6 +100,19 @@ Person _buildMedicDoctor() {
   );
 }
 
+Future<void> _selectDropdownItem<T>(
+  WidgetTester tester,
+  Finder dropdownFinder,
+  Finder itemTextFinder,
+) async {
+  await tester.ensureVisible(dropdownFinder);
+  await tester.pumpAndSettle();
+  await tester.tap(dropdownFinder);
+  await tester.pumpAndSettle();
+  await tester.tap(itemTextFinder.last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -107,9 +121,9 @@ void main() {
   });
 
   testWidgets(
-    'End-to-End Healing: Stimpatch Recovery, Out-of-Combat Stabilization, and Surgical Complication',
+    'End-to-End Healing: Bleeding Tick, Stimpatch, Stabilization, Surgery & Full Heal',
     (tester) async {
-      tester.view.physicalSize = const Size(1280, 1400);
+      tester.view.physicalSize = const Size(1280, 1600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -144,14 +158,23 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify initial wounded, stunned, and bleeding status
+      // Verify initial wounded, stunned, bleeding, and temporary Poor Vision state
       expect(personsNotifier.state[charlesIdx].condition.stunned, isTrue);
       expect(personsNotifier.state[charlesIdx].condition.bleeding, isTrue);
+      expect(personsNotifier.state[charlesIdx].condition.poorVision, isTrue);
       expect(personsNotifier.state[charlesIdx].condition.fatigue, 5);
       expect(personsNotifier.state[charlesIdx].condition.damageReceived, 7);
+      expect(find.text('Poor Vision (Temp)'), findsOneWidget);
 
       // -----------------------------------------------------------------------
-      // STEP 1: Administer Clan Stimpatch (-3 Fatigue, Negate Stun) via Dialog
+      // STEP 1: End-Phase Bleeding Damage (+1 Standard Damage)
+      // -----------------------------------------------------------------------
+      await tester.tap(find.text('End Phase: +1 Bleeding Damage'));
+      await tester.pumpAndSettle();
+      expect(personsNotifier.state[charlesIdx].condition.damageReceived, 8);
+
+      // -----------------------------------------------------------------------
+      // STEP 2: Administer Clan Stimpatch (-3 Fatigue, Negate Stun) via Dialog
       // -----------------------------------------------------------------------
       await tester.tap(find.text('Stabilize'));
       await tester.pumpAndSettle();
@@ -159,51 +182,37 @@ void main() {
       await tester.tap(find.text('Stims/Medipack'));
       await tester.pumpAndSettle();
 
-      // Switch from default Stimpatch to Clan Stimpatch
-      await tester.tap(find.textContaining('Stimpatch (-2 Fatigue'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Clan Stimpatch (-3 Fatigue').last);
-      await tester.pumpAndSettle();
+      await _selectDropdownItem<FieldStimType>(
+        tester,
+        find.byType(DropdownButtonFormField<FieldStimType>).first,
+        find.textContaining('Clan Stimpatch (-3 Fatigue'),
+      );
 
       await tester.tap(find.text('Administer Dose'));
       await tester.pumpAndSettle();
 
       expect(personsNotifier.state[charlesIdx].condition.fatigue, 2);
       expect(personsNotifier.state[charlesIdx].condition.stunned, isFalse);
-      // Still bleeding until MedTech check succeeds
       expect(personsNotifier.state[charlesIdx].condition.bleeding, isTrue);
 
       // -----------------------------------------------------------------------
-      // STEP 2: Stabilize Character Out of Combat with Field Surgical Kit + Monitor
+      // STEP 3: Stabilize Character Out of Combat with Field Surgical Kit + Monitor
       // -----------------------------------------------------------------------
       await tester.tap(find.text('Stabilize'));
       await tester.pumpAndSettle();
 
-      // Select Dr. Vance as Attending Medic
-      await tester.tap(find.byType(DropdownButtonFormField<int>).first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('(Self-Treatment)'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<int>).first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Dr. Vance').last);
-      await tester.pumpAndSettle();
-
-      // Upgrade from Medical Kit (+1) to Field Surgical Kit (+2 MedTech)
-      await tester.tap(
-        find.byType(DropdownButtonFormField<MedicalEquipmentType>).first,
+      await _selectDropdownItem<int>(
+        tester,
+        find.byType(DropdownButtonFormField<int>).first,
+        find.text('Dr. Vance'),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Medical Kit — 1 use').last);
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byType(DropdownButtonFormField<MedicalEquipmentType>).first,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Field Surgical Kit — 2 uses').last);
-      await tester.pumpAndSettle();
 
-      // Enable Portable Medical Monitor (+1) and Out of Combat (+2)
+      await _selectDropdownItem<MedicalEquipmentType>(
+        tester,
+        find.byType(DropdownButtonFormField<MedicalEquipmentType>).first,
+        find.textContaining('Field Surgical Kit — 2 uses'),
+      );
+
       await tester.tap(find.text('Portable Medical Monitor (+1)'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Out of Combat (+2)'));
@@ -211,13 +220,12 @@ void main() {
 
       // Modifier math:
       // Dr. Vance MedTech (5) + INT Link (+1) = +6
-      // Charles Base Injury Mod (7 / 12 = 58.3% -> 3rd quartile) = -3
+      // Charles Base Injury Mod (8 / 12 = 66.7% -> 3rd quartile) = -3
       // Field Surgical Kit (+2) + Portable Monitor (+1) = +3
       // Out of Combat (+2) + Specific Wounds (-2) = 0
       // Net Mod = +6 vs TN 7 -> Need 3+ on 2D6 (clamped min 3+)
       expect(find.text('Need 3+ on 2D6'), findsOneWidget);
 
-      // Tap physical 2D6 roll of 8 -> 8 + 6 = 14 vs TN 7 (MoS +7)
       await tester.tap(find.text('8'));
       await tester.pumpAndSettle();
       expect(
@@ -231,20 +239,23 @@ void main() {
       expect(personsNotifier.state[charlesIdx].condition.bleeding, isFalse);
 
       // -----------------------------------------------------------------------
-      // STEP 3: Surgery Duration & Surgical Complication (MoF 6+ / Fumble)
+      // STEP 4: Surgery Complication (MoF 6+ / Fumble) on Abdomen Wound
       // -----------------------------------------------------------------------
       await tester.tap(find.text('Surgery'));
       await tester.pumpAndSettle();
 
-      // Select Dr. Vance as Attending Surgeon
-      await tester.tap(find.byType(DropdownButtonFormField<int>).first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('(Self-Treatment)'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<int>).first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Dr. Vance').last);
-      await tester.pumpAndSettle();
+      // Select 'Abdomen' as the specific wound being treated
+      await _selectDropdownItem<String>(
+        tester,
+        find.byType(DropdownButtonFormField<String>).first,
+        find.text('Abdomen'),
+      );
+
+      await _selectDropdownItem<int>(
+        tester,
+        find.byType(DropdownButtonFormField<int>).first,
+        find.text('Dr. Vance'),
+      );
 
       // Surgery Duration:
       // 12 - (Surgery 6 - Patient Injury 3 - Specific Wound 2) = 11h * 2 (field facility) = 22h
@@ -266,12 +277,76 @@ void main() {
 
       // Surgical Complication dialog prompts for 1D6 additional bleeding damage
       expect(find.text('Surgical Complication (MoF 6+)'), findsOneWidget);
-      await tester.tap(find.text('4'));
+      await tester.tap(find.text('2'));
       await tester.pumpAndSettle();
 
-      // Verify Charles took +4 damage (7 -> 11) and is bleeding again
-      expect(personsNotifier.state[charlesIdx].condition.damageReceived, 11);
+      // Charles took +2 damage (8 -> 10, > 75% of 12 -> -4 Injury Mod) and is bleeding again
+      expect(personsNotifier.state[charlesIdx].condition.damageReceived, 10);
       expect(personsNotifier.state[charlesIdx].condition.bleeding, isTrue);
+
+      // -----------------------------------------------------------------------
+      // STEP 5: Hospital Surgery on Temporary 'Poor Vision' -> Permanent -1 TP Trait
+      // -----------------------------------------------------------------------
+      await tester.tap(find.text('Surgery'));
+      await tester.pumpAndSettle();
+
+      // Defaults to 'Poor Vision' (first active sensory impairment)
+      await _selectDropdownItem<int>(
+        tester,
+        find.byType(DropdownButtonFormField<int>).first,
+        find.text('Dr. Vance'),
+      );
+
+      // Select Hospital / Surgical Bay (clears inadequate facility penalty & 2x duration)
+      await _selectDropdownItem<MedicalEquipmentType>(
+        tester,
+        find.byType(DropdownButtonFormField<MedicalEquipmentType>).first,
+        find.textContaining('Hospital / Surgical Bay'),
+      );
+
+      // Duration in Hospital: 12 - (6 - 4 - 2) = 12h * 1 = 12 hours
+      expect(find.text('Estimated Surgery Duration: 12 hours'), findsOneWidget);
+
+      // Modifiers in Hospital: +8 (Surgeon) - 4 (Injury) - 2 (Specific Wound) = +2 -> Need 7+
+      expect(find.text('Need 7+ on 2D6'), findsOneWidget);
+
+      // Roll 8 -> 8 + 2 = 10 vs TN 9 (MoS +1 -> Partial Recovery -> permanent -1 TP Poor Vision)
+      await tester.tap(find.text('8'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('PARTIAL RECOVERY (MoS +1)'), findsOneWidget);
+
+      await tester.tap(find.text('Apply Result'));
+      await tester.pumpAndSettle();
+
+      // Temporary condition cleared and converted into permanent -1 TP Poor Vision trait
+      expect(personsNotifier.state[charlesIdx].condition.poorVision, isFalse);
+      expect(find.text('Poor Vision (Temp)'), findsNothing);
+      final permanentPoorVision = personsNotifier.state[charlesIdx].traits
+          .firstWhere((t) => t.traitName == 'Poor Vision');
+        expect(permanentPoorVision.traitName, 'Poor Vision');
+
+      // -----------------------------------------------------------------------
+      // STEP 6: Heal All (Full Recovery) clears damage, wounds, and bleeding,
+      // while preserving permanent surgical traits
+      // -----------------------------------------------------------------------
+      await tester.tap(find.text('Heal All'));
+      await tester.pumpAndSettle();
+
+      // Tap confirmation button inside AlertDialog
+      await tester.tap(find.widgetWithText(FilledButton, 'Heal All'));
+      await tester.pumpAndSettle();
+
+      final healedCharles = personsNotifier.state[charlesIdx];
+      expect(healedCharles.condition.damageReceived, 0);
+      expect(healedCharles.condition.fatigue, 0);
+      expect(healedCharles.condition.bleeding, isFalse);
+      expect(healedCharles.condition.wounds, isEmpty);
+      expect(
+        healedCharles.traits.any(
+          (t) => t.traitName == 'Poor Vision',
+        ),
+        isTrue,
+      );
       expect(docIdx, isNonNegative);
     },
   );

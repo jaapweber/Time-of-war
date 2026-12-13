@@ -11,6 +11,38 @@ import 'condition.dart';
 import 'medical_treatment_dialog.dart';
 import 'myCard.dart';
 
+Widget _buildSensoryAndWoundsDisplay(Person person) {
+  final hasPoorHearing = person.condition.poorHearing;
+  final hasPoorVision = person.condition.poorVision;
+
+  return Wrap(
+    spacing: 8,
+    runSpacing: 4,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      printWounds(person.condition.wounds),
+      if (hasPoorHearing)
+        Chip(
+          avatar: const Icon(
+            Icons.hearing_disabled,
+            size: 16,
+            color: Colors.red,
+          ),
+          label: const Text('Poor Hearing (Temp)'),
+          backgroundColor: Colors.red.shade50,
+          visualDensity: VisualDensity.compact,
+        ),
+      if (hasPoorVision)
+        Chip(
+          avatar: const Icon(Icons.visibility_off, size: 16, color: Colors.red),
+          label: const Text('Poor Vision (Temp)'),
+          backgroundColor: Colors.red.shade50,
+          visualDensity: VisualDensity.compact,
+        ),
+    ],
+  );
+}
+
 Widget CombatDataBig(
   BuildContext context,
   Person person,
@@ -91,7 +123,7 @@ Widget CombatDataBig(
             ),
           ],
         ),
-        printWounds(person.condition.wounds),
+        _buildSensoryAndWoundsDisplay(person),
       ],
     ),
     'Combat Data',
@@ -164,7 +196,7 @@ Widget CombatDataSmall(
             ),
           ],
         ),
-        printWounds(person.condition.wounds),
+        _buildSensoryAndWoundsDisplay(person),
       ],
     ),
     'Combat Data',
@@ -252,6 +284,19 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
     final bool stunned = person.condition.stunned;
     final bool unconscious = person.condition.unconscious;
     final bool bleeding = person.condition.bleeding;
+    final bool poorHearing = person.condition.poorHearing;
+    final bool poorVision = person.condition.poorVision;
+    final wounds = person.condition.wounds ?? const <String>[];
+
+    final bool hasMedicalActions =
+        person.condition.damageReceived > 0 ||
+        person.condition.fatigue > 0 ||
+        wounds.isNotEmpty ||
+        bleeding ||
+        stunned ||
+        unconscious ||
+        poorHearing ||
+        poorVision;
 
     return myCard(
       Column(
@@ -362,33 +407,34 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
                   ),
                 ],
               ),
-              if (bleeding)
-                OutlinedButton.icon(
-                  icon: const Icon(
-                    Icons.water_drop,
-                    color: Colors.red,
-                    size: 16,
-                  ),
-                  label: const Text('End Phase: +1 Bleeding Damage'),
-                  onPressed: () {
-                    ref
-                        .read(personsNotifierProvider.notifier)
-                        .damagePerson(1, personIndex, false);
-                  },
-                ),
             ],
           ),
-          if (person.condition.damageReceived > 0 ||
-              bleeding ||
-              (person.condition.wounds ?? const []).isNotEmpty) ...[
+          if (hasMedicalActions) ...[
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
               runSpacing: 4,
               children: [
-                if (bleeding)
+                if (bleeding) ...[
                   OutlinedButton.icon(
-                    icon: const Icon(Icons.healing, size: 16, color: Colors.red),
+                    icon: const Icon(
+                      Icons.water_drop,
+                      color: Colors.red,
+                      size: 16,
+                    ),
+                    label: const Text('End Phase: +1 Bleeding Damage'),
+                    onPressed: () {
+                      ref
+                          .read(personsNotifierProvider.notifier)
+                          .applyBleedingTurnDamage(personIndex);
+                    },
+                  ),
+                  OutlinedButton.icon(
+                    icon: const Icon(
+                      Icons.healing,
+                      size: 16,
+                      color: Colors.red,
+                    ),
                     label: const Text('Stop Bleeding'),
                     onPressed: () => showDialog<void>(
                       context: context,
@@ -398,6 +444,7 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
                       ),
                     ),
                   ),
+                ],
                 if (person.condition.damageReceived > 0 || bleeding)
                   OutlinedButton.icon(
                     icon: const Icon(Icons.medical_services, size: 16),
@@ -410,8 +457,10 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
                       ),
                     ),
                   ),
-                if ((person.condition.wounds ?? const []).isNotEmpty ||
-                    person.condition.damageReceived > 0)
+                if (wounds.isNotEmpty ||
+                    person.condition.damageReceived > 0 ||
+                    poorHearing ||
+                    poorVision)
                   OutlinedButton.icon(
                     icon: const Icon(Icons.local_hospital, size: 16),
                     label: const Text('Surgery'),
@@ -423,6 +472,42 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
                       ),
                     ),
                   ),
+                OutlinedButton.icon(
+                  icon: const Icon(
+                    Icons.favorite,
+                    size: 16,
+                    color: Colors.green,
+                  ),
+                  label: const Text('Heal All'),
+                  onPressed: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        title: Text('Full Recovery: ${person.name}'),
+                        content: const Text(
+                          'Clear all Standard damage, Fatigue, specific wounds, temporary sensory impairments, bleeding, and status conditions?',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(false),
+                            child: const Text('Cancel'),
+                          ),
+                          FilledButton(
+                            onPressed: () =>
+                                Navigator.of(dialogContext).pop(true),
+                            child: const Text('Heal All'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirmed == true) {
+                      ref
+                          .read(personsNotifierProvider.notifier)
+                          .fullHealPerson(personIndex);
+                    }
+                  },
+                ),
               ],
             ),
           ],
@@ -461,10 +546,7 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
           ),
           Padding(
             padding: const EdgeInsets.only(top: 4.0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [printWounds(person.condition.wounds)],
-            ),
+            child: _buildSensoryAndWoundsDisplay(person),
           ),
         ],
       ),
