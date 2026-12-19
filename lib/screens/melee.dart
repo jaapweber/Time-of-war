@@ -1,22 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../services/combat_calculator.dart';
-import '../utils/selectChar.dart';
-
-import '../data/skills.dart';
-import '../models/damage.dart';
-import '../provider/persons_provider.dart';
-import '../utils/selectMovement.dart';
-import '../utils/selectSize.dart';
-
-import '../widgets/addBarrier.dart';
-import '../widgets/combatDataWidget.dart';
-import '../widgets/enterDamage.dart';
-import '../widgets/meleeState.dart';
-import '../widgets/myCard.dart';
-
 import '../models/person.dart';
+import '../provider/persons_provider.dart';
+import '../services/combat_calculator.dart';
+import '../widgets/combatDataWidget.dart';
+import '../widgets/myCard.dart';
+import 'home_screen.dart';
 
 class MeleeSheet extends ConsumerStatefulWidget {
   final int args;
@@ -29,50 +19,58 @@ class MeleeSheet extends ConsumerStatefulWidget {
 }
 
 class MeleeSheetState extends ConsumerState<MeleeSheet> {
-  //  Damage attackerDamage = Damage(0, 'B', 0, ' ', 0, 0, ' ', 0);
-  Damage defenderDamage = Damage(0, 'B', 0, ' ', 0, 0, ' ', 0);
-  Damage outgoingDamage = Damage(0, 'B', 0, ' ', 0, 0, ' ', 0);
-
-  //String attackerLocation = 'Location';
-  //String defenderLocation = 'Location';
-
-  String attackerMove = 'Walk';
-  String attackerSize = 'Medium';
   int attackerIndex = 0;
   int defenderIndex = 0;
-  int movement = 0;
-
-  // var _selectedAttacker;
-  // var _selectedDefender;
-
-  bool attackerSurprised = false;
-  bool attackerStunned = false;
-  bool aimed = false;
-
-  int attackerTN = 0;
-  int targetDefenseModifier = 0;
-  //int attackerToHitModifier = 0;
-  int attackerDefenseModifier = 0;
-
-  int targetNumber = 0;
-  int toHit = 0;
-
-  var dropDownValue = 'Location';
-  //int shots = 0; // Burst fire mode
-  //int shotsPerMeter = 0;
-
-  int selectedweaponIndex = 0;
-  String? _selectedWeapon = 'Select Weapon';
-  String _selectedMode = 'Single';
-  int skillRoll = 0; // Skill level + attribute modifier + hand/arm penalty
 
   // Attacker state
-  bool offhand = false; //[0] Attacker using offhand -1
-  bool isDefending = false; //[1] Defending vs melee -1
-  bool friendly = false; //[2] Friendly Character in Melee with Target+2
-  bool ranged = false; //[3] Using Ranged Weapon in Melee Combat–2
-  bool blindFire = false; //[7] full cover -4 [6]
-  bool fromBehind = false; //[8] +1 for attacker
+  String _attackerWeapon = 'Unarmed';
+  String _attackerMove = 'Stand';
+  String _attackType = 'Standard'; // 'Standard', 'Subdue', 'Grapple'
+  bool _attackerSurprised = false;
+  bool _attackerOffhand = false;
+  bool _fromBehind = false;
+  bool _friendlyInMelee = false;
+  bool _aimed = false;
+  String _hitLocation = 'Location';
+  int _attackerCustomMod = 0;
+  int? _attackerRoll;
+
+  // Defender state
+  String _defenderWeapon = 'Unarmed';
+  String _defenderMove = 'Stand';
+  bool _defenderImmobile = false;
+  bool _defenderSurprised = false;
+  bool _defenderOffhand = false;
+  int _defenderCustomMod = 0;
+  int? _defenderRoll;
+
+  static const List<String> _moveModes = [
+    'Stand',
+    'Walk',
+    'Treading water',
+    'Run',
+    'Crawl',
+    'Swim',
+    'Jump',
+    'Glide',
+    'Fly',
+    'Prone',
+  ];
+
+  static const List<String> _hitLocationOptions = [
+    'Location',
+    'Head',
+    'Chest',
+    'Abdomen',
+    'Left arm',
+    'Right arm',
+    'Left hand',
+    'Right hand',
+    'Left leg',
+    'Right leg',
+    'Left foot',
+    'Right foot',
+  ];
 
   @override
   void initState() {
@@ -80,713 +78,886 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     super.initState();
   }
 
-  void updateDamage(Damage damage) {
+  void _handleBackNavigation() {
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      Navigator.of(context).pushReplacementNamed(Home.routeName);
+    }
+  }
+
+  void _swapCombatants(List<Person> persons) {
+    if (persons.length < 2) return;
     setState(() {
-      outgoingDamage = damage;
+      final oldAtt = attackerIndex;
+      attackerIndex = defenderIndex;
+      defenderIndex = oldAtt;
+      final oldAttWep = _attackerWeapon;
+      _attackerWeapon = _defenderWeapon;
+      _defenderWeapon = oldAttWep;
+      _attackerRoll = null;
+      _defenderRoll = null;
+      _aimed = false;
+      _hitLocation = 'Location';
     });
   }
 
-  void updateDefenderDamage(Damage damage) {
-    setState(() {
-      defenderDamage = damage;
-    });
+  List<String> _weaponOptionsFor(Person person) {
+    final options = <String>['Unarmed'];
+    for (final w in person.weapons) {
+      if (!options.contains(w.weaponName)) {
+        options.add(w.weaponName);
+      }
+    }
+    return options;
   }
 
   @override
   Widget build(BuildContext context) {
-    List<Person> persons = ref.watch(personsNotifierProvider);
+    final List<Person> persons = ref.watch(personsNotifierProvider);
 
-    // if statement om ervoor te zorgen dat als van popje wordt gewisseld de damage en wapen selectie wordt gereset
-    if (!(persons[attackerIndex].weapons.any(
-          (item) => item.weaponName == _selectedWeapon,
-        ) ||
-        _selectedWeapon == "Martial Arts" ||
-        _selectedWeapon == 'Select Weapon')) {
-      _selectedWeapon = 'Select Weapon';
-      outgoingDamage = Damage(0, 'B', 0, ' ', 0, 0, '', 0);
-      _selectedMode = 'Single';
+    if (persons.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: _handleBackNavigation,
+          ),
+          title: const Text('Melee Combat'),
+        ),
+        body: const Center(child: Text('No characters available.')),
+      );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Melee')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.only(
-          left: 10.0,
-          right: 8.0,
-          top: 16,
-          bottom: 5.0,
+    if (attackerIndex >= persons.length) attackerIndex = 0;
+    if (defenderIndex >= persons.length) defenderIndex = 0;
+    if (defenderIndex == attackerIndex && persons.length > 1) {
+      defenderIndex = attackerIndex == 0 ? 1 : 0;
+    }
+
+    final Person attacker = persons[attackerIndex];
+    final Person defender = persons[defenderIndex];
+
+    final attOptions = _weaponOptionsFor(attacker);
+    if (!attOptions.contains(_attackerWeapon)) _attackerWeapon = 'Unarmed';
+    final defOptions = _weaponOptionsFor(defender);
+    if (!defOptions.contains(_defenderWeapon)) _defenderWeapon = 'Unarmed';
+
+    final attEval = CombatCalculator.evaluateMeleeSide(
+      actor: attacker,
+      opponent: defender,
+      selectedWeaponName: _attackerWeapon,
+      actorMove: _attackerMove,
+      opponentMove: _defenderImmobile ? 'Immobile' : _defenderMove,
+      opponentSize: 'Medium',
+      opponentDistanceMoved: 0,
+      isDefending: false,
+      actorStunned: attacker.condition.stunned,
+      actorSurprised: _attackerSurprised,
+      opponentStunned: defender.condition.stunned,
+      opponentSurprised: _defenderSurprised,
+      offhand: _attackerOffhand,
+      fromBehind: _fromBehind,
+      friendlyInMelee: _friendlyInMelee,
+      aimed: _aimed && _attackType != 'Grapple',
+      hitLocation: _hitLocation,
+      isGrappleAttempt: _attackType == 'Grapple',
+      isGrappler: false,
+      isGrappled: false,
+      customModifier: _attackerCustomMod,
+      naturalRoll: _attackerRoll,
+    );
+
+    final defEval = CombatCalculator.evaluateMeleeSide(
+      actor: defender,
+      opponent: attacker,
+      selectedWeaponName: _defenderWeapon,
+      opponentWeaponName: _attackerWeapon,
+      actorMove: _defenderMove,
+      opponentMove: _attackerMove,
+      opponentSize: 'Medium',
+      opponentDistanceMoved: 0,
+      isDefending: true,
+      actorStunned: defender.condition.stunned,
+      actorSurprised: _defenderSurprised,
+      opponentStunned: attacker.condition.stunned,
+      opponentSurprised: _attackerSurprised,
+      offhand: _defenderOffhand,
+      fromBehind: false,
+      friendlyInMelee: false,
+      aimed: false,
+      hitLocation: 'Location',
+      isGrappleAttempt: false,
+      isGrappler: false,
+      isGrappled: false,
+      customModifier: _defenderCustomMod,
+      naturalRoll: _defenderRoll,
+    );
+
+    final MeleeExchangeResult? exchangeResult =
+        (_attackerRoll != null && (_defenderImmobile || _defenderRoll != null))
+            ? CombatCalculator.resolveMeleeExchange(
+                attacker: attacker,
+                defender: defender,
+                attackerWeaponName: _attackerWeapon,
+                defenderWeaponName: _defenderWeapon,
+                attackerMoS: attEval.mos ?? -99,
+                defenderMoS: _defenderImmobile ? -3 : (defEval.mos ?? -99),
+                attackerFumbled: attEval.isFumble,
+                defenderFumbled: !_defenderImmobile && defEval.isFumble,
+                isGrapple: _attackType == 'Grapple',
+                forceSubdue: _attackType == 'Subdue',
+              )
+            : null;
+
+    final bool isWide = MediaQuery.of(context).size.width >= 960;
+
+    final Widget attackerCol = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildSideBanner(
+          title: 'ATTACKER',
+          subtitle: attacker.name ?? 'Attacker',
+          color: Colors.amber.shade700,
+          icon: Icons.sports_martial_arts,
         ),
+        const SizedBox(height: 8),
+        _buildPersonPickerCard(
+          label: 'Select Attacker',
+          cardTitle: 'Attacker Status',
+          persons: persons,
+          selected: attacker,
+          index: attackerIndex,
+          onChanged: (newIdx) => setState(() {
+            attackerIndex = newIdx;
+            _attackerRoll = null;
+          }),
+        ),
+        _buildAttackerOptionsCard(attacker, attOptions),
+        _buildRollCard(
+          title: 'Attacker Roll (2D6)',
+          eval: attEval,
+          selectedRoll: _attackerRoll,
+          onRoll: (r) => setState(() => _attackerRoll = r),
+          keyPrefix: 'melee_att_roll',
+        ),
+      ],
+    );
+
+    final Widget defenderCol = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildSideBanner(
+          title: 'DEFENDER',
+          subtitle: defender.name ?? 'Defender',
+          color: Colors.blueGrey.shade700,
+          icon: Icons.shield,
+        ),
+        const SizedBox(height: 8),
+        _buildPersonPickerCard(
+          label: 'Select Defender',
+          cardTitle: 'Defender Status',
+          persons: persons,
+          selected: defender,
+          index: defenderIndex,
+          onChanged: (newIdx) => setState(() {
+            defenderIndex = newIdx;
+            _defenderRoll = null;
+          }),
+        ),
+        _buildDefenderOptionsCard(defender, defOptions),
+        _defenderImmobile
+            ? myCard(
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8.0),
+                  child: Text(
+                    'Immobile / Inanimate target: automatically fails defense with MoF -3.',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.deepOrange,
+                    ),
+                  ),
+                ),
+                'Defender Roll (Auto-Fail)',
+              )
+            : _buildRollCard(
+                title: 'Defender Roll (2D6)',
+                eval: defEval,
+                selectedRoll: _defenderRoll,
+                onRoll: (r) => setState(() => _defenderRoll = r),
+                keyPrefix: 'melee_def_roll',
+              ),
+      ],
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
+          onPressed: _handleBackNavigation,
+        ),
+        title: Text('Melee Combat: ${attacker.name} vs ${defender.name}'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8.0),
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.black87,
+                foregroundColor: Colors.amber,
+              ),
+              onPressed: () => _swapCombatants(persons),
+              icon: const Icon(Icons.swap_horiz),
+              label: const Text('Return Strike'),
+            ),
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(12.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(MediaQuery.of(context).size.width.toString()),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                myCard(
-                  SizedBox(
-                    width: 220,
-                    child: SelectChar(
-                      onChanged: (v) {
-                        setState(() {
-                          attackerIndex = v;
-                          toHit = calculateToHitModifiers(persons);
-                        });
-                      },
-                      index: attackerIndex,
-                    ),
-                  ),
-                  'Attacker',
-                ),
-                if (MediaQuery.of(context).size.width > 583) ...[
-                  CombatDataWidget(personIndex: attackerIndex),
-                ],
-              ],
-            ),
-            if (MediaQuery.of(context).size.width <= 583) ...[
-              CombatDataWidget(personIndex: attackerIndex),
-            ],
-            if (MediaQuery.of(context).size.width > 440) ...[
+            if (isWide)
               Row(
-                children: [
-                  myCard(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 60,
-                              child: TextField(
-                                controller: TextEditingController.fromValue(
-                                  TextEditingValue(
-                                    text: movement.toString(),
-                                    selection: TextSelection.collapsed(
-                                      offset: movement.toString().length,
-                                    ),
-                                  ),
-                                ),
-                                onChanged: (input) {
-                                  (input.isEmpty) ? input = '0' : {};
-                                  setState(() {
-                                    movement = int.parse(input);
-                                    attackerDefenseModifier =
-                                        calculateDefenseModifier(persons);
-
-                                    //defenderDistance = int.parse(input);
-                                  });
-                                },
-                                decoration: const InputDecoration(
-                                  enabledBorder: UnderlineInputBorder(
-                                    borderSide: BorderSide(color: Colors.white),
-                                  ),
-                                  label: Text(
-                                    'Movement',
-                                    style: TextStyle(fontSize: 15),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            SizedBox(
-                              width: 140,
-                              child: SelectMovement(
-                                onChanged: (v) {
-                                  attackerMove = v;
-                                  setState(() {
-                                    toHit = calculateToHitModifiers(persons);
-                                    outgoingDamage.MoS = -3;
-                                  });
-                                },
-                              ),
-                            ),
-                            SizedBox(
-                              width: 135,
-                              child: SelectSize(
-                                onChanged: (v) {
-                                  attackerSize = v;
-                                },
-                                size: attackerSize,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text('Stunned:'),
-                            Switch(
-                              // This bool value toggles the switch.
-                              value: attackerStunned,
-                              activeThumbColor: Colors.red,
-                              inactiveThumbColor: Colors.green,
-                              onChanged: (bool value) {
-                                // This is called when the user toggles the switch.
-                                setState(() {
-                                  ref
-                                      .read(personsNotifierProvider.notifier)
-                                      .toggleStun(attackerIndex);
-                                  attackerStunned = ref
-                                      .read(
-                                        personsNotifierProvider,
-                                      )[attackerIndex]
-                                      .condition
-                                      .stunned;
-                                });
-                              },
-                            ),
-                            const Text('Surprised:'),
-                            Switch(
-                              // This bool value toggles the switch.
-                              value: attackerSurprised,
-                              activeThumbColor: Colors.red,
-                              inactiveThumbColor: Colors.green,
-                              onChanged: (bool value) {
-                                // This is called when the user toggles the switch.
-                                setState(() {
-                                  attackerSurprised = value;
-                                });
-                                toHit = calculateToHitModifiers(persons);
-                              },
-                            ),
-                            const SizedBox(width: 40),
-                            enterOwnTN(
-                              // Doet nu niets...
-                              onChanged: (int value) {
-                                setState(() {
-                                  attackerTN = value;
-                                });
-                              },
-                              tn: calculateDefenseModifier(persons),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    "My Data",
-                  ),
-                  myOutlineCard(
-                    // attacker state
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: 20.0,
-                        top: 5,
-                        bottom: 7,
-                        right: 20,
-                      ),
-                      child: MeleeStatusWidget(
-                        attackerIndex: attackerIndex,
-                        attackerStateFunction: (v) {
-                          setState(() {
-                            print('Melee status: $v');
-
-                            attackerDefenseModifier = v;
-                            toHit = calculateToHitModifiers(persons);
-                            //widget.stateFunction([
-                            //  outgoingDamage,
-                            //  dropDownValue,
-                            //  calculateDefenseModifiers()
-                            //]
-                            //);
-                          });
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (MediaQuery.of(context).size.width <= 440) ...[
-              myCard(
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 60,
-                          child: TextField(
-                            controller: TextEditingController.fromValue(
-                              TextEditingValue(
-                                text: movement.toString(),
-                                selection: TextSelection.collapsed(
-                                  offset: movement.toString().length,
-                                ),
-                              ),
-                            ),
-                            onChanged: (input) {
-                              (input.isEmpty) ? input = '0' : {};
-                              setState(() {
-                                movement = int.parse(input);
-                                //defenderDistance = int.parse(input);
-                              });
-                            },
-                            decoration: const InputDecoration(
-                              enabledBorder: UnderlineInputBorder(
-                                borderSide: BorderSide(color: Colors.white),
-                              ),
-                              label: Text(
-                                'Movement',
-                                style: TextStyle(fontSize: 15),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        SizedBox(
-                          width: 140,
-                          child: SelectMovement(
-                            onChanged: (v) {
-                              attackerMove = v;
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 135,
-                          child: SelectSize(
-                            onChanged: (v) {
-                              attackerSize = v;
-                            },
-                            size: attackerSize,
-                          ),
-                        ),
-                        enterOwnTN(
-                          // doet nu niets
-                          onChanged: (int value) {
-                            setState(() {
-                              attackerTN = value;
-                            });
-                          },
-                          tn: calculateDefenseModifier(persons),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('Stunned:'),
-                        Switch(
-                          // This bool value toggles the switch.
-                          value: attackerStunned,
-                          activeThumbColor: Colors.red,
-                          inactiveThumbColor: Colors.green,
-                          onChanged: (bool value) {
-                            // This is called when the user toggles the switch.
-                            setState(() {
-                              ref
-                                  .read(personsNotifierProvider.notifier)
-                                  .toggleStun(attackerIndex);
-                              attackerStunned = ref
-                                  .read(personsNotifierProvider)[attackerIndex]
-                                  .condition
-                                  .stunned;
-                            });
-                          },
-                        ),
-                        const Text('Surprised:'),
-                        Switch(
-                          // This bool value toggles the switch.
-                          value: attackerSurprised,
-                          activeThumbColor: Colors.red,
-                          inactiveThumbColor: Colors.green,
-                          onChanged: (bool value) {
-                            // This is called when the user toggles the switch.
-                            setState(() {
-                              attackerSurprised = value;
-                            });
-                            toHit = calculateToHitModifiers(persons);
-                          },
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                "My Data",
-              ),
-              myOutlineCard(
-                // attacker state
-                Padding(
-                  padding: const EdgeInsets.only(
-                    left: 20.0,
-                    top: 5,
-                    bottom: 7,
-                    right: 20,
-                  ),
-                  child: MeleeStatusWidget(
-                    attackerIndex: attackerIndex,
-                    attackerStateFunction: (int v) {
-                      setState(() {
-                        print('Melee status: $v');
-                        attackerDefenseModifier = v;
-                        toHit = calculateToHitModifiers(persons);
-                      });
-                    },
-                  ),
-                ),
-              ),
-            ],
-            myOutlineCard(
-              addBarrier(
-                barrier: (wall) {
-                  ref
-                      .watch(personsNotifierProvider.notifier)
-                      .addBarrier(attackerIndex, wall);
-                },
-              ),
-            ),
-            myCard(
-              SizedBox(
-                width: 530,
-                child: Column(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            selectMeleeWeapon(attackerIndex),
-                            const SizedBox(width: 20),
-                            enterDamageSmall(
-                              damage: outgoingDamage,
-                              onDamageChanged: (Damage damage) {
-                                updateDamage(damage);
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    if (_selectedWeapon != 'Select Weapon' &&
-                        _selectedWeapon != 'Martial Arts') ...[
-                      Row(
-                        children: [
-                          Text(
-                            'Skill: ${persons[attackerIndex].weapons[persons[attackerIndex].weapons.indexWhere((element) => element.weaponName == _selectedWeapon)].weaponSkill}',
-                          ),
-                        ],
-                      ),
-                    ],
-                    if (_selectedWeapon == 'Martial Arts') ...[
-                      const Row(children: [Text('Skill: Martial Arts')]),
-                    ],
-                    Row(
-                      children: [
-                        const Text('Aimed Shot:'),
-                        ...[
-                          (_selectedMode == 'Burst' ||
-                                  _selectedMode == 'Suppression')
-                              ? const Text('Not allowed')
-                              : Switch(
-                                  value: aimed,
-                                  activeThumbColor: Colors.green,
-                                  inactiveThumbColor: Colors.grey,
-                                  onChanged: (bool value) {
-                                    setState(() {
-                                      aimed = value;
-                                      toHit = calculateToHitModifiers(persons);
-                                    });
-                                  },
-                                ),
-                        ],
-                        Container(
-                          color: Colors.transparent,
-                          padding: const EdgeInsets.only(left: 15),
-                          child: Theme(
-                            data: Theme.of(context).copyWith(
-                              splashColor: Colors.transparent,
-                              highlightColor: Colors.transparent,
-                              hoverColor: Colors.transparent,
-                            ),
-                            child: DropdownButton<String>(
-                              focusColor: Colors.transparent,
-                              underline: Container(color: Colors.transparent),
-                              dropdownColor: Colors.amberAccent,
-                              value: dropDownValue,
-                              onChanged: (v) {
-                                setState(() {
-                                  dropDownValue = v!;
-                                  toHit = calculateToHitModifiers(persons);
-                                });
-                              },
-                              items:
-                                  <String>[
-                                    'Location',
-                                    'Head',
-                                    'Chest',
-                                    'Abdomen',
-                                    'Left arm',
-                                    'Right arm',
-                                    'Right hand',
-                                    'Left hand',
-                                    'Left leg',
-                                    'Right leg',
-                                    'Left foot',
-                                    'Right foot',
-                                  ].map((String value) {
-                                    return DropdownMenuItem<String>(
-                                      value: value,
-                                      child: Text(
-                                        value,
-                                        style: const TextStyle(fontSize: 14.0),
-                                      ),
-                                    );
-                                  }).toList(),
-                            ),
-                          ),
-                        ),
-                        /*(toHit >= 0)
-                          ? Text('TN $targetNumber: Roll +${toHit}')
-                          : (toHit < -500)
-                              ? const Text('Miss')
-                              : Text('TN $targetNumber: Roll ${toHit}'),*/
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              'Weapon',
-            ),
-            myCard(
-              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      (toHit >= 0)
-                          ? Text('TN: $targetNumber, Roll +$toHit')
-                          : (toHit < -500)
-                          ? const Text('Miss')
-                          : Text('TN $targetNumber: Roll $toHit'),
-                    ],
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      //const Text('MoS: '),
-                      enterMoS(
-                        onChanged: (Damage damage) {
-                          updateDamage(damage);
-                        },
-                        inputDamage: outgoingDamage,
-                      ),
-                    ],
-                  ),
+                  Expanded(child: attackerCol),
+                  const SizedBox(width: 14),
+                  Expanded(child: defenderCol),
                 ],
-              ),
-              'To Hit',
-            ),
-            myCard(
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 220,
-                    child: SelectChar(
-                      index: defenderIndex,
-                      onChanged: (v) {
-                        setState(() {
-                          defenderIndex = v;
-                          toHit = calculateToHitModifiers(persons);
-                        });
-                      },
-                    ),
-                  ),
-                  enterDefenseTN(
-                    onChanged: (int value) {
-                      setState(() {
-                        targetDefenseModifier = value;
-                        toHit = calculateToHitModifiers(persons);
-                      });
-                    },
-                    tn: targetDefenseModifier,
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      //const Text('MoS: '),
-                      enterMoS(
-                        onChanged: (Damage damage) {
-                          updateDefenderDamage(damage);
-                        },
-                        inputDamage: defenderDamage,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              'Target Data',
-            ),
-            myCard(
-              Text(
-                meleeResult(
-                  outgoingDamage.MoS!,
-                  defenderDamage.MoS!,
-                  persons[attackerIndex].attributes[0].statValue,
-                  persons[defenderIndex].attributes[0].statValue,
-                ),
-              ),
-              'Result',
-            ),
+              )
+            else ...[
+              attackerCol,
+              const Divider(height: 28, thickness: 2),
+              defenderCol,
+            ],
+            const SizedBox(height: 12),
+            _buildResolutionCard(exchangeResult),
           ],
         ),
       ),
     );
   }
 
-  int calculateDefenseModifier(List<Person> persons) {
-    return CombatCalculator.calculateMeleeDefenseModifier(
-      person: persons[attackerIndex],
-      moveMode: attackerMove,
-      size: attackerSize,
-      distanceMoved: movement,
-      stunned: attackerStunned,
-      surprised: attackerSurprised,
+  Widget _buildSideBanner({
+    required String title,
+    required String subtitle,
+    required Color color,
+    required IconData icon,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: Colors.white, size: 20),
+          const SizedBox(width: 8),
+          Text(
+            '$title: ',
+            style: const TextStyle(
+              color: Colors.white70,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+              letterSpacing: 0.8,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              subtitle,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  int calculateToHitModifiers(List<Person> persons) {
-    final result = CombatCalculator.calculateMeleeToHitModifiers(
-      attacker: persons[attackerIndex],
-      selectedWeaponIndex: selectedweaponIndex,
-      attackerMove: attackerMove,
-      attackerSurprised: attackerSurprised,
-      aimed: aimed,
-      hitLocation: dropDownValue,
-      targetDefenseModifier: targetDefenseModifier,
-      attackerDefenseModifier: attackerDefenseModifier,
-    );
-
-    if (result.targetImmobile) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Immobile'),
-          content: const Text(
-            'Unable to defend against melee.\n Defense failed with a MoS of -3',
+  Widget _buildPersonPickerCard({
+    required String label,
+    required String cardTitle,
+    required List<Person> persons,
+    required Person selected,
+    required int index,
+    required ValueChanged<int> onChanged,
+  }) {
+    return myCard(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DropdownButtonFormField<String>(
+            key: ValueKey('${label}_${selected.id}'),
+            isExpanded: true,
+            dropdownColor: const Color.fromARGB(250, 255, 214, 64),
+            decoration: InputDecoration(isDense: true, labelText: label),
+            initialValue: selected.id,
+            items: persons
+                .map(
+                  (p) => DropdownMenuItem(
+                    value: p.id,
+                    child: Text(p.name ?? 'Unnamed'),
+                  ),
+                )
+                .toList(),
+            onChanged: (newId) {
+              if (newId == null) return;
+              final idx = persons.indexWhere((p) => p.id == newId);
+              if (idx != -1) onChanged(idx);
+            },
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('Failed'),
+          const SizedBox(height: 8),
+          CombatDataWidget(personIndex: index),
+        ],
+      ),
+      cardTitle,
+    );
+  }
+
+  Widget _buildAttackerOptionsCard(
+    Person attacker,
+    List<String> weaponOptions,
+  ) {
+    return myCard(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SizedBox(
+                width: 190,
+                child: DropdownButtonFormField<String>(
+                  key: ValueKey('att_wep_${attacker.id}_$_attackerWeapon'),
+                  isExpanded: true,
+                  dropdownColor: const Color.fromARGB(250, 255, 214, 64),
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    labelText: 'Weapon / Skill',
+                  ),
+                  initialValue: _attackerWeapon,
+                  items: weaponOptions
+                      .map(
+                        (w) => DropdownMenuItem(
+                          value: w,
+                          child: Text(w, style: const TextStyle(fontSize: 13)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setState(() => _attackerWeapon = v);
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 145,
+                child: DropdownButtonFormField<String>(
+                  key: ValueKey('att_move_$_attackerMove'),
+                  isExpanded: true,
+                  dropdownColor: const Color.fromARGB(250, 255, 214, 64),
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    labelText: 'Movement',
+                  ),
+                  initialValue: _attackerMove,
+                  items: _moveModes
+                      .map(
+                        (m) => DropdownMenuItem(
+                          value: m,
+                          child: Text(m, style: const TextStyle(fontSize: 13)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setState(() => _attackerMove = v);
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 135,
+                child: DropdownButtonFormField<String>(
+                  key: ValueKey('att_type_$_attackType'),
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    labelText: 'Attack Type',
+                  ),
+                  initialValue: _attackType,
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'Standard',
+                      child: Text('Standard'),
+                    ),
+                    DropdownMenuItem(value: 'Subdue', child: Text('Subdue')),
+                    DropdownMenuItem(
+                      value: 'Grapple',
+                      child: Text('Grapple (-1)'),
+                    ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _attackType = v);
+                  },
+                ),
+              ),
+              _stepperBox(
+                label: 'GM Mod',
+                value: _attackerCustomMod,
+                min: -10,
+                max: 10,
+                showSign: true,
+                onChanged: (v) => setState(() => _attackerCustomMod = v),
+              ),
+            ],
+          ),
+          _buildSelectedWeaponSummary(
+            person: attacker,
+            weaponName: _attackerWeapon,
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 14,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _compactSwitch(
+                'Stunned',
+                attacker.condition.stunned,
+                (_) => ref
+                    .read(personsNotifierProvider.notifier)
+                    .toggleStun(attackerIndex),
+                activeColor: Colors.red,
+              ),
+              _compactSwitch(
+                'Surprised',
+                _attackerSurprised,
+                (v) => _attackerSurprised = v,
+                activeColor: Colors.red,
+              ),
+              _compactSwitch(
+                'Off-hand',
+                _attackerOffhand,
+                (v) => _attackerOffhand = v,
+              ),
+              _compactSwitch(
+                'From Behind (+1)',
+                _fromBehind,
+                (v) => _fromBehind = v,
+              ),
+              _compactSwitch(
+                'Friendly in Melee (+2)',
+                _friendlyInMelee,
+                (v) => _friendlyInMelee = v,
+              ),
+              if (_attackType != 'Grapple')
+                _compactSwitch('Aimed Shot', _aimed, (v) => _aimed = v),
+              if (_aimed && _attackType != 'Grapple')
+                SizedBox(
+                  width: 155,
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    underline: Container(),
+                    value: _hitLocation,
+                    items: _hitLocationOptions
+                        .map(
+                          (loc) =>
+                              DropdownMenuItem(value: loc, child: Text(loc)),
+                        )
+                        .toList(),
+                    onChanged: (v) =>
+                        setState(() => _hitLocation = v ?? 'Location'),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+      'Attacker Weapon & Modifiers',
+    );
+  }
+
+  Widget _buildDefenderOptionsCard(
+    Person defender,
+    List<String> weaponOptions,
+  ) {
+    return myCard(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SizedBox(
+                width: 190,
+                child: DropdownButtonFormField<String>(
+                  key: ValueKey('def_wep_${defender.id}_$_defenderWeapon'),
+                  isExpanded: true,
+                  dropdownColor: const Color.fromARGB(250, 255, 214, 64),
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    labelText: 'Defense Weapon / Skill',
+                  ),
+                  initialValue: _defenderWeapon,
+                  items: weaponOptions
+                      .map(
+                        (w) => DropdownMenuItem(
+                          value: w,
+                          child: Text(w, style: const TextStyle(fontSize: 13)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setState(() => _defenderWeapon = v);
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 145,
+                child: DropdownButtonFormField<String>(
+                  key: ValueKey('def_move_$_defenderMove'),
+                  isExpanded: true,
+                  dropdownColor: const Color.fromARGB(250, 255, 214, 64),
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    labelText: 'Movement',
+                  ),
+                  initialValue: _defenderMove,
+                  items: _moveModes
+                      .map(
+                        (m) => DropdownMenuItem(
+                          value: m,
+                          child: Text(m, style: const TextStyle(fontSize: 13)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setState(() => _defenderMove = v);
+                  },
+                ),
+              ),
+              _stepperBox(
+                label: 'GM Mod',
+                value: _defenderCustomMod,
+                min: -10,
+                max: 10,
+                showSign: true,
+                onChanged: (v) => setState(() => _defenderCustomMod = v),
+              ),
+            ],
+          ),
+          _buildSelectedWeaponSummary(
+            person: defender,
+            weaponName: _defenderWeapon,
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 14,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _compactSwitch(
+                'Immobile (Auto -3)',
+                _defenderImmobile,
+                (v) => _defenderImmobile = v,
+                activeColor: Colors.deepOrange,
+              ),
+              _compactSwitch(
+                'Stunned',
+                defender.condition.stunned,
+                (_) => ref
+                    .read(personsNotifierProvider.notifier)
+                    .toggleStun(defenderIndex),
+                activeColor: Colors.red,
+              ),
+              _compactSwitch(
+                'Surprised',
+                _defenderSurprised,
+                (v) => _defenderSurprised = v,
+                activeColor: Colors.red,
+              ),
+              _compactSwitch(
+                'Off-hand',
+                _defenderOffhand,
+                (v) => _defenderOffhand = v,
+              ),
+            ],
+          ),
+        ],
+      ),
+      'Defender Skill & Modifiers (-1 Defending)',
+    );
+  }
+
+  Widget _buildSelectedWeaponSummary({
+    required Person person,
+    required String weaponName,
+  }) {
+    if (weaponName == 'Unarmed') {
+      final strBonus =
+          (CombatCalculator.attributeScore(person, 'STR') / 4).ceil();
+      return _weaponInfoBanner(
+        title: 'Unarmed / Martial Arts',
+        damage: 'AP/BD: 0M/$strBonus D (Subduing, STR included)',
+        notes: 'Uses Martial Arts skill.',
+      );
+    }
+
+    final idx = person.weapons.indexWhere((w) => w.weaponName == weaponName);
+    if (idx == -1) return const SizedBox.shrink();
+
+    final w = person.weapons[idx];
+    final notes = (w.notes ?? '').trim();
+    final noStr = notes.toUpperCase().contains('DO NOT ADD STR');
+    final strBonus =
+        (CombatCalculator.attributeScore(person, 'STR') / 4).ceil();
+    final baseBd = w.damage + (noStr ? 0 : strBonus);
+    final effect = (w.damageEffect ?? '').trim();
+    final isRanged =
+        w.weaponSkill != 'Melee Weapons' && w.weaponSkill != 'Martial Arts';
+
+    final badges = <String>[
+      if (isRanged) 'Ranged in melee: -2 (PB +1)',
+      if (noStr) 'No STR bonus',
+      if (notes.isNotEmpty) notes,
+    ];
+
+    return _weaponInfoBanner(
+      title: '${w.weaponName} (${w.weaponSkill})',
+      damage:
+          'AP/BD: ${w.armorPiercing}${w.damageType}/$baseBd$effect'
+          '${noStr ? '' : ' (${w.damage} + $strBonus STR)'}',
+      notes: badges.isEmpty ? null : badges.join(' • '),
+    );
+  }
+
+  Widget _weaponInfoBanner({
+    required String title,
+    required String damage,
+    String? notes,
+  }) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.amber.shade50,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: Colors.amber.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            damage,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+          ),
+          if (notes != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              notes,
+              style: const TextStyle(fontSize: 12, color: Colors.black87),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRollCard({
+    required String title,
+    required MeleeSideEvaluation eval,
+    required int? selectedRoll,
+    required ValueChanged<int> onRoll,
+    required String keyPrefix,
+  }) {
+    final need = eval.minimumDiceNeeded;
+    return myCard(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                need > 12 ? 'Need 12 + Bonus!' : 'Need $need+ on 2D6',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              Chip(
+                label: Text(
+                  'TN ${eval.targetNumber} | Net '
+                  '${eval.totalModifier >= 0 ? '+' : ''}${eval.totalModifier}'
+                  '${eval.isUntrained ? ' (Untrained)' : ''}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (int roll = 2; roll <= 12; roll++)
+                SizedBox(
+                  width: 40,
+                  height: 34,
+                  child: OutlinedButton(
+                    key: Key('${keyPrefix}_$roll'),
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      backgroundColor:
+                          selectedRoll == roll ? Colors.amber : null,
+                      side: BorderSide(
+                        color: selectedRoll == roll
+                            ? Colors.black87
+                            : Colors.black26,
+                        width: selectedRoll == roll ? 1.5 : 1,
+                      ),
+                    ),
+                    onPressed: () => onRoll(roll),
+                    child: Text(
+                      '$roll',
+                      style: TextStyle(
+                        color: Colors.black87,
+                        fontWeight: selectedRoll == roll
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if (selectedRoll != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              eval.isFumble
+                  ? 'Rolled $selectedRoll — FUMBLE!'
+                  : eval.isSuccess
+                      ? 'Rolled $selectedRoll — SUCCESS (MoS +${eval.mos})'
+                      : 'Rolled $selectedRoll — FAILURE (MoF ${eval.mos})',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: eval.isSuccess
+                    ? Colors.green.shade800
+                    : Colors.red.shade800,
+              ),
+            ),
+          ],
+        ],
+      ),
+      title,
+    );
+  }
+
+  Widget _buildResolutionCard(MeleeExchangeResult? result) {
+    if (result == null) {
+      return myCard(
+        const Text(
+          'Select a 2D6 roll for both Attacker and Defender to resolve the melee exchange.',
         ),
+        'Exchange Resolution',
       );
-      return -1000;
     }
 
-    skillRoll = CombatCalculator.meleeWeaponSkillRoll(
-      persons[attackerIndex],
-      selectedweaponIndex,
+    final Color accent = switch (result.outcome) {
+      MeleeExchangeOutcome.attackerHits => Colors.green.shade800,
+      MeleeExchangeOutcome.mutualHit => Colors.deepOrange.shade800,
+      MeleeExchangeOutcome.defenderCounterstrike => Colors.red.shade800,
+      MeleeExchangeOutcome.bothMiss => Colors.blueGrey.shade700,
+    };
+
+    return myCard(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            result.title,
+            style: Theme.of(context)
+                .textTheme
+                .headlineSmall
+                ?.copyWith(fontWeight: FontWeight.bold, color: accent),
+          ),
+          const SizedBox(height: 6),
+          Text(result.summary, style: const TextStyle(fontSize: 14)),
+        ],
+      ),
+      'Exchange Resolution',
     );
-    return result.totalModifier;
   }
 
-  Widget selectMeleeWeapon(int attackerIndex) {
-    var weaponList = ref.watch(personsNotifierProvider)[attackerIndex].weapons;
-    var person = ref.watch(personsNotifierProvider)[attackerIndex];
-    var persons = ref.watch(personsNotifierProvider);
-
-    List<String> weaponNames = ['Select Weapon'];
-    int i = 0;
-    while (weaponList.length > i) {
-      weaponNames.add(weaponList[i].weaponName);
-      i++;
-    }
-    int ma = person.skills.indexWhere(
-      (element) => element.skillName == 'Martial Arts',
+  Widget _stepperBox({
+    required String label,
+    required int value,
+    required int min,
+    required int max,
+    bool showSign = false,
+    required ValueChanged<int> onChanged,
+  }) {
+    final display = showSign && value > 0 ? '+$value' : '$value';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.black26),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$label: ', style: const TextStyle(fontSize: 12)),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            icon: const Icon(Icons.remove, size: 16),
+            onPressed: value > min ? () => onChanged(value - 1) : null,
+          ),
+          Text(
+            display,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            icon: const Icon(Icons.add, size: 16),
+            onPressed: value < max ? () => onChanged(value + 1) : null,
+          ),
+        ],
+      ),
     );
-    if (ma != -1) {
-      weaponNames.add('Martial Arts');
-    }
-    return DropdownButton<String>(
-      value: _selectedWeapon,
-      onChanged: (newValue) {
-        setState(() {
-          _selectedWeapon = newValue;
-          if (_selectedWeapon == 'Martial Arts') {
-            outgoingDamage.damage = (person.attributes[0].statValue / 4).ceil();
-            outgoingDamage.armorPiercing = 0;
-            outgoingDamage.damageEffect = 'D';
-            outgoingDamage.damageType = 'M';
-            outgoingDamage.MoS = 0;
-            outgoingDamage.range = 1;
-            toHit = calculateToHitModifiers(persons);
-            targetNumber = 8;
-          } else {
-            var weaponIndex = weaponList.indexWhere(
-              (element) => element.weaponName == _selectedWeapon,
-            );
-            outgoingDamage.damage = weaponList[weaponIndex].damage;
-            outgoingDamage.armorPiercing =
-                weaponList[weaponIndex].armorPiercing;
-            (weaponList[weaponIndex].damageEffect == null)
-                ? outgoingDamage.damageEffect = ' '
-                : outgoingDamage.damageEffect =
-                      weaponList[weaponIndex].damageEffect;
-            outgoingDamage.damageType = weaponList[weaponIndex].damageType;
-            outgoingDamage.MoS = 0;
-            selectedweaponIndex = weaponIndex;
-            toHit = calculateToHitModifiers(persons);
-            //shots = 0;
-            //shotsPerMeter = 0;
-            targetNumber = findSkillFromData(
-              weaponList[weaponIndex].weaponSkill,
-            ).targetNumber;
-          }
-        });
-      },
-      items: weaponNames.map<DropdownMenuItem<String>>((value) {
-        return DropdownMenuItem<String>(
+  }
+
+  Widget _compactSwitch(
+    String label,
+    bool value,
+    ValueChanged<bool> onChanged, {
+    Color activeColor = Colors.green,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 13)),
+        Switch(
           value: value,
-          child: Text(value, style: const TextStyle(fontSize: 14.0)),
-        );
-      }).toList(),
-      dropdownColor: const Color.fromARGB(
-        250,
-        255,
-        214,
-        64,
-      ), //dropdown background color
-      underline: Container(), //remove underline
-      isExpanded: false, //make true to make width 100%
-    );
-  }
-
-  // Returns weaponskill + stat modifiers + specilisation modifier
-  int GetWeaponMods(int attackerIndex, int weaponIndex) {
-    final person = ref.read(personsNotifierProvider)[attackerIndex];
-    return CombatCalculator.meleeWeaponSkillRoll(person, weaponIndex);
-  }
-
-  String meleeResult(
-    int attackerMoS,
-    int defenderMoS,
-    int attackStr,
-    int targetStr,
-  ) {
-    return CombatCalculator.calculateMeleeResultText(
-      attackerMoS: attackerMoS,
-      defenderMoS: defenderMoS,
-      attackStr: attackStr,
-      targetStr: targetStr,
+          activeThumbColor: activeColor,
+          inactiveThumbColor: Colors.grey,
+          onChanged: (v) => setState(() => onChanged(v)),
+        ),
+      ],
     );
   }
 }

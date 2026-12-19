@@ -74,6 +74,51 @@ class MeleeToHitResult {
   });
 }
 
+enum MeleeExchangeOutcome {
+  attackerHits,
+  mutualHit,
+  defenderCounterstrike,
+  bothMiss,
+}
+
+class MeleeSideEvaluation {
+  final int totalModifier;
+  final int targetNumber;
+  final bool isUntrained;
+  final int? naturalRoll;
+  final int? mos; // modifiedRoll - targetNumber (null if not rolled)
+
+  const MeleeSideEvaluation({
+    required this.totalModifier,
+    required this.targetNumber,
+    this.isUntrained = false,
+    this.naturalRoll,
+    this.mos,
+  });
+
+  bool get isSuccess => (mos ?? -999) >= 0 && naturalRoll != 2;
+  bool get isFumble => naturalRoll == 2;
+  int get minimumDiceNeeded => max(3, targetNumber - totalModifier);
+}
+
+class MeleeExchangeResult {
+  final MeleeExchangeOutcome outcome;
+  final String title;
+  final String summary;
+  final int netMoS;
+  final Damage? damageToDefender;
+  final Damage? damageToAttacker;
+
+  const MeleeExchangeResult({
+    required this.outcome,
+    required this.title,
+    required this.summary,
+    this.netMoS = 0,
+    this.damageToDefender,
+    this.damageToAttacker,
+  });
+}
+
 class CombatCalculator {
   const CombatCalculator._();
 
@@ -531,6 +576,36 @@ class CombatCalculator {
     return weaponRoll;
   }
 
+  /// Parses explicit to-hit bonuses/penalties from a weapon's notes string,
+  /// e.g. '+1 TO ATTACK ROLL', '-2 TO ATTACK', '+1 TO-HIT'.
+  static int weaponAttackNoteModifier(String? notes) {
+    if (notes == null || notes.trim().isEmpty) return 0;
+
+    final upper = notes.toUpperCase();
+    final match = RegExp(
+      r'([+-]\s*\d+)\s*TO[\s-]*(?:ATTACK|HIT)(?:\s+ROLL)?',
+    ).firstMatch(upper);
+
+    if (match == null) return 0;
+    final raw = match.group(1)!.replaceAll(' ', '');
+    return int.tryParse(raw) ?? 0;
+  }
+
+  /// Parses explicit penalties applied to an opponent's defense roll
+  /// from the attacker's weapon notes, e.g. 'OPPONENT -2 TO DEFENSE ROLL'.
+  static int opponentDefenseNoteModifier(String? notes) {
+    if (notes == null || notes.trim().isEmpty) return 0;
+
+    final upper = notes.toUpperCase();
+    final match = RegExp(
+      r'OPPONENT\s*([+-]\s*\d+)\s*TO\s*DEFENSE(?:\s+ROLL)?',
+    ).firstMatch(upper);
+
+    if (match == null) return 0;
+    final raw = match.group(1)!.replaceAll(' ', '');
+    return int.tryParse(raw) ?? 0;
+  }
+
   static int movementAttackModifier(String moveMode) {
     switch (moveMode) {
       case 'Stand':
@@ -890,5 +965,339 @@ class CombatCalculator {
       return 'You suffer damage from your target\'s counterstrike.\nYour target damages you with weapon damage and an additional ${targetStrDam + (mosDam * -1)} damage.';
     }
     return 'All attacks fail, nobody takes damage';
+  }
+
+  static SkillRollResult meleeSkillRollForSelection({
+    required Person person,
+    required String? selectedWeaponName,
+  }) {
+    // Unarmed / Martial Arts
+    if (selectedWeaponName == null ||
+        selectedWeaponName == 'Select Weapon' ||
+        selectedWeaponName == 'Unarmed' ||
+        selectedWeaponName == 'Martial Arts') {
+      final maIndex = person.skills.indexWhere(
+        (s) => s.skillName == 'Martial Arts',
+      );
+      final skillData = findSkillFromData('Martial Arts');
+      if (maIndex == -1 || person.skills[maIndex].skillLevel == null) {
+        return untrainedSkillRoll(skillData, person);
+      }
+      final level = person.skills[maIndex].skillLevel!;
+      final link1 = attributeModifier(person, skillData.link1);
+      final link2 = skillData.link2 != null
+          ? attributeModifier(person, skillData.link2!)
+          : 0;
+      return SkillRollResult(
+        rollModifier: level + link1 + link2,
+        targetNumber: skillData.targetNumber,
+      );
+    }
+
+    // Owned weapon
+    final weaponIndex = person.weapons.indexWhere(
+      (w) => w.weaponName == selectedWeaponName,
+    );
+    if (weaponIndex == -1) {
+      return const SkillRollResult(rollModifier: 0, targetNumber: 7);
+    }
+    return weaponSkillRoll(person, weaponIndex);
+  }
+
+  static MeleeSideEvaluation evaluateMeleeSide({
+    required Person actor,
+    required Person opponent,
+    required String? selectedWeaponName,
+    String? opponentWeaponName,
+    required String actorMove,
+    required String opponentMove,
+    required String opponentSize,
+    required int opponentDistanceMoved,
+    required bool isDefending,
+    required bool actorStunned,
+    required bool actorSurprised,
+    required bool opponentStunned,
+    required bool opponentSurprised,
+    required bool offhand,
+    required bool fromBehind,
+    required bool friendlyInMelee,
+    required bool aimed,
+    required String hitLocation,
+    required bool isGrappleAttempt,
+    required bool isGrappler,
+    required bool isGrappled,
+    required int customModifier,
+    int? naturalRoll,
+  }) {
+    final skillResult = meleeSkillRollForSelection(
+      person: actor,
+      selectedWeaponName: selectedWeaponName,
+    );
+
+    String? selectedWeaponNotes;
+    bool isUsingRangedWeapon = false;
+    if (selectedWeaponName != null &&
+        selectedWeaponName != 'Select Weapon' &&
+        selectedWeaponName != 'Unarmed' &&
+        selectedWeaponName != 'Martial Arts') {
+      final idx = actor.weapons.indexWhere(
+        (w) => w.weaponName == selectedWeaponName,
+      );
+      if (idx != -1) {
+        final w = actor.weapons[idx];
+        selectedWeaponNotes = w.notes;
+        isUsingRangedWeapon =
+            w.weaponSkill != 'Melee Weapons' && w.weaponSkill != 'Martial Arts';
+      }
+    }
+
+    final weaponNoteMod = weaponAttackNoteModifier(selectedWeaponNotes);
+
+    int opponentWeaponDefMod = 0;
+    if (isDefending &&
+        opponentWeaponName != null &&
+        opponentWeaponName != 'Select Weapon' &&
+        opponentWeaponName != 'Unarmed' &&
+        opponentWeaponName != 'Martial Arts') {
+      final oppIdx = opponent.weapons.indexWhere(
+        (w) => w.weaponName == opponentWeaponName,
+      );
+      if (oppIdx != -1) {
+        opponentWeaponDefMod = opponentDefenseNoteModifier(
+          opponent.weapons[oppIdx].notes,
+        );
+      }
+    }
+
+    final moveAtk = movementAttackModifier(actorMove);
+    final moveDefOpp = movementDefenseModifier(
+      opponent,
+      opponentMove,
+      isMelee: true,
+    );
+    final oppDistMod = targetMovementModifier(opponentDistanceMoved);
+    final sizeMod = sizeModifier(opponentSize);
+    final fatigueMod = fatigueModifier(actor);
+    final handArmMod = handArmInjuryModifier(actor, offhand: offhand);
+
+    final defendingMod = isDefending ? -1 : 0;
+    final offhandMod =
+        (offhand && actor.handedNess != HandedNess.ambidextrous) ? -1 : 0;
+    final fromBehindMod = fromBehind ? 1 : 0;
+    final friendlyMod = friendlyInMelee ? 2 : 0;
+    final actorStunMod = (actorStunned || actorSurprised) ? -6 : 0;
+    final oppStunMod = (opponentStunned || opponentSurprised) ? 2 : 0;
+    final rangedInMeleeMod =
+        isUsingRangedWeapon ? -2 + 1 : 0; // -2 melee penalty, +1 Point-Blank
+    final aimedMod = aimed ? aimedShotModifier(hitLocation) : 0;
+    final grappleMod = isGrappleAttempt
+        ? -1
+        : isGrappler
+            ? 2
+            : isGrappled
+                ? 1
+                : 0;
+
+    final total =
+        skillResult.rollModifier +
+        moveAtk +
+        moveDefOpp +
+        oppDistMod +
+        sizeMod +
+        fatigueMod +
+        handArmMod +
+        defendingMod +
+        offhandMod +
+        fromBehindMod +
+        friendlyMod +
+        actorStunMod +
+        oppStunMod +
+        rangedInMeleeMod +
+        weaponNoteMod +
+        opponentWeaponDefMod +
+        aimedMod +
+        grappleMod +
+        customModifier;
+
+    final mos = naturalRoll == null
+        ? null
+        : (naturalRoll == 2
+            ? -99
+            : (naturalRoll + total) - skillResult.targetNumber);
+
+    return MeleeSideEvaluation(
+      totalModifier: total,
+      targetNumber: skillResult.targetNumber,
+      isUntrained: skillResult.targetNumber >= 12,
+      naturalRoll: naturalRoll,
+      mos: mos,
+    );
+  }
+
+  static Damage buildMeleeDamage({
+    required Person actor,
+    required String? selectedWeaponName,
+    required int netMoS,
+    required bool forceSubdue,
+  }) {
+    final str = attributeScore(actor, 'STR');
+    final strBonus = (str / 4).ceil();
+    final mosBonus = netMoS > 0 ? (netMoS * 0.25).ceil() : 0;
+
+    if (selectedWeaponName == null ||
+        selectedWeaponName == 'Select Weapon' ||
+        selectedWeaponName == 'Unarmed' ||
+        selectedWeaponName == 'Martial Arts') {
+      return Damage(
+        0,
+        'M',
+        strBonus + mosBonus,
+        'D',
+        1,
+        netMoS,
+        'Melee',
+        0,
+      );
+    }
+
+    final idx = actor.weapons.indexWhere(
+      (w) => w.weaponName == selectedWeaponName,
+    );
+    if (idx == -1) {
+      return Damage(0, 'M', strBonus + mosBonus, 'D', 1, netMoS, 'Melee', 0);
+    }
+
+    final weapon = actor.weapons[idx];
+    final noStr =
+        (weapon.notes ?? '').toUpperCase().contains('DO NOT ADD STR');
+    final totalBd = weapon.damage + (noStr ? 0 : strBonus) + mosBonus;
+    var effect = weapon.damageEffect ?? '';
+    if (forceSubdue && !effect.contains('D')) {
+      effect = '${effect}D';
+    }
+
+    return Damage(
+      weapon.armorPiercing,
+      weapon.damageType,
+      totalBd,
+      effect.isEmpty ? ' ' : effect,
+      1,
+      netMoS,
+      'Melee',
+      0,
+    );
+  }
+
+  static MeleeExchangeResult resolveMeleeExchange({
+    required Person attacker,
+    required Person defender,
+    required String? attackerWeaponName,
+    required String? defenderWeaponName,
+    required int attackerMoS,
+    required int defenderMoS,
+    required bool attackerFumbled,
+    required bool defenderFumbled,
+    required bool isGrapple,
+    required bool forceSubdue,
+  }) {
+    final attSuccess = !attackerFumbled && attackerMoS >= 0;
+    final defSuccess = !defenderFumbled && defenderMoS >= 0;
+
+    // Grapple special rules (p. 176)
+    if (isGrapple) {
+      if (attSuccess && !defSuccess) {
+        return const MeleeExchangeResult(
+          outcome: MeleeExchangeOutcome.attackerHits,
+          title: 'Grapple Successful',
+          summary:
+              'Attacker restrains Defender (no damage dealt). Attacker gets +2 and Defender gets +1 on subsequent grapple actions.',
+        );
+      }
+      if (!attSuccess && defSuccess) {
+        return const MeleeExchangeResult(
+          outcome: MeleeExchangeOutcome.defenderCounterstrike,
+          title: 'Grapple Reversed!',
+          summary:
+              'Defender reverses the grapple and restrains Attacker instead (no damage dealt).',
+        );
+      }
+      return const MeleeExchangeResult(
+        outcome: MeleeExchangeOutcome.bothMiss,
+        title: 'No Grapple',
+        summary: 'Combatants remain engaged, but neither is grappled or damaged.',
+      );
+    }
+
+    // Standard / Subduing Melee Resolution (p. 175)
+    if (attSuccess && (!defSuccess || attackerMoS >= defenderMoS)) {
+      final netMoS = defSuccess
+          ? (attackerMoS - defenderMoS)
+          : (attackerMoS + defenderMoS.abs());
+      final dmg = buildMeleeDamage(
+        actor: attacker,
+        selectedWeaponName: attackerWeaponName,
+        netMoS: netMoS,
+        forceSubdue: forceSubdue,
+      );
+      return MeleeExchangeResult(
+        outcome: MeleeExchangeOutcome.attackerHits,
+        title: 'Attacker Hits!',
+        summary:
+            '${attacker.name} hits ${defender.name} (Net MoS $netMoS). Inflicts ${dmg.armorPiercing}${dmg.damageType}/${dmg.damage}${dmg.damageEffect?.trim() ?? ''}.',
+        netMoS: netMoS,
+        damageToDefender: dmg,
+      );
+    }
+
+    if (attSuccess && defSuccess && attackerMoS < defenderMoS) {
+      final defNetMoS = defenderMoS - attackerMoS;
+      final dmgToDef = buildMeleeDamage(
+        actor: attacker,
+        selectedWeaponName: attackerWeaponName,
+        netMoS: 0,
+        forceSubdue: forceSubdue,
+      );
+      final dmgToAtt = buildMeleeDamage(
+        actor: defender,
+        selectedWeaponName: defenderWeaponName,
+        netMoS: defNetMoS,
+        forceSubdue: false,
+      );
+      return MeleeExchangeResult(
+        outcome: MeleeExchangeOutcome.mutualHit,
+        title: 'Mutual Hit!',
+        summary:
+            'Both combatants connect. ${attacker.name} deals ${dmgToDef.armorPiercing}${dmgToDef.damageType}/${dmgToDef.damage}${dmgToDef.damageEffect?.trim() ?? ''}; ${defender.name} counterstrikes for ${dmgToAtt.armorPiercing}${dmgToAtt.damageType}/${dmgToAtt.damage}${dmgToAtt.damageEffect?.trim() ?? ''}.',
+        netMoS: defNetMoS,
+        damageToDefender: dmgToDef,
+        damageToAttacker: dmgToAtt,
+      );
+    }
+
+    if (!attSuccess && defSuccess) {
+      final netMoS = attackerFumbled
+          ? defenderMoS
+          : defenderMoS + attackerMoS.abs();
+      final dmgToAtt = buildMeleeDamage(
+        actor: defender,
+        selectedWeaponName: defenderWeaponName,
+        netMoS: netMoS,
+        forceSubdue: false,
+      );
+      return MeleeExchangeResult(
+        outcome: MeleeExchangeOutcome.defenderCounterstrike,
+        title: 'Defender Counterstrikes!',
+        summary:
+            '${defender.name} counterstrikes ${attacker.name} (Net MoS $netMoS). Inflicts ${dmgToAtt.armorPiercing}${dmgToAtt.damageType}/${dmgToAtt.damage}${dmgToAtt.damageEffect?.trim() ?? ''}.',
+        netMoS: netMoS,
+        damageToAttacker: dmgToAtt,
+      );
+    }
+
+    return const MeleeExchangeResult(
+      outcome: MeleeExchangeOutcome.bothMiss,
+      title: 'Both Miss',
+      summary: 'Neither combatant connects. No damage is dealt.',
+    );
   }
 }

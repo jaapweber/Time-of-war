@@ -1,29 +1,4 @@
 import '../models/weapon.dart';
-/*
-List<Weapon> weapons = [
-Weapon(
-      weaponName: weaponName,
-      armorPiercing: armorPiercing,
-      damage: damage,
-      damageType: damageType,
-      rangeShort: rangeShort:
-      rangeMedium: x,
-      rangeLong: x,
-      rangeExtreme: x,
-      damageEffect: x, // B = Burst (Burst, Single, Controlled Burst - 2/3 shots, -1 Mod, Suppressionfire), S = Splash, D = Subduing, A = Area of Effect / Blast 
-      weaponSkill: weaponSkill,
-      mass: x.x,
-      notes: 'xx')
-];
-
-    weaponSpecialisation: 'Pistols',
-        weaponSpecialisation: 'SMG',
-            weaponSpecialisation: 'Rifles',
-
-
-
-
-*/
 
 List<T> flatten<T>(Iterable<Iterable<T>> list) =>
     [for (var sublist in list) ...sublist];
@@ -64,6 +39,8 @@ List<Weapon> listofWeapons = flatten([
   gyrojet,
   miscRange,
   battleArmorWeapons,
+  artillery,
+  explosives,
 ]);
 
 // *The effective range for these thrown weapons is equal to the character’s STR + DEX scores, x1 for Short Range, x2 for Medium Range, x3 for Long Range and x4 for Extreme Range.
@@ -672,7 +649,7 @@ List<Weapon> pistols = [
     weaponName: 'AUTO-PISTOL (HAWK EAGLE)',
     armorPiercing: 4,
     damageType: 'B',
-    damage: 4,
+    damage: 3,
     damageEffect: 'B',
     shots: 15,
     rangeShort: 5,
@@ -1059,7 +1036,7 @@ List<Weapon> rifles = [
     weaponName: 'RIFLE (FEDERATED LONG)',
     armorPiercing: 4,
     damageType: 'B',
-    damage: 4,
+    damage: 5,
     shots: 10,
     rangeShort: 35,
     rangeMedium: 85,
@@ -1140,7 +1117,7 @@ List<Weapon> rifles = [
     armorPiercing: 5,
     damageType: 'B',
     damage: 5,
-    shots: 9,
+    shots: 5,
     rangeShort: 35,
     rangeMedium: 80,
     rangeLong: 190,
@@ -1743,10 +1720,10 @@ List<Weapon> gauss = [
     damageType: 'B',
     damage: 6,
     shots: 20,
-    rangeShort: 3,
-    rangeMedium: 8,
-    rangeLong: 15,
-    rangeExtreme: 30,
+    rangeShort: 45,
+    rangeMedium: 100,
+    rangeLong: 300,
+    rangeExtreme: 850,
     weaponSkill: 'Small Arms',
     weaponSpecialisation: 'Rifles',
     mass: 6.500,
@@ -2015,7 +1992,7 @@ List<Weapon> miscRange = [
     damage: 5,
     damageEffect: 'C',
     shots: 5,
-    rangeShort: 93,
+    rangeShort: 95,
     rangeMedium: 350,
     rangeLong: 750,
     rangeExtreme: 1500,
@@ -2064,14 +2041,14 @@ List<Weapon> support = [
   Weapon(
     weaponName: 'FEDERATED-BARRETT M42B (LT. MACHINE GUN MODE)',
     armorPiercing: 4,
-    damageType: 'S',
+    damageType: 'B',
     damage: 5,
-    damageEffect: 'C',
-    shots: 5,
-    rangeShort: 93,
-    rangeMedium: 350,
-    rangeLong: 750,
-    rangeExtreme: 1500,
+    damageEffect: 'B',
+    shots: 300,
+    rangeShort: 40,
+    rangeMedium: 90,
+    rangeLong: 200,
+    rangeExtreme: 475,
     weaponSkill: 'Support Weapons',
     mass: 7.000,
     burst: 15,
@@ -2161,19 +2138,17 @@ List<Weapon> support = [
     weaponSkill: 'Support Weapons',
 
     weaponName: 'SUPPORT NEEDLER, FIREDRAKE',
-//D/X-X-C/F
+
     armorPiercing: 3,
     damageType: 'B',
     damage: 7,
     damageEffect: 'BCS',
-    rangeMedium: 16,
-    rangeShort: 35,
+    rangeShort: 16,
+    rangeMedium: 35,
     rangeLong: 55,
     rangeExtreme: 80,
     shots: 30,
-//500/10
     mass: 25,
-//LA
     burst: 10, recoil: -2,
     notes: 'CREW: 2; NEEDLER',
   ),
@@ -3400,208 +3375,173 @@ List<Weapon> battleArmorWeapons = [
   ),
 ];
 
-/*
+List<Weapon> artillery = [
+  Weapon(
+    weaponName: 'MORTAR, LIGHT',
+    armorPiercing: 8,
+    damageType: 'X',
+    damage: 11,
+    damageEffect: 'A',
+    rangeShort: 40,
+    rangeMedium: 100,
+    rangeLong: 250,
+    rangeExtreme: 565,
+    shots: 1,
+    weaponSkill: 'Artillery',
+    mass: 50.0,
+    notes: 'CREW: 2; INDIRECT; MINIMUM RANGE: 40; ORDNANCE (D)',
+  ),
+  Weapon(
+    weaponName: 'MORTAR, HEAVY',
+    armorPiercing: 8,
+    damageType: 'X',
+    damage: 12,
+    damageEffect: 'A',
+    rangeShort: 100,
+    rangeMedium: 180,
+    rangeLong: 400,
+    rangeExtreme: 900,
+    shots: 1,
+    weaponSkill: 'Artillery',
+    mass: 220.0,
+    notes: 'CREW: 3; INDIRECT; MINIMUM RANGE: 100; ORDNANCE (E)',
+  ),
+];
+
+List<Weapon> explosives = [
+  Weapon(
+    weaponName: 'GRENADE, MICRO',
+    armorPiercing: 2,
+    damageType: 'X',
+    damage: 8,
+    damageEffect: 'A',
+    rangeShort: 1000,
+    shots: 1,
+    weaponSkill: 'Thrown Weapons',
+    mass: 0.2,
+    notes: 'INDIRECT; RANGE: STR x 1/2/3/4; ORDNANCE (A)',
+  ),
+  Weapon(
+    weaponName: 'GRENADE, MINI',
+    armorPiercing: 3,
+    damageType: 'X',
+    damage: 10,
+    damageEffect: 'A',
+    rangeShort: 1000,
+    shots: 1,
+    weaponSkill: 'Thrown Weapons',
+    mass: 0.45,
+    notes: 'INDIRECT; RANGE: STR x 1/2/3/4; ORDNANCE (B)',
+  ),
+  Weapon(
+    weaponName: 'GRENADE',
+    armorPiercing: 4,
+    damageType: 'X',
+    damage: 12,
+    damageEffect: 'A',
+    rangeShort: 1000,
+    shots: 1,
+    weaponSkill: 'Thrown Weapons',
+    mass: 0.6,
+    notes: 'INDIRECT; RANGE: STR x 1/2/3/4; ORDNANCE (C)',
+  ),
+  Weapon(
+    weaponName: 'GRENADE, ROCKET-ASSISTED',
+    armorPiercing: 5,
+    damageType: 'X',
+    damage: 10,
+    damageEffect: 'A',
+    rangeShort: 1000,
+    shots: 1,
+    weaponSkill: 'Thrown Weapons',
+    mass: 0.6,
+    notes:
+        'INDIRECT; -2 TO ATTACK; RANGE STR x 1/2/3/4 (x5 AND BD -2 IN ROCKET-ASSISTED MODE)',
+  ),
+  Weapon(
+    weaponName: 'MINE, ACTIVE',
+    armorPiercing: 8,
+    damageType: 'X',
+    damage: 11,
+    damageEffect: 'A',
+    rangeShort: 0,
+    weaponSkill: 'Demolitions',
+    mass: 5.0,
+    notes:
+        'CC; ORDNANCE (D); -4 TO DETONATION CHECK VS. JUMPING UNITS OR HOVERCRAFT IMMEDIATELY OVERHEAD',
+  ),
+  Weapon(
+    weaponName: 'MINE, COMMAND-DETONATED',
+    armorPiercing: 8,
+    damageType: 'X',
+    damage: 12,
+    damageEffect: 'A',
+    rangeShort: 0,
+    weaponSkill: 'Demolitions',
+    mass: 0.6,
+    notes:
+        'ORDNANCE (E); WILL NOT DETONATE UNLESS TRIGGERED BY FRIENDLY UNIT WITH WORKING COMMS',
+  ),
+  Weapon(
+    weaponName: 'MINE, STANDARD',
+    armorPiercing: 8,
+    damageType: 'X',
+    damage: 12,
+    damageEffect: 'A',
+    rangeShort: 0,
+    weaponSkill: 'Demolitions',
+    mass: 0.5,
+    notes:
+        'ORDNANCE (E); +4 TO DETONATION CHECK VS. HOVERCRAFT; MAY NOT ATTACK JUMPING UNITS OVERHEAD',
+  ),
+  Weapon(
+    weaponName: 'MINE, VIBRABOMB',
+    armorPiercing: 8,
+    damageType: 'X',
+    damage: 12,
+    damageEffect: 'A',
+    rangeShort: 0,
+    weaponSkill: 'Demolitions',
+    mass: 1.0,
+    notes:
+        'ORDNANCE (E); TRIGGERED BY TONNAGE SETTING (SEE P. 209, TACTICAL OPERATIONS)',
+  ),
+  Weapon(
+    weaponName: 'C8, BLASTING BLOCK',
+    armorPiercing: 7,
+    damageType: 'X',
+    damage: 10,
+    damageEffect: 'A',
+    rangeShort: 0,
+    shots: 1,
+    weaponSkill: 'Demolitions',
+    mass: 1.0,
+    notes: '-4AP/-4BD PER METER',
+  ),
+  Weapon(
+    weaponName: 'C8, SATCHEL CHARGE',
+    armorPiercing: 8,
+    damageType: 'X',
+    damage: 12,
+    damageEffect: 'A',
+    rangeShort: 1000,
+    shots: 1,
+    weaponSkill: 'Demolitions',
+    mass: 4.5,
+    notes: '-2AP/-2BD PER METER; RANGE STR x 0.5/1/1.5/2 WHEN THROWN AS GRENADE',
+  ),
+  Weapon(
+    weaponName: 'PENTAGLYCERINE',
+    armorPiercing: 7,
+    damageType: 'X',
+    damage: 10,
+    damageEffect: 'A',
+    rangeShort: 0,
+    shots: 1,
+    weaponSkill: 'Demolitions',
+    mass: 0.2,
+    notes: '-2AP/-2BD PER METER',
+  ),
+];
 
 
-weaponSkill: 'Artillery',
-MORTAR, LIGHT
-B/A-A-A/D
-(D)
-40/100/250/565
-1
-1,400/*
-—
-50 KG/2 KG
-CREW: 2; INDIRECT; MINIMUM RANGE: 40**
-
-MORTAR, HEAVY
-B/A-A-A/D
-(E)
-100/180/400/900
-1
-5,000/*
-—
-220 KG/4 KG
-CREW: 3; INDIRECT; MINIMUM RANGE:100**
-  
-
-
-SKILL: THROWN WEAPONS
-ITEM
-EQUIPMENT RATINGS
-AP/BD
-RANGE
-SHOTS
-COST/ RELOAD
-AFF
-MASS
-NOTES
-
-
-
-GRENADE, MICRO
-C/B-C-C/E
-(A)
-STR X 1/2/3/4
-1
-2
-—
-200 G
-INDIRECT
-
-
-
-GRENADE, MINI
-C/B-B-B/E
-(B)
-STR X 1/2/3/4
-1
-10
-—
-450 G
-INDIRECT
-
-
-
-GRENADE
-C/A-A-A/E
-(C)
-STR X 1/2/3/4
-1
-20
-—
-600 G
-INDIRECT
-
-
-
-GRENADE, ROCKET- ASSISTED
-C/X-X-D/E
-5X/10A
-STR X 1/2/3/4
-1
-50
-—
-600 G
-INDIRECT; –2 TO ATTACK; RANGE X5 AND BD –2 IN ROCKET- ASSISTED MODE
-
-
-
-
-MINE, ACTIVE
-E/X-X-D/E
-(D)
-—
-—
-1,000
-CC
-5 KG
-–4 TO DETONATION CHECK VS. JUMPING UNITS OR HOVERCRAFT IMMEDIATELY OVERHEAD
-
-
-
-MINE, COMMAND- DETONATED
-C/B-B-B/E
-(E)
-—
-—
-75
-—
-600 G
-WILL NOT DETONATE UNLESS TRIGGERED BY FRIENDLY UNIT WITH WORKING COMMS.
-
-
-
-MINE, STANDARD
-B/A-A-A/E
-(E)
-—
-—
-50
-—
-500 G
-+4 TO DETONATION CHECK VS. HOVERCRAFT; MAY NOT ATTACK JUMPING UNITS OVERHEAD
-
-
-
-MINE, VIBRABOMB
-D/B-D-C/E
-(E)
-—
-—
-500
-—
-1 KG
-TRIGGERED BY TONNAGE SETTING (SEE P. 209, TACTICAL OPERATIONS)
-
-
-
-SEA MINES
-*
-*
-—
-—
-X2
-—
-X1
-CAN BE DEPLOYED IN WATER UP TO 72 METERS DEEP.
-LAND MINES
-*
-*
-—
-—
-X1
-—
-X1
-CAN BE DEPLOYED ON LAND OR UNDERWATER (ON THE FLOOR OF THE WATER FEATURE) TO A MAX DEPTH OF 15 METERS
-
-
-
-
-C8, BLASTING BLOCK
-D/B-B-B/D
-7X/10A
-—
-1
-50
-—
-1 KG
-–4AP/–4BD PER METER
-
-
-
-C8, SATCHEL CHARGE
-D/B-D-C/E
-8X/12A
-STR X 0.5/1/1.5/2
-1
-210
-—
-4.5 KG
-–2AP/–2BD PER METER; RANGE APPLIES WHEN THROWN AS A GRENADE
-
-
-
-DEMOLITION KIT
-C/A-C-B/D
-—
-—
-12
-200
-—
-2 KG
-USED TO RIG UP TO 12 EXPLOSIVES FOR REMOTE OR TIMED EXPLOSIVES; +1 TO DEMOLITIONS ROLL TO RIG EXPLOSIVES
-
-
-
-PENTAGLYCERINE
-D/C-E-D/D
-7X/10A
-—
-1
-150
-
-200 G
-—
-–2AP/–2BD PER METER
-*/*/*/

@@ -43,7 +43,7 @@ Armor TankersMock = findArmorFromData('TANKER\'S SMOCK');
 
 Armor FWLHelmet = findArmorFromData('FWL HELMET');
 Armor FWLBoots = findArmorFromData('FWL BOOTS');
-Armor FWLGloves = findArmorFromData('FLW GLOVES');
+Armor FWLGloves = findArmorFromData('FWL GLOVES');
 Armor FWLSuit = findArmorFromData('FWL SUIT');
 
 Armor PlasteelBoots = findArmorFromData('Plasteel Boots');

@@ -62,10 +62,11 @@ void main() {
     );
 
     expect(setup.targetNumber, 18);
-    expect(setup.modifierBreakdown['Link: RFL'], 7);
-    expect(setup.modifierBreakdown['Link: DEX'], 5);
-    expect(setup.totalModifier, 12);
-    expect(setup.minimumDiceRollNeeded, 6);
+    expect(setup.modifierBreakdown['Attr: RFL'], 7);
+    expect(setup.modifierBreakdown['Attr: DEX'], 5);
+    expect(setup.modifierBreakdown['Untrained'], -4);
+    expect(setup.totalModifier, 8);
+    expect(setup.minimumDiceRollNeeded, 10);
   });
 
   test('attribute checks apply TN and injury/fatigue modifiers', () {

@@ -261,10 +261,11 @@ class ActionCheckCalculator {
       final hasSecondLink = skill.link2 != null && skill.link2!.isNotEmpty;
       tn = hasSecondLink ? 18 : 12;
 
-      breakdown['Link: ${skill.link1}'] = scoreFor(skill.link1);
+      breakdown['Attr: ${skill.link1}'] = scoreFor(skill.link1);
       if (hasSecondLink) {
-        breakdown['Link: ${skill.link2}'] = scoreFor(skill.link2!);
+        breakdown['Attr: ${skill.link2}'] = scoreFor(skill.link2!);
       }
+      breakdown['Untrained'] = -4;
     }
 
     _appendCommonModifiers(
