@@ -13,6 +13,7 @@ import '../data/skills.dart';
 import '../models/movement.dart';
 import '../models/traits.dart';
 import '../services/character_storage.dart';
+import '../data/equipment.dart';
 
 class PersonsNotifier extends StateNotifier<List<Person>> {
   final CharacterStorageService _storage = CharacterStorageService();
@@ -52,6 +53,48 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     final newState = [...state]..removeAt(personIndex);
     state = newState;
     _save();
+  }
+
+void addEquipment(int personIndex, EquipmentItem item) {
+    final newState = [...state];
+    final person = newState[personIndex];
+    person.equipment = [...person.equipment, item.createInventoryCopy()];
+    state = newState;
+    _save();
+  }
+
+  void removeEquipment(int personIndex, int equipmentIndex) {
+    final newState = [...state];
+    final person = newState[personIndex];
+    final updated = [...person.equipment];
+    if (equipmentIndex >= 0 && equipmentIndex < updated.length) {
+      updated.removeAt(equipmentIndex);
+    }
+    person.equipment = updated;
+    state = newState;
+    _save();
+  }
+
+  /// Decrements 1 use from a consumable/kit. Removes it if remainingUses hits 0.
+  void consumeEquipmentUse(int personIndex, String itemName) {
+    final newState = [...state];
+    final person = newState[personIndex];
+    final updated = [...person.equipment];
+    final idx = updated.indexWhere((e) => e.name == itemName);
+    if (idx == -1) return;
+
+    final item = updated[idx];
+    if (item.remainingUses != null) {
+      final nextUses = item.remainingUses! - 1;
+      if (nextUses <= 0) {
+        updated.removeAt(idx);
+      } else {
+        item.remainingUses = nextUses;
+      }
+      person.equipment = updated;
+      state = newState;
+      _save();
+    }
   }
 
   int getAttributeScore(String attribute, Person person) {

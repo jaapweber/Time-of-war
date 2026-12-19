@@ -19,7 +19,7 @@ import 'myCard.dart';
 class MeleeWeaponDataTile extends ConsumerWidget {
   final int personIndex;
 
-  MeleeWeaponDataTile({super.key, required this.personIndex});
+  const MeleeWeaponDataTile({super.key, required this.personIndex});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -6,6 +6,7 @@ import '../models/attributes.dart';
 import '../models/skills.dart';
 import '../models/armor.dart';
 import '../utils/json_validation.dart';
+import '../data/equipment.dart';
 
 import 'package:uuid/uuid.dart';
 
@@ -37,6 +38,7 @@ class Person {
   bool isNPC;
   String? activeBarrierId;
   String coverLevel;
+  List<EquipmentItem> equipment;
 
   Person({
     required this.id,
@@ -49,24 +51,27 @@ class Person {
     required this.weapons,
     required this.movement,
     required this.condition,
-    this.traits = const [],
+    List<Trait>? traits,
     this.handedNess = HandedNess.right,
     this.meleeState,
     required this.isNPC,
     this.activeBarrierId,
     this.coverLevel = 'none',
-  });
+    List<EquipmentItem>? equipment,
+  })  : traits = traits != null ? [...traits] : [],
+        equipment = equipment != null ? [...equipment] : [];
 
   int findSkillIndex(String skillName) {
     return skills.indexWhere((element) => element.skillName == skillName);
   }
 
   Map toJson() {
-    List<Map>? armor = this.armor.map((i) => i.toJson()).toList();
-    List<Map>? attributes = this.attributes.map((i) => i.toJson()).toList();
-    List<Map>? skills = this.skills.map((i) => i.toJson()).toList();
-    List<Map>? weapons = this.weapons.map((i) => i.toJson()).toList();
-    List<Map>? traits = this.traits.map((i) => i.toJson()).toList();
+    List? armor = this.armor.map((i) => i.toJson()).toList();
+    List? attributes = this.attributes.map((i) => i.toJson()).toList();
+    List? skills = this.skills.map((i) => i.toJson()).toList();
+    List? weapons = this.weapons.map((i) => i.toJson()).toList();
+    List? traits = this.traits.map((i) => i.toJson()).toList();
+    List? equipment = this.equipment.map((i) => i.toJson()).toList();
 
     Map? battleArmor = this.battleArmor?.toJson();
 
@@ -90,6 +95,7 @@ class Person {
       'isNPC': isNPC,
       'activeBarrierId': activeBarrierId,
       'coverLevel': coverLevel,
+      'equipment': equipment,
     };
   }
 
@@ -111,6 +117,14 @@ class Person {
     final traits = requireJsonList(json, 'traits')
         .map((value) => Trait.fromJson(requireJsonObject(value, 'trait')))
         .toList();
+    final equipment = (json['equipment'] as List<dynamic>?)
+            ?.map(
+              (value) => EquipmentItem.fromJson(
+                requireJsonObject(value, 'equipment'),
+              ),
+            )
+            .toList() ??
+        [];
 
     final isNPC = json['isNPC'];
     if (isNPC is! bool) {
@@ -162,6 +176,7 @@ class Person {
       coverLevel: json['coverLevel'] is String
           ? json['coverLevel'] as String
           : 'none',
+      equipment: equipment,
     );
   }
 }
