@@ -609,6 +609,106 @@ void main() {
       expect(miss.damageToAttacker, isNull);
     });
 
+    test('Fumble always fails and has the normal MoF, for both sides', () {
+      final a = _person(id: 'a', name: 'A', str: 5);
+      final d = _person(id: 'd', name: 'D', str: 5);
+
+      MeleeSideEvaluation evaluate(int naturalRoll, {int modifier = 0}) {
+        return CombatCalculator.evaluateMeleeSide(
+          actor: a,
+          opponent: d,
+          selectedWeaponName: 'Unarmed',
+          actorMove: 'Stand',
+          opponentMove: 'Stand',
+          opponentSize: 'Medium',
+          opponentDistanceMoved: 0,
+          isDefending: false,
+          actorStunned: false,
+          actorSurprised: false,
+          opponentStunned: false,
+          opponentSurprised: false,
+          offhand: false,
+          fromBehind: false,
+          friendlyInMelee: false,
+          aimed: false,
+          hitLocation: 'Location',
+          isGrappleAttempt: false,
+          isGrappler: false,
+          isGrappled: false,
+          customModifier: modifier,
+          naturalRoll: naturalRoll,
+        );
+      }
+
+      // Untrained Martial Arts: RFL 5 - 4 = +1 vs TN 12, so a 2 gives MoF 9.
+      expect(evaluate(2).isFumble, isTrue);
+      expect(evaluate(2).mos, -9);
+      expect(evaluate(2).isSuccess, isFalse);
+
+      // A 2 fails even when the modifiers alone would reach the TN.
+      expect(evaluate(3, modifier: 20).isSuccess, isTrue);
+      expect(evaluate(2, modifier: 20).mos, 11);
+      expect(evaluate(2, modifier: 20).isSuccess, isFalse);
+
+      // (margin of the fumbled roll, Net MoS for a winner with MoS 2, damage)
+      // Damage: ceil(5 / 4) = 2 + ceil(Net MoS * 0.25)
+      for (final (fumbledMargin, netMoS, damage) in [
+        (-9, 11, 5), // MoF 9
+        (-1, 3, 3), // MoF 1
+        (0, 2, 3), // Reached the TN, so there is no MoF to add
+        (11, 2, 3),
+      ]) {
+        final defenderFumbles = CombatCalculator.resolveMeleeExchange(
+          attacker: a,
+          defender: d,
+          attackerWeaponName: 'Unarmed',
+          defenderWeaponName: 'Unarmed',
+          attackerMoS: 2,
+          defenderMoS: fumbledMargin,
+          attackerFumbled: false,
+          defenderFumbled: true,
+          isGrapple: false,
+          forceSubdue: false,
+        );
+        expect(defenderFumbles.outcome, MeleeExchangeOutcome.attackerHits);
+        expect(defenderFumbles.netMoS, netMoS);
+        expect(defenderFumbles.damageToDefender!.damage, damage);
+
+        final attackerFumbles = CombatCalculator.resolveMeleeExchange(
+          attacker: a,
+          defender: d,
+          attackerWeaponName: 'Unarmed',
+          defenderWeaponName: 'Unarmed',
+          attackerMoS: fumbledMargin,
+          defenderMoS: 2,
+          attackerFumbled: true,
+          defenderFumbled: false,
+          isGrapple: false,
+          forceSubdue: false,
+        );
+        expect(
+          attackerFumbles.outcome,
+          MeleeExchangeOutcome.defenderCounterstrike,
+        );
+        expect(attackerFumbles.netMoS, netMoS);
+        expect(attackerFumbles.damageToAttacker!.damage, damage);
+      }
+
+      final bothFumble = CombatCalculator.resolveMeleeExchange(
+        attacker: a,
+        defender: d,
+        attackerWeaponName: 'Unarmed',
+        defenderWeaponName: 'Unarmed',
+        attackerMoS: 0,
+        defenderMoS: 0,
+        attackerFumbled: true,
+        defenderFumbled: true,
+        isGrapple: false,
+        forceSubdue: false,
+      );
+      expect(bothFumble.outcome, MeleeExchangeOutcome.bothMiss);
+    });
+
     test('Grapple resolution (p. 176): succeeds, reverses, or stalemates with no damage', () {
       final a = _person(id: 'a', name: 'A');
       final d = _person(id: 'd', name: 'D');

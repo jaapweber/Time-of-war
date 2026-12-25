@@ -1124,9 +1124,7 @@ class CombatCalculator {
 
     final mos = naturalRoll == null
         ? null
-        : (naturalRoll == 2
-            ? -99
-            : (naturalRoll + total) - skillResult.targetNumber);
+        : (naturalRoll + total) - skillResult.targetNumber;
 
     return MeleeSideEvaluation(
       totalModifier: total,
@@ -1206,6 +1204,11 @@ class CombatCalculator {
     final attSuccess = !attackerFumbled && attackerMoS >= 0;
     final defSuccess = !defenderFumbled && defenderMoS >= 0;
 
+    // A fumble has the normal MoF. It also fails when the modifiers alone reach
+    // the TN; there is no shortfall then, so it adds 0 to the winner's Net MoS.
+    final attackerMoF = max(0, -attackerMoS);
+    final defenderMoF = max(0, -defenderMoS);
+
     // Grapple special rules (p. 176)
     if (isGrapple) {
       if (attSuccess && !defSuccess) {
@@ -1235,7 +1238,7 @@ class CombatCalculator {
     if (attSuccess && (!defSuccess || attackerMoS >= defenderMoS)) {
       final netMoS = defSuccess
           ? (attackerMoS - defenderMoS)
-          : (attackerMoS + defenderMoS.abs());
+          : (attackerMoS + defenderMoF);
       final dmg = buildMeleeDamage(
         actor: attacker,
         selectedWeaponName: attackerWeaponName,
@@ -1278,9 +1281,7 @@ class CombatCalculator {
     }
 
     if (!attSuccess && defSuccess) {
-      final netMoS = attackerFumbled
-          ? defenderMoS
-          : defenderMoS + attackerMoS.abs();
+      final netMoS = defenderMoS + attackerMoF;
       final dmgToAtt = buildMeleeDamage(
         actor: defender,
         selectedWeaponName: defenderWeaponName,

@@ -37,7 +37,7 @@ flutter test
 ## Project-skills (`.claude/commands/`)
 
 - `/rule-to-code`: een spelregel implementeren en testen
-- `/ticket-to-pr`: een GitHub Issue zelfstandig (AFK) uitvoeren op een feature branch
+- `/ticket-to-pr`: een GitHub Issue zelfstandig (AFK) uitvoeren, tot en met push en pull request als de verificatiepoort groen is
 - `/test-repair`: falende tests repareren zonder domeinregels te breken
 
 ## Code-afspraken
