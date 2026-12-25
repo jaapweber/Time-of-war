@@ -7,11 +7,22 @@
 - Run the app: `flutter run`
 - Build the web release used by deployment:
   `flutter build web --release --base-href /Time-of-war/`
-- Analyze: `flutter analyze --no-fatal-infos --no-fatal-warnings`
+- Analyze: `flutter analyze --no-fatal-infos` (warnings and errors must be fixed)
 - Run the full test suite: `flutter test`
 - Run one test file: `flutter test test/services/combat_calculator_test.dart`
 - Run one widget test file: `flutter test test/widgets/ranged_combat_test.dart`
 - The GitHub Pages workflow performs `flutter pub get`, `flutter analyze --no-fatal-infos`, `flutter test`, and a release web build. Do not edit generated build output or platform-generated registrants.
+
+## Domain rules (A Time of War)
+
+- The rules live in `docs/specs/`: `core-stats-and-skills.md`, `combat-and-damage.md`, `armor-ba-vehicles.md`, `hit-locations.md`, `character-creation.md`. Check the spec and its page number before changing any rules math.
+- Do not guess a rule. Mark anything unclear with `[CHECK PDF]`.
+- Action checks: `2D6 + modifiers >= TN`; a natural 2 is always a fumble.
+- MoS damage: ranged rounds down, `floor(MoS * 0.25)` (p. 179); melee rounds up, `ceil(Net MoS * 0.25)`, plus `ceil(STR / 4)` (p. 180).
+- Armor (p. 185): if `AP < BAR`, reduce both AP and BD by `BAR - AP` (minimum 0); otherwise damage is not reduced. Resolve layers from outside to inside.
+- Tiered skills (Martial Arts, Melee Weapons) use the Basic TN and links at levels 0-3 and the Advanced ones from level 4.
+- `test/services/atow_golden_rules_test.dart` encodes rulebook examples. If one fails, fix `lib/`, not the assertion.
+- Work on a `feat/...` or `fix/...` branch, never directly on `main`.
 
 ## Architecture
 
@@ -27,7 +38,7 @@
 
 - Use package imports for project code, for example `package:timeofwar/models/person.dart`, in tests and application code.
 - Existing UI is mixed between `package:flutter/material.dart` and `package:material_ui/material_ui.dart`. Do not perform a broad package migration as part of a focused change. Follow the imports in the file or neighboring feature being changed; new ranged/combat UI should use `package:flutter/material.dart` unless a repository migration is explicitly in scope.
-- Providers use `flutter_riverpod/legacy.dart` `StateNotifier` and `StateNotifierProvider`; see `personsNotifierProvider`, `environmentNotifierProvider`, and `weaponProvider`. Mutations usually copy the state list, mutate the selected domain object, assign `state`, and call `_save()` when persistence is required.
+- Providers use `flutter_riverpod/legacy.dart` `StateNotifier` and `StateNotifierProvider`; see `personsNotifierProvider`, `EnvironmentNotifierProvider`, and `weaponProvider`. Mutations usually copy the state list, mutate the selected domain object, assign `state`, and call `_save()` when persistence is required.
 - Character mutations must preserve serialization compatibility. JSON fields added to models should have safe fallbacks for older saved characters, and `toJson()`/`fromJson()` pairs must stay aligned. Use the helpers in `lib/utils/json_validation.dart` for structured JSON parsing where validation is required.
 - Shared archetypes are mutable objects in several feature paths. When creating a character from a template, clone through JSON or another explicit copy mechanism and assign a new UUID; do not accidentally add the template instance itself to state.
 - This app is a tabletop companion, not an automated dice roller. Never generate random dice results. Combat screens must calculate and display the target number, modifier breakdown, and `Need X+ on 2D6`, while the user enters the physical 2D6 roll.

@@ -1,0 +1,84 @@
+# Specificatie: Personal Combat & Damage Resolution
+**Bron:** *BattleTech RPG: A Time of War* — Combat Chapter (`pp. 171–189`)
+
+---
+
+## 1. Ranged Combat (`pp. 171–175`, `p. 178`)
+Elke aanval op een doelwit op `≥ 1 meter` afstand (niet in melee) is een ranged attack.
+
+### Range Modifiers (`p. 171`, `p. 178`)
+* **Point-Blank (`≤ 1m`):** `+1`
+* **Short:** `+0`
+* **Medium:** `-2`
+* **Long:** `-4`
+* **Extreme:** `-6` (verder dan Extreme = *Out of Range*, aanval niet toegestaan).
+* **Extreme Range AP Penalty (`p. 180`):** `-1 AP` op Extreme Range (minimaal 0), **behalve** voor Gyrojet-wapens.
+
+### Cover & Line of Sight (`pp. 171–174`, `p. 178`)
+* Light Cover (5–25%): `-1` | Moderate (26–50%): `-2` | Heavy (51–75%): `-3` | Full (76–100%): `-4`
+* **Other Characters in LoF:** `-1` (maximaal één keer, ongeacht aantal karakters).
+* **Blind Fire (`p. 173`, `p. 178`):** `-4` (vervangt Full Cover, telt *niet* dubbel op). Geen Aimed Shot en geen Careful Aim toegestaan.
+* **Indirect Fire (`p. 174`, `p. 178`):** `-4` zonder spotter, `-2` met spotter (`+2` bonus). Gemiste schoten scatteren `MoF` meters in een willekeurige richting (`1D6`).
+
+### Special Ranged Effects (`pp. 172–175`, `pp. 179–180`)
+* **Careful Aim (`p. 172`, `p. 178`):** `+1` per Careful Aim-actie (max `+3`; `+4` met *Patient*, `+2` met *Impatient*).
+* **Burst Fire (`B`, `p. 173`, `p. 179`):** Past weapon `Recoil` toe. Schade = `Weapon BD + MoS` (maximaal aantal afgevuurde schoten, begrensd door `Burst` rating). Geen Aimed Shot.
+* **Controlled Burst (`p. 173`):** 2–3 schoten; Aimed Shot wél toegestaan met `-1` extra modifier.
+* **Suppression Fire (`p. 174–175`):** Verbruikt `2 × Burst rating` schoten. Modifier = `-6 + shotsPerMeter (1–5) + Recoil`. Schade gebruikt standaard MoS-regel (`floor(MoS × 0.25)`).
+* **Area-Effect / Blast (`A`, `p. 172`, `p. 179`):** `+2` attack modifier. Effectieve MoS voor schade is altijd `0`. AP en BD dalen met `-1` per meter afstand vanaf impactpunt.
+* **Splash (`S`, `p. 175`, `p. 179`):** `+2` attack modifier. Zonder Hit Locations: `+1 AP` (max 10). Met Hit Locations: zoekt zwakste aangrenzende locatie. *Geen `+1 AP` tegen Battle Armor (`p. 186`).*
+* **Standard Ranged MoS Damage (`p. 179`, `p. 182`):** `Weapon BD + floor(MoS × 0.25)` (naar **beneden** afronden).
+
+---
+
+## 2. Melee Combat (`pp. 175–180`)
+Melee is altijd een **Opposed Action Check** tussen Attacker en Defender. Maximaal 4 aanvallers per doelwit per beurt (`p. 175`).
+
+### Uitkomsten van de Opposed Check (`p. 175`)
+1. **Attacker slaagt & `Attacker MoS ≥ Defender MoS`:** Attacker raakt en doet schade.
+2. **Attacker slaagt & `Attacker MoS < Defender MoS` (beiden slagen):** **Mutual Hit** — beide partijen doen schade.
+3. **Attacker faalt & Defender slaagt:** Defender voert een **Counterstrike** uit en doet schade aan Attacker.
+4. **Beiden falen:** Niemand raakt, geen schade.
+* **Immobile / Inanimate Target (`p. 175`):** Faalt defense automatisch met **MoF `-3`**.
+
+### Melee Modifiers (`p. 175–176`, `p. 178`)
+Beide partijen passen modifiers toe alsof zij zelf de aanvaller zijn:
+* Defending vs. Melee / Secondary Target: `-1`
+* Off-hand (niet Ambidextrous): `-1`
+* Attacking from Behind: `+1`
+* Friendly Character in Melee with Target: `+2`
+* Target Prone / Crawling in Melee Range: `+2`
+* Attacker Stunned / Surprised: `-6` | Target Stunned / Surprised: `+2`
+* Using Ranged Weapon in Melee (`p. 176`, `p. 178`): `-2` melee penalty + `+1` Point-Blank (geen cover modifier).
+* Weapon-specifieke notes (bijv. Katana `+1`, Vibroaxe `-1`, Axe `-2`, Nunchaku `OPPONENT -2 TO DEFENSE ROLL`).
+
+### Melee Damage Formule (`p. 180`, `p. 182`)
+* **Net MoS:**
+  * Beiden geslaagd: `Winner MoS - Loser MoS`
+  * Verliezer gefaald: `Winner MoS + abs(Loser MoF)`
+* **Unarmed:** `AP 0M`, `BD = ceil(STR ÷ 4) + ceil(Net MoS × 0.25)` — altijd **Subduing (`D` = Fatigue)**.
+* **Armed:** `Weapon AP`, `BD = Weapon BD + ceil(STR ÷ 4) + ceil(Net MoS × 0.25)` (tenzij weapon note `"DO NOT ADD STR"` bevat).
+* **Subduing met dodelijk wapen (`p. 177`):** Toegestaan bij `Melee Weapons Skill ≥ 2` (zet Standard om naar Fatigue).
+* **Knockdown (Optioneel, `p. 180`):** Non-grappling melee hit met Net MoS `≥ 3` kan doelwit neerhalen.
+
+### Grapple (`p. 176`, `p. 178`)
+* Initiëren: `-1` op aanval, doet **geen schade** en geeft **geen Stun**.
+* Attacker slaagt & Defender faalt → Defender is *grappled*.
+* Attacker faalt & Defender slaagt → Grapple wordt omgedraaid (Attacker is *grappled*).
+* Tijdens grapple: Grappler krijgt `+2`, Grappled krijgt `+1` op melee-acties tegen elkaar.
+
+---
+
+## 3. Damage Effects, Continuous Damage & End Phase (`pp. 179–189`)
+* **Standard Damage Hit (`p. 180`, `p. 182`, `p. 184`):** Geeft de schade + **`1` Fatigue** + **Stun** + vereist **Consciousness Check**.
+* **Subduing (`D`) Hit (`p. 182`, `p. 184`):** Schade gaat volledig naar **Fatigue** (geen extra +1 Fatigue), geeft **Stun** + vereist **Consciousness Check**.
+* **Base Injury Modifier (`p. 182–183`):** `-1` per `25%` (of deel daarvan) van Standard damage capacity. Verlaagt ook Walking/Running MP. *(Met Hit Locations: niet op gewone acties, wél op Consciousness/Knockdown/Healing.)*
+* **Fatigue Modifier (`p. 183`):** `-(Fatigue - WIL)` zodra `Fatigue > WIL`. Geen effect op MP.
+* **Consciousness Check (`p. 184`):** Single Attribute Check (`TN 12`) met modifier `WIL + BOD + Injury Mod + Fatigue Mod`.
+* **Bleeding (`p. 181`, `p. 184`):** Bij Standard damage `> ceil(BOD ÷ 2)` een ongemodificeerde BOD-check. Bij falen: `1` Standard damage (+1 Fatigue) per End Phase tot gestopt met MedTech.
+* **Falling (`p. 181–182`):** `≤ 5m`: geen schade (wel Stun bij ongecontroleerde val). `> 5m`: `AP = round(0.1 × m)` (max `10M`), `BD = ceil(0.2 × m)`. Zachte ondergrond: halveer AP en BD (ceil).
+* **Traits (`p. 184`):**
+  * *Glass Jaw:* Physical `× 1.5` (ceil), Fatigue `× 2`.
+  * *Toughness:* Physical `× 0.75` (ceil), Fatigue `× 0.5` (ceil).
+  * *Pain Resistance:* `+1` op Injury-modifiers; negeert Stun zolang damage `< BOD`.
+* **End Phase Fatigue Recovery (`p. 189`):** Complex Action (max Walk) herstelt `BOD` punten Fatigue. Bewusteloze karakters herstellen ook `BOD` Fatigue per End Phase.
