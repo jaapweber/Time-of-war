@@ -506,16 +506,19 @@ class CombatCalculator {
     }
 
     final weapon = person.weapons[weaponIndex];
-    final skillData = findSkillFromData(weapon.weaponSkill);
     final skillIndex = person.skills.indexWhere(
       (element) => element.skillName == weapon.weaponSkill,
     );
 
     if (skillIndex == -1 || person.skills[skillIndex].skillLevel == null) {
-      return untrainedSkillRoll(skillData, person);
+      return untrainedSkillRoll(findSkillFromData(weapon.weaponSkill), person);
     }
 
     var skillLevel = person.skills[skillIndex].skillLevel!;
+    final skillData = findSkillFromData(
+      weapon.weaponSkill,
+      skillLevel: skillLevel,
+    );
     final link1Mod = attributeModifier(person, skillData.link1);
     final link2Mod = skillData.link2 != null
         ? attributeModifier(person, skillData.link2!)
@@ -979,11 +982,11 @@ class CombatCalculator {
       final maIndex = person.skills.indexWhere(
         (s) => s.skillName == 'Martial Arts',
       );
-      final skillData = findSkillFromData('Martial Arts');
       if (maIndex == -1 || person.skills[maIndex].skillLevel == null) {
-        return untrainedSkillRoll(skillData, person);
+        return untrainedSkillRoll(findSkillFromData('Martial Arts'), person);
       }
       final level = person.skills[maIndex].skillLevel!;
+      final skillData = findSkillFromData('Martial Arts', skillLevel: level);
       final link1 = attributeModifier(person, skillData.link1);
       final link2 = skillData.link2 != null
           ? attributeModifier(person, skillData.link2!)

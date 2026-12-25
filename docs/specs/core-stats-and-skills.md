@@ -36,6 +36,12 @@ Elke Action Check gebruikt `2D6 + Modifiers ≥ Target Number (TN)`. Een natuurl
 | `SA` | Simple Advanced | `8` | `18` | `Attr(link1) + Attr(link2) - 4` |
 | `CA` | Complex Advanced | `9` | `18` | `Attr(link1) + Attr(link2) - 5` |
 
+### Tiered Skills `[CHECK PDF: Skills]`
+* Sommige skills (o.a. `Martial Arts`, `Melee Weapons`, `Computers`, `Art`) hebben twee tiers (`lib/data/skills.dart`):
+  * **Basic** (level `0`–`3`): Basic TN en één link-attribute (`Martial Arts`: `SB`, TN `7`, `RFL`).
+  * **Advanced** (level `4+`): Advanced TN en twee link-attributes (`Martial Arts`: `SA`, TN `8`, `RFL + DEX`).
+* Het voorbeeld *Ivan vs. Satosh* (p. 177) bevestigt TN `8` voor `Martial Arts` op level `6`.
+
 ### Specialisations
 * Indien een karakter een specialisatie heeft op een skill (bijv. `Small Arms / Pistols`):
   * Matcht het wapen met de specialisatie: **`+1`** op de roll (zie voorbeeld *Portia*, p. 172).

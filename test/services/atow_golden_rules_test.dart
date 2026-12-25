@@ -508,6 +508,53 @@ void main() {
       expect(satoshEval.mos, 3);
     });
 
+    test('Tiered melee skills switch from Basic (TN 7) to Advanced (TN 8) at level 4', () {
+      final knife = _weapon(
+        name: 'Combat Knife',
+        skill: 'Melee Weapons',
+        ap: 1,
+        damageType: 'M',
+        damage: 1,
+      );
+
+      // DEX 7 => +1 link; RFL 2 => -1 link, which only counts in the Advanced tier.
+      SkillRollResult rollAt(String skill, String weapon, int level) {
+        return CombatCalculator.meleeSkillRollForSelection(
+          person: _person(
+            dex: 7,
+            rfl: 2,
+            weapons: [knife],
+            skills: [
+              _skill(
+                name: skill,
+                level: level,
+                complexity: level > 3 ? 'SA' : 'SB',
+                link1: skill == 'Martial Arts' ? 'RFL' : 'DEX',
+                targetNumber: level > 3 ? 8 : 7,
+              ),
+            ],
+          ),
+          selectedWeaponName: weapon,
+        );
+      }
+
+      final weaponsBasic = rollAt('Melee Weapons', 'Combat Knife', 3);
+      expect(weaponsBasic.targetNumber, 7);
+      expect(weaponsBasic.rollModifier, 4); // 3 + DEX 1
+
+      final weaponsAdvanced = rollAt('Melee Weapons', 'Combat Knife', 4);
+      expect(weaponsAdvanced.targetNumber, 8);
+      expect(weaponsAdvanced.rollModifier, 4); // 4 + RFL -1 + DEX 1
+
+      final martialBasic = rollAt('Martial Arts', 'Unarmed', 3);
+      expect(martialBasic.targetNumber, 7);
+      expect(martialBasic.rollModifier, 2); // 3 + RFL -1
+
+      final martialAdvanced = rollAt('Martial Arts', 'Unarmed', 4);
+      expect(martialAdvanced.targetNumber, 8);
+      expect(martialAdvanced.rollModifier, 4); // 4 + RFL -1 + DEX 1
+    });
+
     test('All four official melee outcomes (p. 175): hit, mutual hit, counterstrike, miss', () {
       final a = _person(id: 'a', name: 'Attacker', str: 4);
       final d = _person(id: 'd', name: 'Defender', str: 4);

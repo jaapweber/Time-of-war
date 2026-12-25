@@ -1,6 +1,15 @@
 import '../models/skills.dart';
 
-Skill findSkillFromData(String name) {
+/// Looks up the rules data for a skill.
+///
+/// Tiered skills (e.g. Martial Arts, Melee Weapons) have a Basic entry (levels
+/// 0-3) and an Advanced entry (level 4+) with a different TN and links. Pass
+/// [skillLevel] for a trained character to get the matching tier; without it
+/// the Basic entry is returned, as used for untrained checks.
+Skill findSkillFromData(String name, {int? skillLevel}) {
+  if (skillLevel != null) {
+    return skillList[findSkillInt(name, skillLevel)];
+  }
   return skillList.firstWhere((element) => element.skillName == name);
 }
 
