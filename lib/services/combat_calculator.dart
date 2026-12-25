@@ -86,7 +86,8 @@ class MeleeSideEvaluation {
   final int targetNumber;
   final bool isUntrained;
   final int? naturalRoll;
-  final int? mos; // modifiedRoll - targetNumber (null if not rolled)
+  // modifiedRoll - targetNumber (null if not rolled, or on a fumble)
+  final int? mos;
 
   const MeleeSideEvaluation({
     required this.totalModifier,
@@ -1122,11 +1123,9 @@ class CombatCalculator {
         grappleMod +
         customModifier;
 
-    final mos = naturalRoll == null
+    final mos = naturalRoll == null || naturalRoll == 2
         ? null
-        : (naturalRoll == 2
-            ? -99
-            : (naturalRoll + total) - skillResult.targetNumber);
+        : (naturalRoll + total) - skillResult.targetNumber;
 
     return MeleeSideEvaluation(
       totalModifier: total,
@@ -1206,6 +1205,11 @@ class CombatCalculator {
     final attSuccess = !attackerFumbled && attackerMoS >= 0;
     final defSuccess = !defenderFumbled && defenderMoS >= 0;
 
+    // [CHECK PDF] The specs do not say which MoF a fumble has. Until that is
+    // confirmed it adds nothing to the winner's Net MoS, for either side.
+    final attackerMoF = attackerFumbled ? 0 : attackerMoS.abs();
+    final defenderMoF = defenderFumbled ? 0 : defenderMoS.abs();
+
     // Grapple special rules (p. 176)
     if (isGrapple) {
       if (attSuccess && !defSuccess) {
@@ -1235,7 +1239,7 @@ class CombatCalculator {
     if (attSuccess && (!defSuccess || attackerMoS >= defenderMoS)) {
       final netMoS = defSuccess
           ? (attackerMoS - defenderMoS)
-          : (attackerMoS + defenderMoS.abs());
+          : (attackerMoS + defenderMoF);
       final dmg = buildMeleeDamage(
         actor: attacker,
         selectedWeaponName: attackerWeaponName,
@@ -1278,9 +1282,7 @@ class CombatCalculator {
     }
 
     if (!attSuccess && defSuccess) {
-      final netMoS = attackerFumbled
-          ? defenderMoS
-          : defenderMoS + attackerMoS.abs();
+      final netMoS = defenderMoS + attackerMoF;
       final dmgToAtt = buildMeleeDamage(
         actor: defender,
         selectedWeaponName: defenderWeaponName,

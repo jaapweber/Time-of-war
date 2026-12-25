@@ -56,6 +56,7 @@ Beide partijen passen modifiers toe alsof zij zelf de aanvaller zijn:
 * **Net MoS:**
   * Beiden geslaagd: `Winner MoS - Loser MoS`
   * Verliezer gefaald: `Winner MoS + abs(Loser MoF)`
+  * Verliezer rolde een Fumble: altijd gefaald. De app rekent met MoF `0`, dus `Net MoS = Winner MoS` `[CHECK PDF: MoF bij een Fumble]`
 * **Unarmed:** `AP 0M`, `BD = ceil(STR ÷ 4) + ceil(Net MoS × 0.25)` — altijd **Subduing (`D` = Fatigue)**.
 * **Armed:** `Weapon AP`, `BD = Weapon BD + ceil(STR ÷ 4) + ceil(Net MoS × 0.25)` (tenzij weapon note `"DO NOT ADD STR"` bevat).
 * **Subduing met dodelijk wapen (`p. 177`):** Toegestaan bij `Melee Weapons Skill ≥ 2` (zet Standard om naar Fatigue).
