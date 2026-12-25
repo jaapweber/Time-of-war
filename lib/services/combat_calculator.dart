@@ -86,8 +86,7 @@ class MeleeSideEvaluation {
   final int targetNumber;
   final bool isUntrained;
   final int? naturalRoll;
-  // modifiedRoll - targetNumber (null if not rolled, or on a fumble)
-  final int? mos;
+  final int? mos; // modifiedRoll - targetNumber (null if not rolled)
 
   const MeleeSideEvaluation({
     required this.totalModifier,
@@ -1123,7 +1122,7 @@ class CombatCalculator {
         grappleMod +
         customModifier;
 
-    final mos = naturalRoll == null || naturalRoll == 2
+    final mos = naturalRoll == null
         ? null
         : (naturalRoll + total) - skillResult.targetNumber;
 
@@ -1205,10 +1204,10 @@ class CombatCalculator {
     final attSuccess = !attackerFumbled && attackerMoS >= 0;
     final defSuccess = !defenderFumbled && defenderMoS >= 0;
 
-    // [CHECK PDF] The specs do not say which MoF a fumble has. Until that is
-    // confirmed it adds nothing to the winner's Net MoS, for either side.
-    final attackerMoF = attackerFumbled ? 0 : attackerMoS.abs();
-    final defenderMoF = defenderFumbled ? 0 : defenderMoS.abs();
+    // A fumble has the normal MoF. It also fails when the modifiers alone reach
+    // the TN; there is no shortfall then, so it adds 0 to the winner's Net MoS.
+    final attackerMoF = max(0, -attackerMoS);
+    final defenderMoF = max(0, -defenderMoS);
 
     // Grapple special rules (p. 176)
     if (isGrapple) {

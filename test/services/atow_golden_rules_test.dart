@@ -609,11 +609,11 @@ void main() {
       expect(miss.damageToAttacker, isNull);
     });
 
-    test('Fumble counts as a failure with MoF 0 for both sides [CHECK PDF: fumble MoF]', () {
+    test('Fumble always fails and has the normal MoF, for both sides', () {
       final a = _person(id: 'a', name: 'A', str: 5);
       final d = _person(id: 'd', name: 'D', str: 5);
 
-      MeleeSideEvaluation evaluate(int naturalRoll) {
+      MeleeSideEvaluation evaluate(int naturalRoll, {int modifier = 0}) {
         return CombatCalculator.evaluateMeleeSide(
           actor: a,
           opponent: d,
@@ -635,18 +635,29 @@ void main() {
           isGrappleAttempt: false,
           isGrappler: false,
           isGrappled: false,
-          customModifier: 20, // High enough that a 2 would otherwise succeed
+          customModifier: modifier,
           naturalRoll: naturalRoll,
         );
       }
 
-      expect(evaluate(3).isSuccess, isTrue);
+      // Untrained Martial Arts: RFL 5 - 4 = +1 vs TN 12, so a 2 gives MoF 9.
       expect(evaluate(2).isFumble, isTrue);
+      expect(evaluate(2).mos, -9);
       expect(evaluate(2).isSuccess, isFalse);
-      expect(evaluate(2).mos, isNull); // No sentinel that can leak into damage
 
-      // The margin passed for the fumbled side must never influence Net MoS.
-      for (final fumbledMargin in [-99, 0, 12]) {
+      // A 2 fails even when the modifiers alone would reach the TN.
+      expect(evaluate(3, modifier: 20).isSuccess, isTrue);
+      expect(evaluate(2, modifier: 20).mos, 11);
+      expect(evaluate(2, modifier: 20).isSuccess, isFalse);
+
+      // (margin of the fumbled roll, Net MoS for a winner with MoS 2, damage)
+      // Damage: ceil(5 / 4) = 2 + ceil(Net MoS * 0.25)
+      for (final (fumbledMargin, netMoS, damage) in [
+        (-9, 11, 5), // MoF 9
+        (-1, 3, 3), // MoF 1
+        (0, 2, 3), // Reached the TN, so there is no MoF to add
+        (11, 2, 3),
+      ]) {
         final defenderFumbles = CombatCalculator.resolveMeleeExchange(
           attacker: a,
           defender: d,
@@ -660,9 +671,8 @@ void main() {
           forceSubdue: false,
         );
         expect(defenderFumbles.outcome, MeleeExchangeOutcome.attackerHits);
-        expect(defenderFumbles.netMoS, 2);
-        // ceil(5 / 4) = 2 + ceil(2 * 0.25) = 1 => 3
-        expect(defenderFumbles.damageToDefender!.damage, 3);
+        expect(defenderFumbles.netMoS, netMoS);
+        expect(defenderFumbles.damageToDefender!.damage, damage);
 
         final attackerFumbles = CombatCalculator.resolveMeleeExchange(
           attacker: a,
@@ -680,8 +690,8 @@ void main() {
           attackerFumbles.outcome,
           MeleeExchangeOutcome.defenderCounterstrike,
         );
-        expect(attackerFumbles.netMoS, 2);
-        expect(attackerFumbles.damageToAttacker!.damage, 3);
+        expect(attackerFumbles.netMoS, netMoS);
+        expect(attackerFumbles.damageToAttacker!.damage, damage);
       }
 
       final bothFumble = CombatCalculator.resolveMeleeExchange(

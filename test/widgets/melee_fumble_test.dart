@@ -96,11 +96,12 @@ void main() {
     tester,
   ) async {
     // Attacker: 5 + 5 = 10 vs TN 8 => MoS 2.
+    // Defender: 2 + 5 - 1 (defending) = 6 vs TN 8 => MoF 2.
     await rollExchange(tester, attackerRoll: 5, defenderRoll: 2);
 
     expect(find.text('Rolled 2 — FUMBLE!'), findsOneWidget);
     expect(
-      find.text('Alpha hits Bravo (Net MoS 2). Inflicts 0M/3D.'),
+      find.text('Alpha hits Bravo (Net MoS 4). Inflicts 0M/3D.'),
       findsOneWidget,
     );
   });
@@ -108,12 +109,13 @@ void main() {
   testWidgets('attacker fumble gives normal counterstrike damage (#12)', (
     tester,
   ) async {
+    // Attacker: 2 + 5 = 7 vs TN 8 => MoF 1.
     // Defender: 6 + 5 - 1 (defending) = 10 vs TN 8 => MoS 2.
     await rollExchange(tester, attackerRoll: 2, defenderRoll: 6);
 
     expect(find.text('Rolled 2 — FUMBLE!'), findsOneWidget);
     expect(
-      find.text('Bravo counterstrikes Alpha (Net MoS 2). Inflicts 0M/3D.'),
+      find.text('Bravo counterstrikes Alpha (Net MoS 3). Inflicts 0M/3D.'),
       findsOneWidget,
     );
   });

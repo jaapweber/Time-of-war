@@ -201,9 +201,8 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 defender: defender,
                 attackerWeaponName: _attackerWeapon,
                 defenderWeaponName: _defenderWeapon,
-                // mos is only null here on a fumble, which is passed separately.
-                attackerMoS: attEval.mos ?? 0,
-                defenderMoS: _defenderImmobile ? -3 : (defEval.mos ?? 0),
+                attackerMoS: attEval.mos!,
+                defenderMoS: _defenderImmobile ? -3 : defEval.mos!,
                 attackerFumbled: attEval.isFumble,
                 defenderFumbled: !_defenderImmobile && defEval.isFumble,
                 isGrapple: _attackType == 'Grapple',
