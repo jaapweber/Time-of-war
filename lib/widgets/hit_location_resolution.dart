@@ -215,7 +215,12 @@ void applyLocationDamageAndEffects({
   final notifier = ref.read(personsNotifierProvider.notifier);
 
   if (CombatCalculator.isSubduingDamage(totalDamage)) {
-    notifier.fatiguePerson(totalDamage.damage, personIndex);
+    final fatigue = CombatCalculator.computeLocationFatigue(
+      damageOnLocation: totalDamage.damage,
+      location: location,
+      person: ref.read(personsNotifierProvider)[personIndex],
+    );
+    notifier.fatiguePerson(fatigue, personIndex, applyTraits: false);
     notifier.toggleUnconsciousCheck(personIndex: personIndex, value: true);
     if (context.mounted) {
       notifier.checkContiousness(personIndex, context);

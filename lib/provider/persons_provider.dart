@@ -555,7 +555,9 @@ void addEquipment(int personIndex, EquipmentItem item) {
     _save();
   }
 
-  void fatiguePerson(int damage, int personIndex) {
+  /// Set [applyTraits] to false when Glass Jaw and Toughness are already
+  /// included in [damage].
+  void fatiguePerson(int damage, int personIndex, {bool applyTraits = true}) {
     List<Person> newState = [...state];
     bool hasGlassJaw = newState[personIndex].traits.any(
       (element) => element.traitName == 'Glass Jaw',
@@ -563,9 +565,9 @@ void addEquipment(int personIndex, EquipmentItem item) {
     bool hasToughness = newState[personIndex].traits.any(
       (element) => element.traitName == 'Toughness',
     );
-    if (hasGlassJaw) {
+    if (applyTraits && hasGlassJaw) {
       damage = damage * 2;
-    } else if (hasToughness) {
+    } else if (applyTraits && hasToughness) {
       damage = (damage * 0.5).round();
     }
 

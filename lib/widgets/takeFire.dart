@@ -92,7 +92,7 @@ class _TakeFireState extends ConsumerState<TakeFire> {
           const Padding(
             padding: EdgeInsets.only(bottom: 4.0),
             child: Text(
-              'Subduing (D): applies damage as Fatigue + Consciousness check',
+              'Subduing (D): damage × location multiplier as Fatigue, plus a Consciousness check',
               style: TextStyle(fontWeight: FontWeight.w500),
             ),
           ),

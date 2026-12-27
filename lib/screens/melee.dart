@@ -208,6 +208,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 defenderFumbled: !_defenderImmobile && defEval.isFumble,
                 isGrapple: _attackType == 'Grapple',
                 forceSubdue: _attackType == 'Subdue',
+                useHitLocations: true,
               )
             : null;
 
@@ -732,6 +733,8 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
 
     final badges = <String>[
       if (isRanged) 'Ranged in melee: -2 (PB +1)',
+      if (w.armorPiercing > 0 && (!isRanged || effect.contains('S')))
+        'Hit locations: -1 AP',
       if (noStr) 'No STR bonus',
       if (notes.isNotEmpty) notes,
     ];

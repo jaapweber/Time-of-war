@@ -368,49 +368,78 @@ class CombatCalculator {
     );
   }
 
+  /// Damage multiplier from the Location Effects Table (p. 191).
+  static double locationMultiplier(String location) {
+    switch (location) {
+      case 'Head':
+        return 2;
+      case 'Chest':
+      case 'Abdomen':
+        return 1;
+      case 'Left leg':
+      case 'Right leg':
+        return 0.75;
+      case 'Left arm':
+      case 'Right arm':
+        return 0.5;
+      case 'Left foot':
+      case 'Right foot':
+      case 'Left hand':
+      case 'Right hand':
+        return 0.25;
+      default:
+        return 0;
+    }
+  }
+
+  /// Standard damage after the location multiplier and Traits, rounded up once
+  /// at the end (p. 184, p. 190).
   static int computeLocationDamage({
     required int damageOnLocation,
     required String location,
     required Person person,
   }) {
-    if (damageOnLocation <= 0) return 0;
-
-    int scaledDamage;
-    switch (location) {
-      case 'Head':
-        scaledDamage = damageOnLocation * 2;
-      case 'Chest':
-      case 'Abdomen':
-        scaledDamage = damageOnLocation;
-      case 'Left arm':
-      case 'Right arm':
-        scaledDamage = (damageOnLocation * 0.5).ceil();
-      case 'Left leg':
-      case 'Right leg':
-        scaledDamage = (damageOnLocation * 0.75).ceil();
-      case 'Left foot':
-      case 'Right foot':
-      case 'Left hand':
-      case 'Right hand':
-        scaledDamage = (damageOnLocation * 0.25).ceil();
-      default:
-        scaledDamage = 0;
-    }
-
-    final hasGlassJaw = person.traits.any(
-      (element) => element.traitName == 'Glass Jaw',
+    return _scaleForLocation(
+      damageOnLocation,
+      location,
+      person,
+      glassJaw: 1.5,
+      toughness: 0.75,
     );
-    final hasToughness = person.traits.any(
-      (element) => element.traitName == 'Toughness',
+  }
+
+  /// Fatigue from a subduing hit, scaled the same way (p. 184, p. 190).
+  static int computeLocationFatigue({
+    required int damageOnLocation,
+    required String location,
+    required Person person,
+  }) {
+    return _scaleForLocation(
+      damageOnLocation,
+      location,
+      person,
+      glassJaw: 2,
+      toughness: 0.5,
     );
+  }
 
-    if (hasGlassJaw) {
-      scaledDamage = (scaledDamage * 1.5).ceil();
-    } else if (hasToughness) {
-      scaledDamage = (scaledDamage * 0.75).ceil();
-    }
+  static int _scaleForLocation(
+    int damage,
+    String location,
+    Person person, {
+    required double glassJaw,
+    required double toughness,
+  }) {
+    if (damage <= 0) return 0;
 
-    return scaledDamage;
+    bool hasTrait(String name) =>
+        person.traits.any((trait) => trait.traitName == name);
+    final traitFactor = hasTrait('Glass Jaw')
+        ? glassJaw
+        : hasTrait('Toughness')
+        ? toughness
+        : 1.0;
+    return (damage * locationMultiplier(location) * traitFactor).ceil();
   }
 
   static bool isSubduingDamage(Damage damage) {
@@ -1155,11 +1184,13 @@ class CombatCalculator {
     );
   }
 
+  /// With [useHitLocations], melee and splash weapons lose 1 AP (p. 190).
   static Damage buildMeleeDamage({
     required Person actor,
     required String? selectedWeaponName,
     required int netMoS,
     required bool forceSubdue,
+    bool useHitLocations = false,
   }) {
     final str = attributeScore(actor, 'STR');
     final strBonus = (str / 4).ceil();
@@ -1197,8 +1228,14 @@ class CombatCalculator {
       effect = '${effect}D';
     }
 
+    final losesAp =
+        useHitLocations &&
+        (weapon.weaponSkill == 'Melee Weapons' ||
+            weapon.weaponSkill == 'Martial Arts' ||
+            effect.contains('S'));
+
     return Damage(
-      weapon.armorPiercing,
+      losesAp ? max(weapon.armorPiercing - 1, 0) : weapon.armorPiercing,
       weapon.damageType,
       totalBd,
       effect.isEmpty ? ' ' : effect,
@@ -1220,6 +1257,7 @@ class CombatCalculator {
     required bool defenderFumbled,
     required bool isGrapple,
     required bool forceSubdue,
+    bool useHitLocations = false,
   }) {
     final attSuccess = !attackerFumbled && attackerMoS >= 0;
     final defSuccess = !defenderFumbled && defenderMoS >= 0;
@@ -1264,6 +1302,7 @@ class CombatCalculator {
         selectedWeaponName: attackerWeaponName,
         netMoS: netMoS,
         forceSubdue: forceSubdue,
+        useHitLocations: useHitLocations,
       );
       return MeleeExchangeResult(
         outcome: MeleeExchangeOutcome.attackerHits,
@@ -1282,12 +1321,14 @@ class CombatCalculator {
         selectedWeaponName: attackerWeaponName,
         netMoS: 0,
         forceSubdue: forceSubdue,
+        useHitLocations: useHitLocations,
       );
       final dmgToAtt = buildMeleeDamage(
         actor: defender,
         selectedWeaponName: defenderWeaponName,
         netMoS: defNetMoS,
         forceSubdue: false,
+        useHitLocations: useHitLocations,
       );
       return MeleeExchangeResult(
         outcome: MeleeExchangeOutcome.mutualHit,
@@ -1307,6 +1348,7 @@ class CombatCalculator {
         selectedWeaponName: defenderWeaponName,
         netMoS: netMoS,
         forceSubdue: false,
+        useHitLocations: useHitLocations,
       );
       return MeleeExchangeResult(
         outcome: MeleeExchangeOutcome.defenderCounterstrike,

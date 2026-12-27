@@ -1014,6 +1014,61 @@ void main() {
         4, // ceil(5 * 0.75)
       );
     });
+
+    test('Location damage is rounded up once, after Traits (p. 190)', () {
+      final normal = _person(name: 'Normal');
+      final glassJaw = _person(name: 'GlassJaw', traits: [_trait('Glass Jaw')]);
+      final tough = _person(name: 'Tough', traits: [_trait('Toughness')]);
+
+      int damage(Person person, String location) =>
+          CombatCalculator.computeLocationDamage(
+            damageOnLocation: 5,
+            location: location,
+            person: person,
+          );
+      int fatigue(Person person, String location) =>
+          CombatCalculator.computeLocationFatigue(
+            damageOnLocation: 5,
+            location: location,
+            person: person,
+          );
+
+      expect(damage(normal, 'Left leg'), 4); // Logan (p. 191): 3.75
+      expect(damage(tough, 'Left arm'), 2); // 5 * 0.5 * 0.75 = 1.875
+      expect(damage(glassJaw, 'Left hand'), 2); // 5 * 0.25 * 1.5 = 1.875
+
+      expect(fatigue(normal, 'Head'), 10);
+      expect(fatigue(normal, 'Left arm'), 3); // 2.5
+      expect(fatigue(tough, 'Left arm'), 2); // 5 * 0.5 * 0.5 = 1.25
+      expect(fatigue(glassJaw, 'Left arm'), 5); // 5 * 0.5 * 2
+    });
+
+    test('Melee weapons lose 1 AP with hit locations (p. 190)', () {
+      int armorPiercing(int ap, {required bool useHitLocations}) {
+        final actor = _person(
+          weapons: [
+            _weapon(
+              name: 'Blade',
+              skill: 'Melee Weapons',
+              ap: ap,
+              damageType: 'M',
+              damage: 2,
+            ),
+          ],
+        );
+        return CombatCalculator.buildMeleeDamage(
+          actor: actor,
+          selectedWeaponName: 'Blade',
+          netMoS: 0,
+          forceSubdue: false,
+          useHitLocations: useHitLocations,
+        ).armorPiercing;
+      }
+
+      expect(armorPiercing(6, useHitLocations: false), 6);
+      expect(armorPiercing(6, useHitLocations: true), 5);
+      expect(armorPiercing(0, useHitLocations: true), 0);
+    });
   });
 
   group('4. Armor, Barriers, Stacked Armor & Battle Armor (pp. 185–189)', () {
