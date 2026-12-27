@@ -95,21 +95,26 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     if (persons.length < 2) return;
     setState(() {
       // These belong to the character and move along to the other side.
-      (attackerIndex, defenderIndex) = (defenderIndex, attackerIndex);
-      (_attackerWeapon, _defenderWeapon) = (_defenderWeapon, _attackerWeapon);
-      (_attackerMove, _defenderMove) = (_defenderMove, _attackerMove);
-      (_attackerSurprised, _defenderSurprised) = (
-        _defenderSurprised,
-        _attackerSurprised,
+      final attacker = (
+        index: attackerIndex,
+        weapon: _attackerWeapon,
+        move: _attackerMove,
+        surprised: _attackerSurprised,
+        offhand: _attackerOffhand,
+        customMod: _attackerCustomMod,
       );
-      (_attackerOffhand, _defenderOffhand) = (
-        _defenderOffhand,
-        _attackerOffhand,
-      );
-      (_attackerCustomMod, _defenderCustomMod) = (
-        _defenderCustomMod,
-        _attackerCustomMod,
-      );
+      attackerIndex = defenderIndex;
+      _attackerWeapon = _defenderWeapon;
+      _attackerMove = _defenderMove;
+      _attackerSurprised = _defenderSurprised;
+      _attackerOffhand = _defenderOffhand;
+      _attackerCustomMod = _defenderCustomMod;
+      defenderIndex = attacker.index;
+      _defenderWeapon = attacker.weapon;
+      _defenderMove = attacker.move;
+      _defenderSurprised = attacker.surprised;
+      _defenderOffhand = attacker.offhand;
+      _defenderCustomMod = attacker.customMod;
 
       // These describe the previous attack, so the new one starts clean.
       _attackType = 'Standard';
