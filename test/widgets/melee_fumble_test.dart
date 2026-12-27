@@ -165,4 +165,42 @@ void main() {
     expect(find.text('Attacker Hits!'), findsOneWidget);
     expect(find.text('Negate attack'), findsNothing);
   });
+
+  testWidgets('Swap sides turns the defender into the attacker (#2)', (
+    tester,
+  ) async {
+    await rollExchange(tester, attackerRoll: 4, defenderRoll: 7);
+    expect(find.text('Return Strike'), findsNothing);
+
+    // The attacker's switches come first; the nearest Row holds one switch.
+    final attackerOffhand = find.descendant(
+      of: find
+          .ancestor(
+            of: find.text('Off-hand').first,
+            matching: find.byType(Row),
+          )
+          .first,
+      matching: find.byType(Switch),
+    );
+    await tester.ensureVisible(attackerOffhand);
+
+    // The attacker fights off-hand: 5 - 1 = 4.
+    await tester.tap(attackerOffhand);
+    await tester.pumpAndSettle();
+    expect(find.text('TN 8 | Net +4'), findsNWidgets(2));
+
+    await tester.tap(find.text('Swap sides'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Melee Combat: Bravo vs Alpha'), findsOneWidget);
+    // Bravo attacks with +5. Alpha keeps the off-hand and defends: 5 - 1 - 1.
+    expect(find.text('TN 8 | Net +5'), findsOneWidget);
+    expect(find.text('TN 8 | Net +3'), findsOneWidget);
+    // The previous rolls and the defender's choice are gone.
+    expect(find.text('Negate attack'), findsNothing);
+    expect(
+      find.textContaining('Select a 2D6 roll for both Attacker and Defender'),
+      findsOneWidget,
+    );
+  });
 }
