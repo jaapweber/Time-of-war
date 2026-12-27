@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../models/armor.dart';
+import '../models/condition.dart';
 import '../models/person.dart';
 import '../models/skills.dart';
 import '../data/archetypes.dart';
@@ -618,6 +619,14 @@ void addEquipment(int personIndex, EquipmentItem item) {
     List<Person> newState = [...state];
     newState[personIndex].condition.stunned =
         !newState[personIndex].condition.stunned;
+    state = newState;
+    _save();
+  }
+
+  void setEncumbrance(int personIndex, Encumberance level) {
+    if (personIndex < 0 || personIndex >= state.length) return;
+    final newState = [...state];
+    newState[personIndex].condition.encumberance = level;
     state = newState;
     _save();
   }

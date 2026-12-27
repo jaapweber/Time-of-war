@@ -5,6 +5,7 @@ import '../models/person.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
 import '../widgets/combatDataWidget.dart';
+import '../widgets/encumbrance_dropdown.dart';
 import '../widgets/myCard.dart';
 import 'home_screen.dart';
 
@@ -237,6 +238,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
         _buildRollCard(
           title: 'Attacker Roll (2D6)',
           eval: attEval,
+          encumbranceModifier: CombatCalculator.encumbranceModifier(attacker),
           selectedRoll: _attackerRoll,
           onRoll: (r) => setState(() => _attackerRoll = r),
           keyPrefix: 'melee_att_roll',
@@ -283,6 +285,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
             : _buildRollCard(
                 title: 'Defender Roll (2D6)',
                 eval: defEval,
+                encumbranceModifier: CombatCalculator.encumbranceModifier(defender),
                 selectedRoll: _defenderRoll,
                 onRoll: (r) => setState(() => _defenderRoll = r),
                 keyPrefix: 'melee_def_roll',
@@ -508,6 +511,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                   },
                 ),
               ),
+              EncumbranceDropdown(personIndex: attackerIndex),
               _stepperBox(
                 label: 'GM Mod',
                 value: _attackerCustomMod,
@@ -645,6 +649,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                   },
                 ),
               ),
+              EncumbranceDropdown(personIndex: defenderIndex),
               _stepperBox(
                 label: 'GM Mod',
                 value: _defenderCustomMod,
@@ -776,6 +781,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
   Widget _buildRollCard({
     required String title,
     required MeleeSideEvaluation eval,
+    required int encumbranceModifier,
     required int? selectedRoll,
     required ValueChanged<int> onRoll,
     required String keyPrefix,
@@ -804,6 +810,10 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 ),
               ),
             ],
+          ),
+          Text(
+            'Encumbrance mod: $encumbranceModifier',
+            style: const TextStyle(fontSize: 12, color: Colors.black87),
           ),
           const SizedBox(height: 6),
           Wrap(

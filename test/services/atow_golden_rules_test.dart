@@ -29,6 +29,7 @@ Person _person({
   int edg = 3,
   int fatigue = 0,
   bool stunned = false,
+  Encumberance encumberance = Encumberance.normal,
   HandedNess handedNess = HandedNess.right,
   List<Skill> skills = const [],
   List<Weapon> weapons = const [],
@@ -70,6 +71,7 @@ Person _person({
       hitPoints: bod * 2,
       fatigue: fatigue,
       stunned: stunned,
+      encumberance: encumberance,
     ),
   );
 }
@@ -438,6 +440,7 @@ void main() {
       final satosh = _person(
         id: 'satosh',
         name: 'Satosh',
+        encumberance: Encumberance.encumbered,
         skills: [
           _skill(
             name: 'Martial Arts',
@@ -501,11 +504,86 @@ void main() {
         isGrappleAttempt: false,
         isGrappler: false,
         isGrappled: false,
-        customModifier: -1, // Encumbered
+        customModifier: 0,
         naturalRoll: 9,
       );
       expect(satoshEval.totalModifier, 2);
       expect(satoshEval.mos, 3);
+    });
+
+    test('Encumbrance modifies ranged and melee attack rolls (p. 178)', () {
+      const expected = {
+        Encumberance.normal: 0,
+        Encumberance.encumbered: -1,
+        Encumberance.veryEncumbered: -2,
+        Encumberance.overloaded: -3,
+      };
+      final pistol = _weapon(
+        name: 'Pistol',
+        skill: 'Small Arms',
+        ap: 3,
+        damageType: 'B',
+        damage: 4,
+        rangeShort: 10,
+      );
+
+      int rangedTotal(Encumberance level) {
+        return CombatCalculator.calculateRangedToHitModifiers(
+          attacker: _person(weapons: [pistol], encumberance: level),
+          selectedWeaponIndex: 0,
+          range: 5,
+          moveAttacker: 'Stand',
+          defenderCover: 'none',
+          lineOfFire: false,
+          aimed: false,
+          hitLocation: 'Location',
+          offhand: false,
+          vsMelee: false,
+          secondTarget: false,
+          friendlyInMelee: false,
+          fromBehind: false,
+          fireMode: 'Single',
+          shotsPerMeter: 0,
+          defenderTN: 0,
+          skillModifiers: 0,
+          carefulAim: 0,
+        ).totalModifier;
+      }
+
+      int meleeTotal(Encumberance own, Encumberance other) {
+        return CombatCalculator.evaluateMeleeSide(
+          actor: _person(encumberance: own),
+          opponent: _person(id: 'p2', encumberance: other),
+          selectedWeaponName: 'Unarmed',
+          actorMove: 'Stand',
+          opponentMove: 'Stand',
+          opponentSize: 'Medium',
+          opponentDistanceMoved: 0,
+          isDefending: false,
+          actorStunned: false,
+          actorSurprised: false,
+          opponentStunned: false,
+          opponentSurprised: false,
+          offhand: false,
+          fromBehind: false,
+          friendlyInMelee: false,
+          aimed: false,
+          hitLocation: 'Location',
+          isGrappleAttempt: false,
+          isGrappler: false,
+          isGrappled: false,
+          customModifier: 0,
+        ).totalModifier;
+      }
+
+      final rangedBase = rangedTotal(Encumberance.normal);
+      final meleeBase = meleeTotal(Encumberance.normal, Encumberance.normal);
+      for (final MapEntry(key: level, value: modifier) in expected.entries) {
+        expect(rangedTotal(level) - rangedBase, modifier);
+        expect(meleeTotal(level, Encumberance.normal) - meleeBase, modifier);
+        // The opponent's encumbrance only affects the opponent's own roll.
+        expect(meleeTotal(Encumberance.normal, level), meleeBase);
+      }
     });
 
     test('Tiered melee skills switch from Basic (TN 7) to Advanced (TN 8) at level 4', () {
