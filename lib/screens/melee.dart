@@ -94,16 +94,38 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
   void _swapCombatants(List<Person> persons) {
     if (persons.length < 2) return;
     setState(() {
-      final oldAtt = attackerIndex;
+      // These belong to the character and move along to the other side.
+      final attacker = (
+        index: attackerIndex,
+        weapon: _attackerWeapon,
+        move: _attackerMove,
+        surprised: _attackerSurprised,
+        offhand: _attackerOffhand,
+        customMod: _attackerCustomMod,
+      );
       attackerIndex = defenderIndex;
-      defenderIndex = oldAtt;
-      final oldAttWep = _attackerWeapon;
       _attackerWeapon = _defenderWeapon;
-      _defenderWeapon = oldAttWep;
-      _attackerRoll = null;
-      _defenderRoll = null;
+      _attackerMove = _defenderMove;
+      _attackerSurprised = _defenderSurprised;
+      _attackerOffhand = _defenderOffhand;
+      _attackerCustomMod = _defenderCustomMod;
+      defenderIndex = attacker.index;
+      _defenderWeapon = attacker.weapon;
+      _defenderMove = attacker.move;
+      _defenderSurprised = attacker.surprised;
+      _defenderOffhand = attacker.offhand;
+      _defenderCustomMod = attacker.customMod;
+
+      // These describe the previous attack, so the new one starts clean.
+      _attackType = 'Standard';
+      _fromBehind = false;
+      _friendlyInMelee = false;
       _aimed = false;
       _hitLocation = 'Location';
+      _defenderImmobile = false;
+      _attackerRoll = null;
+      _defenderRoll = null;
+      _defenderChoice = null;
     });
   }
 
@@ -336,7 +358,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
               ),
               onPressed: () => _swapCombatants(persons),
               icon: const Icon(Icons.swap_horiz),
-              label: const Text('Return Strike'),
+              label: const Text('Swap sides'),
             ),
           ),
         ],
