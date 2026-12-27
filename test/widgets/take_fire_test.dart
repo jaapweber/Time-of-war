@@ -109,7 +109,7 @@ void main() {
       expect(find.textContaining('Modified Outgoing Damage: 4B/5'), findsOneWidget);
 
       await tap(find.text('Select Hit Location'));
-      await tap(find.text('6–8: Chest (-2)').last);
+      await tap(find.text('6 / 8: Chest [1–4] (-2)').last);
       await tap(find.text('Apply hit'));
 
       final bravo = container.read(personsNotifierProvider)[1];

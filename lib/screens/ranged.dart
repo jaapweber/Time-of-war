@@ -12,6 +12,7 @@ import '../models/weapon.dart';
 import '../provider/environment_provider.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
+import '../services/hit_locations.dart';
 import '../utils/MoSandEffect.dart';
 import '../utils/armorLocation.dart';
 import '../utils/modifiers.dart';
@@ -85,21 +86,6 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     'Evade',
     'Immobile',
     'Prone',
-  ];
-
-  static const _hitLocationOptions = [
-    {'value': 'Location', 'label': 'Select Hit Location'},
-    {'value': 'Head', 'label': '2: Head (-5)'},
-    {'value': 'Left arm', 'label': '3–4: Left Arm (-3)'},
-    {'value': 'Left hand', 'label': '5: Left Hand (-5)'},
-    {'value': 'Chest', 'label': '6–8: Chest (-2)'},
-    {'value': 'Abdomen', 'label': '9: Abdomen (-3)'},
-    {'value': 'Right arm', 'label': '10: Right Arm (-3)'},
-    {'value': 'Right hand', 'label': '11: Right Hand (-5)'},
-    {'value': 'Left leg', 'label': '12: Left Leg (-3)'},
-    {'value': 'Right leg', 'label': '12: Right Leg (-3)'},
-    {'value': 'Left foot', 'label': '12: Left Foot (-5)'},
-    {'value': 'Right foot', 'label': '12: Right Foot (-5)'},
   ];
 
   void _handleBackNavigation() {
@@ -1316,18 +1302,29 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                       );
                     });
                   },
-                  items: _hitLocationOptions.map((item) {
-                    return DropdownMenuItem<String>(
-                      value: item['value'],
-                      child: Text(
-                        item['label']!,
-                        style: const TextStyle(fontSize: 13.5),
+                  items: [
+                    for (final (value, label) in [
+                      ('Location', 'Select Hit Location'),
+                      for (final row in hitLocationTable)
+                        (row.location, row.label),
+                    ])
+                      DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(
+                          label,
+                          style: const TextStyle(fontSize: 13.5),
+                        ),
                       ),
-                    );
-                  }).toList(),
+                  ],
                 ),
               ),
             ],
+          ),
+          const Text(
+            '2D6, with [1D6] for torso and legs. From the left -1, from the '
+            'right +1 (also on the leg 1D6). From above: reroll legs once. '
+            'From below: reroll head once.',
+            style: TextStyle(fontSize: 12, color: Colors.black87),
           ),
           if (defender.battleArmor != null) ...[
             const SizedBox(height: 6),
