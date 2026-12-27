@@ -19,6 +19,7 @@ import '../widgets/addWeapon.dart';
 import '../widgets/battleArmorDiagram.dart';
 import '../widgets/combatDataWidget.dart';
 import '../widgets/cover_barrier_dialog.dart';
+import '../widgets/encumbrance_dropdown.dart';
 import '../widgets/enterDamage.dart';
 import '../widgets/myCard.dart';
 import '../widgets/takeFire.dart';
@@ -539,6 +540,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 max: canAim ? carefulMax : 0,
                 onChanged: (val) => setState(() => carefulaim = val),
               ),
+              EncumbranceDropdown(personIndex: attackerIndex!),
               _stepperBox(
                 label: 'GM Mod',
                 value: customModifier,
@@ -587,7 +589,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
           Padding(
             padding: const EdgeInsets.only(top: 6.0),
             child: Text(
-              'Fatigue mod: ${fatigueMod(attacker)} | Injury L/R: ${leftMod(attacker)}/${rightMod(attacker)}',
+              'Fatigue mod: ${fatigueMod(attacker)} | Encumbrance mod: ${CombatCalculator.encumbranceModifier(attacker)} | Injury L/R: ${leftMod(attacker)}/${rightMod(attacker)}',
               style: const TextStyle(fontSize: 12, color: Colors.black87),
             ),
           ),
