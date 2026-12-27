@@ -281,7 +281,7 @@ void main() {
 
       // Select Chest hit location on Defender and apply hit through Barrier + Flak Vest
       await _tapVisible(tester, find.text('Select Hit Location'));
-      await tester.tap(find.text('6–8: Chest (-2)').last);
+      await tester.tap(find.text('6 / 8: Chest [1–4] (-2)').last);
       await tester.pumpAndSettle();
 
       await _tapVisible(tester, find.text('Apply hit'));
