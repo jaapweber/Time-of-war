@@ -9,6 +9,7 @@ import 'package:timeofwar/models/attributes.dart';
 import 'package:timeofwar/models/condition.dart';
 import 'package:timeofwar/models/movement.dart';
 import 'package:timeofwar/models/person.dart';
+import 'package:timeofwar/models/skills.dart';
 import 'package:timeofwar/provider/persons_provider.dart';
 import 'package:timeofwar/screens/melee.dart';
 import 'package:timeofwar/screens/ranged.dart';
@@ -25,7 +26,17 @@ Person _fighter(String name) => Person(
     for (final stat in ['STR', 'BOD', 'DEX', 'RFL', 'INT', 'WIL', 'CHA', 'EDG'])
       Stat(stat, 5),
   ],
-  skills: [],
+  skills: [
+    Skill(
+      skillName: 'Martial Arts',
+      tier: 'Advanced',
+      skillLevel: 5,
+      complexity: 'SA',
+      link1: 'RFL',
+      link2: 'DEX',
+      targetNumber: 8,
+    ),
+  ],
   weapons: [],
   armor: [],
   movement: Movement(
@@ -86,12 +97,17 @@ void main() {
     final dropdowns = find.byType(EncumbranceDropdown);
     expect(dropdowns, findsNWidgets(2));
     expect(find.text('Encumbrance mod: 0'), findsNWidgets(2));
+    expect(find.text('TN 8 | Net +5'), findsOneWidget);
+    expect(find.text('TN 8 | Net +4'), findsOneWidget);
 
     await choose(tester, dropdowns.first, 'Encumbered (-1)');
     await choose(tester, dropdowns.last, 'Overloaded (-3)');
 
     expect(find.text('Encumbrance mod: -1'), findsOneWidget);
     expect(find.text('Encumbrance mod: -3'), findsOneWidget);
+    // Attacker 5 - 1 = 4; defender 5 - 1 (defending) - 3 = 1.
+    expect(find.text('TN 8 | Net +4'), findsOneWidget);
+    expect(find.text('TN 8 | Net +1'), findsOneWidget);
     final persons = container.read(personsNotifierProvider);
     expect(persons[0].condition.encumberance, Encumberance.encumbered);
     expect(persons[1].condition.encumberance, Encumberance.overloaded);
