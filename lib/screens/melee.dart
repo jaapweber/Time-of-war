@@ -1055,7 +1055,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                     label: Text(label),
                     selected: defenderNegates == negate,
                     selectedColor: Colors.amber,
-                    onSelected: (_) => onDefenderChoice?.call(negate),
+                    onSelected: (_) => onDefenderChoice(negate),
                   ),
               ],
             ),
