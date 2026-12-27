@@ -1,6 +1,6 @@
 # Specificatie: Character Creation, Life Modules & Progression
-**Bron:** *BattleTech RPG: A Time of War* — Character Creation (`[CHECK PDF: Character Creation Chapter]`)  
-**Status:** Basisstructuur en app-datamodel vastgelegd. Exacte XP-kosten en Life Module-tabellen zijn gemarkeerd met `[CHECK PDF]` ter verificatie tegen het volledige regelboek.
+**Bron:** *BattleTech RPG: A Time of War* — Character Creation (`pp. 48–103`)  
+**Status:** Nagekeken in het regelboek. De inhoud van de afzonderlijke Life Modules (`pp. 53–84`) is niet overgenomen.
 
 ---
 
@@ -15,22 +15,44 @@ Een karakter (`Person`) bestaat minimaal uit:
 
 ---
 
-## 2. Character Creation Flow `[CHECK PDF: Character Creation]`
-*A Time of War* gebruikt primair een **XP-gebaseerd Life Modules-systeem** (met een Point-Buy alternatief):
-1. **Startbudget:** Standaard **5.000 XP** (voor een beginnend karakter) `[CHECK PDF]`.
-2. **Life Modules (Stadia 0 t/m 4):**
-   * *Stage 0: Affiliation* (bijv. Federated Suns, Draconis Combine, Clan, Periphery, Mercenary).
-   * *Stage 1: Early Childhood*
-   * *Stage 2: Late Childhood*
-   * *Stage 3: Higher Education / Basic Training*
-   * *Stage 4: Real Life / Tour of Duty* (kan meerdere keren worden gekozen).
-3. **XP-toewijzing & Minimum/Maximum grenzen:**
-   * Attributes, Skills en Traits krijgen XP uit gekozen Life Modules; overgebleven XP wordt vrij besteed.
-   * **Attribute-limieten:** Standaard menselijk minimum `1`, maximum `8` tijdens creatie (hoger via bepaalde Traits/Clan phenotypes) `[CHECK PDF]`.
-   * **XP-kosten per punt:**
-     * Attributes: `100 XP` per punt `[CHECK PDF]`.
-     * Traits: `100 XP` per Trait Point (negatieve traits geven XP terug) `[CHECK PDF]`.
-     * Skills: progressieve tabel op basis van Skill Level (`0` t/m `10`) `[CHECK PDF]`.
+## 2. Character Creation Flow (`pp. 49–53`, `pp. 85–90`)
+*A Time of War* gebruikt XP voor alles, via Life Modules of met een Points-Only systeem (`p. 49`):
+1. **Startbudget (`p. 49`):** `5.000 XP`, voor een karakter van 21 jaar (Clan-warriors 18). De GM kan `100 XP` per jaar verschil geven of aftrekken.
+2. **Life Modules (`pp. 52–53`):**
+   * *Stage 0: Affiliation* — verplicht. Hierbij hoort een vast pakket van `850 XP`: `100 XP` in elk Attribute, `20 XP` in een taal van de affiliation, `20 XP` in English en `10 XP` in Perception.
+   * *Stage 1: Early Childhood* — verplicht, precies één.
+   * *Stage 2: Late Childhood* — maximaal één; nodig voor Stage 3 en 4.
+   * *Stage 3: Higher Education* — optioneel; dezelfde module niet twee keer.
+   * *Stage 4: Real Life* — optioneel.
+3. **XP-kosten, totaal per level of score (`p. 85`):**
+
+| Level / Score | Attribute / Trait | Skill | Skill, Fast Learner | Skill, Slow Learner |
+| :---: | :---: | :---: | :---: | :---: |
+| 0 | - | 20 | 18 | 22 |
+| 1 | 100 | 30 | 27 | 33 |
+| 2 | 200 | 50 | 45 | 55 |
+| 3 | 300 | 80 | 72 | 88 |
+| 4 | 400 | 120 | 108 | 132 |
+| 5 | 500 | 170 | 153 | 187 |
+| 6 | 600 | 230 | 207 | 253 |
+| 7 | 700 | 300 | 270 | 330 |
+| 8 | 800 | 380 | 342 | 418 |
+| 9 | 900 | 470 | 423 | 517 |
+| 10 | 1.000 | 570 | 513 | 627 |
+| 11+ | score × 100 | - | - | - |
+
+   * **Specialisatie:** `20 XP` (`p. 85`).
+   * **Negatieve Traits:** leveren `100 XP` per Trait Point op. Bijkopen mag tot 10% van het startbudget (`p. 88`).
+4. **Grenzen:** Attributes minimaal `1`, Skills `0–10` (`p. 85`). Maximum per phenotype (`pp. 121–122`); de modifier komt bovenop de gekochte score:
+
+| Phenotype | STR | BOD | DEX | RFL | INT | WIL | CHA | EDG |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Normal Human | 8 | 8 | 8 | 8 | 8 | 8 | 9 | 9 |
+| Aerospace | -1 (7) | -1 (7) | +2 (9) | +2 (9) | 9 | 8 | 8 | 8 |
+| Elemental | +2 (9) | +1 (9) | -1 (7) | 8 | 8 | 9 | 8 | 8 |
+| MechWarrior | 8 | 8 | +1 (9) | +1 (9) | 8 | 8 | 9 | 8 |
+
+   * De Trait *Exceptional Attribute* verhoogt een maximum met `1`.
 
 ---
 
@@ -39,8 +61,8 @@ Wanneer een karakter wordt aangemaakt of aangepast (`CharSheetEdit` / `PersonsNo
 * **Max Standard Damage (HP):** `BOD × 2` (`p. 179`, `p. 184`).
 * **Max Fatigue:** `WIL × 2` (`p. 179`).
 * **Movement Rates (`p. 168`, `p. 183`):**
-  * Walking MP: `STR + RFL` (minimaal 0 na Injury Modifiers) `[CHECK PDF: p. 168]`.
-  * Running MP: `10 + STR + RFL` (aangepast door Injury Modifiers) `[CHECK PDF: p. 168, p. 183]`.
+  * Walking MP: `STR + RFL` (minimaal 0 na Injury Modifiers, `p. 168`).
+  * Running MP: `10 + STR + RFL + level in Running` (`p. 168`), aangepast door Injury Modifiers (`p. 183`).
   * Sprinting MP: `2 × Running MP` (`p. 183`).
   * Crawling MP: `ceil(Walking MP ÷ 4)` (`p. 183`).
 * **Thrown Weapon Ranges (`lib/data/weapons.dart`):**

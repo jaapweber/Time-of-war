@@ -101,7 +101,7 @@
 ## 5. Barriers & Stacked Armor (`pp. 187–189`)
 * **Barriers:** Gebruiken BAR + Integrity Points (`p. 187`).
   * `BAR 0` barriers worden direct vernietigd bij elke schadetoebrengende treffer (`p. 188`).
-  * Integrity-verlies = `BD_after_BAR ÷ BAR` (zie *Nick vs. Cherry Tree* p. 188: `8 ÷ 4 = 2` integrity damage).
+  * Integrity-verlies = `BD_after_BAR ÷ BAR` (zie *Nick vs. Cherry Tree* p. 188: `8 ÷ 4 = 2` integrity damage). Normaal afronden, geen minimum van 1 (`pp. 186–187`).
 * **Stacked Armor (`pp. 188–189`):**
   * Los lagen altijd op **van buiten naar binnen** (eerst Barrier, dan buitenste Personal Armor, dan binnenste laag).
   * Elke laag met `BAR > current AP` verlaagt zowel `AP` als `BD` met `(BAR - AP)` voordat de schade doorgaat naar de volgende laag.

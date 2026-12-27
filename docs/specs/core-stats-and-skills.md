@@ -1,14 +1,14 @@
 # Specificatie: Core Attributes, Skills, Equipment & Consumables
 **Bron:** *BattleTech RPG: A Time of War* (Core Rulebook)  
-**Status:** Levend document — regels buiten de geüploade Combat-PDF (`pp. 171–189`) zijn gemarkeerd met `[CHECK PDF]` ter verificatie.
+**Status:** Levend document, nagekeken in het regelboek. Keuzes die het boek niet beschrijft, zijn gemarkeerd als *Afspraak app*.
 
 ---
 
-## 1. Attributes & Link Modifiers `[CHECK PDF: Character Creation / Basic Gameplay]`
+## 1. Attributes & Link Modifiers (`p. 41`)
 Karakters hebben 8 kern-attributes: `STR`, `BOD`, `RFL`, `DEX`, `INT`, `WIL`, `CHA`, `EDG`.
 
 ### Attribute Link Modifier Tabel
-Gebruikt bij getrainde Skill Checks (geïmplementeerd in `CombatCalculator.attributeModifier`):
+Gebruikt bij getrainde Skill Checks. Untrained checks gebruiken de attribute-score zelf (`p. 38`).
 | Attribute Score | Link Modifier |
 | :--- | :---: |
 | 0 | `-4` |
@@ -16,7 +16,8 @@ Gebruikt bij getrainde Skill Checks (geïmplementeerd in `CombatCalculator.attri
 | 2–3 | `-1` |
 | 4–6 | `0` |
 | 7–9 | `+1` |
-| 10+ | `+2` |
+| 10 | `+2` |
+| 11+ | `floor(score ÷ 3)`, maximaal `+5` |
 
 ### Afgeleide Waarden (p. 179, p. 183–184)
 * **Standard Damage Capacity:** `2 × BOD` (meer dan `2 × BOD` Standard damage = dood, p. 184).
@@ -25,8 +26,8 @@ Gebruikt bij getrainde Skill Checks (geïmplementeerd in `CombatCalculator.attri
 
 ---
 
-## 2. Skills & Action Checks `[CHECK PDF: Basic Gameplay / Skills]`
-Elke Action Check gebruikt `2D6 + Modifiers ≥ Target Number (TN)`. Een natuurlijke `2` op `2D6` is altijd een **Fumble**.
+## 2. Skills & Action Checks (`pp. 38–41`, `pp. 140–142`)
+Elke Action Check gebruikt `2D6 + Modifiers ≥ Target Number (TN)`. Een natuurlijke `2` op `2D6` is altijd een **Fumble** en faalt automatisch (`p. 41`).
 
 ### Skill Complexiteit & Target Numbers
 | Code | Type | Getrainde TN | Untrained TN | Untrained Formule |
@@ -36,10 +37,20 @@ Elke Action Check gebruikt `2D6 + Modifiers ≥ Target Number (TN)`. Een natuurl
 | `SA` | Simple Advanced | `8` | `18` | `Attr(link1) + Attr(link2) - 4` |
 | `CA` | Complex Advanced | `9` | `18` | `Attr(link1) + Attr(link2) - 5` |
 
-### Tiered Skills `[CHECK PDF: Skills]`
-* Sommige skills (o.a. `Martial Arts`, `Melee Weapons`, `Computers`, `Art`) hebben twee tiers (`lib/data/skills.dart`):
+### Tiered Skills (`pp. 141–142`)
+* Zes skills hebben twee tiers (`lib/data/skills.dart`):
   * **Basic** (level `0`–`3`): Basic TN en één link-attribute (`Martial Arts`: `SB`, TN `7`, `RFL`).
   * **Advanced** (level `4+`): Advanced TN en twee link-attributes (`Martial Arts`: `SA`, TN `8`, `RFL + DEX`).
+
+| Skill | Basic (level 0–3) | Advanced (level 4+) |
+| :--- | :--- | :--- |
+| Art | DEX, 8 / CB | DEX + INT, 9 / CA |
+| Computers | INT, 8 / CB | DEX + INT, 9 / CA |
+| Interest | INT, 8 / CB | INT + WIL, 9 / CA |
+| Martial Arts | RFL, 7 / SB | RFL + DEX, 8 / SA |
+| Melee Weapons | DEX, 7 / SB | RFL + DEX, 8 / SA |
+| Prestidigitation | DEX, 7 / SB | RFL + DEX, 8 / SA |
+
 * Het voorbeeld *Ivan vs. Satosh* (p. 177) bevestigt TN `8` voor `Martial Arts` op level `6`.
 
 ### Specialisations

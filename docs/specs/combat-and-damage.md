@@ -20,13 +20,18 @@ Elke aanval op een doelwit op `≥ 1 meter` afstand (niet in melee) is een range
 * **Blind Fire (`p. 173`, `p. 178`):** `-4` (vervangt Full Cover, telt *niet* dubbel op). Geen Aimed Shot en geen Careful Aim toegestaan.
 * **Indirect Fire (`p. 174`, `p. 178`):** `-4` zonder spotter, `-2` met spotter (`+2` bonus). Gemiste schoten scatteren `MoF` meters in een willekeurige richting (`1D6`).
 
+### Attacker & Target Conditions (`p. 178`, `p. 184`)
+* **Friendly Character in Melee with Target:** `-2` bij ranged (in melee `+2`).
+* **Target Stunned / Surprised:** `+2`.
+* **Attacker Stunned:** mag niet aanvallen tot de Stun is afgeschud met een Simple Action (`p. 184`). De `-6` voor Stunned / Surprised geldt alleen in melee.
+
 ### Special Ranged Effects (`pp. 172–175`, `pp. 179–180`)
 * **Careful Aim (`p. 172`, `p. 178`):** `+1` per Careful Aim-actie (max `+3`; `+4` met *Patient*, `+2` met *Impatient*).
 * **Burst Fire (`B`, `p. 173`, `p. 179`):** Past weapon `Recoil` toe. Schade = `Weapon BD + MoS` (maximaal aantal afgevuurde schoten, begrensd door `Burst` rating). Geen Aimed Shot.
-* **Controlled Burst (`p. 173`):** 2–3 schoten; Aimed Shot wél toegestaan met `-1` extra modifier.
+* **Controlled Burst (`p. 173`):** burst van 2–3 schoten. `Recoil` telt gewoon mee. Een Aimed Shot is toegestaan en kost dan `-1` extra; zonder Aimed Shot geldt die `-1` niet.
 * **Suppression Fire (`p. 174–175`):** Verbruikt `2 × Burst rating` schoten. Modifier = `-6 + shotsPerMeter (1–5) + Recoil`. Schade gebruikt standaard MoS-regel (`floor(MoS × 0.25)`).
-* **Area-Effect / Blast (`A`, `p. 172`, `p. 179`):** `+2` attack modifier. Effectieve MoS voor schade is altijd `0`. AP en BD dalen met `-1` per meter afstand vanaf impactpunt.
-* **Splash (`S`, `p. 175`, `p. 179`):** `+2` attack modifier. Zonder Hit Locations: `+1 AP` (max 10). Met Hit Locations: zoekt zwakste aangrenzende locatie. *Geen `+1 AP` tegen Battle Armor (`p. 186`).*
+* **Area-Effect / Blast (`A`, `p. 172`, `p. 179`):** `+2` attack modifier. Splash en Area-Effect zijn samen één modifier (`p. 178`): `AS` geeft één keer `+2`. Effectieve MoS voor schade is altijd `0`. AP en BD dalen met `-1` per meter afstand vanaf impactpunt.
+* **Splash (`S`, `p. 175`, `p. 179`):** `+2` attack modifier. Zonder Hit Locations: `+1 AP` (max 10). Met Hit Locations: `-1 AP` (min 0, `p. 190`) en zoekt zwakste aangrenzende locatie. *Geen `+1 AP` tegen Battle Armor (`p. 186`).*
 * **Standard Ranged MoS Damage (`p. 179`, `p. 182`):** `Weapon BD + floor(MoS × 0.25)` (naar **beneden** afronden).
 
 ---
@@ -76,6 +81,8 @@ Beide partijen passen modifiers toe alsof zij zelf de aanvaller zijn:
 * Initiëren: `-1` op aanval, doet **geen schade** en geeft **geen Stun**.
 * Attacker slaagt & Defender faalt → Defender is *grappled*.
 * Attacker faalt & Defender slaagt → Grapple wordt omgedraaid (Attacker is *grappled*).
+* **Maintain (`p. 176`):** elke beurt een Simple Action in plaats van een melee-aanval. Opposed STR Attribute Check, met beider Martial Arts-level, Injury modifier en de grapple-modifiers. De grapple breekt als de grappler faalt of de grappled een hogere MoS heeft.
+* **Break (`p. 176`):** Simple Action voor de grappled; bij meer grapplers een check tegen elke grappler.
 * Tijdens grapple: Grappler krijgt `+2`, Grappled krijgt `+1` op melee-acties tegen elkaar.
 
 ---
@@ -86,10 +93,24 @@ Beide partijen passen modifiers toe alsof zij zelf de aanvaller zijn:
 * **Base Injury Modifier (`p. 182–183`):** `-1` per `25%` (of deel daarvan) van Standard damage capacity. Verlaagt ook Walking/Running MP. *(Met Hit Locations: niet op gewone acties, wél op Consciousness/Knockdown/Healing.)*
 * **Fatigue Modifier (`p. 183`):** `-(Fatigue - WIL)` zodra `Fatigue > WIL`. Geen effect op MP.
 * **Consciousness Check (`p. 184`):** Single Attribute Check (`TN 12`) met modifier `WIL + BOD + Injury Mod + Fatigue Mod`.
-* **Bleeding (`p. 181`, `p. 184`):** Bij Standard damage `> ceil(BOD ÷ 2)` een ongemodificeerde BOD-check. Bij falen: `1` Standard damage (+1 Fatigue) per End Phase tot gestopt met MedTech.
+* **Bleeding (`p. 181`, `p. 184`):** Bij Standard damage `> ceil(BOD ÷ 2)` een ongemodificeerde BOD-check. Bij falen: `1` Standard damage (+1 Fatigue) en een Consciousness Check per End Phase, zonder Stun, tot gestopt met MedTech.
+* **Continuous Damage (`pp. 180–181`):** verwerkt in de End Phase met MoS `0`. Elke beurt met Standard damage geeft `1` Fatigue; nooit Stun.
+
+| Bron | Schade per End Phase | Einde | Armor |
+| :--- | :--- | :--- | :--- |
+| Bleeding | 1 Standard | MedTech | Geen effect |
+| Verdrinken / stikken | 2 Fatigue | Ademlucht | Geen effect |
+| Vacuüm | 5 Standard | Gesloten druk-pak zonder BAR 0 | Alleen zo'n pak |
+| Gewoon vuur | 3E/2C | Gedoofd | Werkt en slijt |
+| Inferno (incendiary gel) | Halve BD, zelfde AP, minimaal 5E/4C | Gedoofd | Werkt en slijt |
+| Ander wapen met `C` | Halve BD, daarna elke End Phase opnieuw de helft (ceil), zelfde AP | Na de beurt met BD 1 | Werkt en slijt |
+| Gif | Halve Strength | Na Duration beurten | Geen effect |
+| Atmosferische gifstoffen | AP/BD van de stof (type `S`) | Buiten bereik | Alleen filter met BAR hoger dan AP |
+
+* De treffer zelf doet bij wapens eerst de volle schade.
 * **Falling (`p. 181–182`):** `≤ 5m`: geen schade (wel Stun bij ongecontroleerde val). `> 5m`: `AP = round(0.1 × m)` (max `10M`), `BD = ceil(0.2 × m)`. Zachte ondergrond: halveer AP en BD (ceil).
 * **Traits (`p. 184`):**
   * *Glass Jaw:* Physical `× 1.5` (ceil), Fatigue `× 2`.
   * *Toughness:* Physical `× 0.75` (ceil), Fatigue `× 0.5` (ceil).
-  * *Pain Resistance:* `+1` op Injury-modifiers; negeert Stun zolang damage `< BOD`.
+  * *Pain Resistance:* `+1` op Injury-modifiers; negeert Stun zolang damage `< BOD` (`p. 121`, `p. 184`; niet bij gelijk). Standard en Fatigue tellen daarbij samen, zo lezen we `p. 121`; `p. 184` is minder duidelijk.
 * **End Phase Fatigue Recovery (`p. 189`):** Complex Action (max Walk) herstelt `BOD` punten Fatigue. Bewusteloze karakters herstellen ook `BOD` Fatigue per End Phase.
