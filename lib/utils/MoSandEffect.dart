@@ -12,6 +12,7 @@ Damage modifyDamageForMoSandEffect(Damage Inputdamage, int distance) {
     Inputdamage.MoS,
     Inputdamage.fireMode,
     Inputdamage.shotsFired,
+    incendiary: Inputdamage.incendiary,
   );
 
   final int myDamage = Inputdamage.damage;

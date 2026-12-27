@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:timeofwar/data/armor.dart';
 import 'package:timeofwar/models/armor.dart';
 import 'package:timeofwar/models/attributes.dart';
 import 'package:timeofwar/models/condition.dart';
@@ -1123,6 +1124,152 @@ void main() {
       final res = CombatCalculator.resolveArmorLayers([phalanxChest], ppcShot);
       expect(res.steps.first.tacticalDamage, 2);
       expect(res.updatedLayers.first.integrity, 8);
+    });
+
+    test('Peter vs Phalanx (pp. 186–187): 2 tactical damage, 1 damage to the wearer', () {
+      final phalanx = listOfBattleArmor
+          .firstWhere((suit) => suit.name == 'Phalanx')
+          .copy();
+      // 5E/14S with +1 damage for MoS 4.
+      final hit = Damage(5, 'E', 15, 'S', 50, 4, 'Single', 1);
+
+      final res = CombatCalculator.resolveArmorLayers([phalanx.armor.first], hit);
+      expect(res.steps.first.tacticalDamage, 2);
+      expect(res.finalDamage.damage, 1);
+    });
+
+    group('Battle Armor damage (pp. 186–187)', () {
+      Armor suit({
+        int bar = 4,
+        int integrity = 10,
+        bool exoskeleton = false,
+        bool extendedLifeSupport = false,
+        bool fireResistant = false,
+      }) {
+        return Armor(
+          name: 'Chest',
+          type: 'Battle Armor',
+          melee: bar,
+          ballistic: bar,
+          energy: bar,
+          explosive: bar,
+          integrity: integrity,
+          maxIntegrity: integrity,
+          exoskeleton: exoskeleton,
+          extendedLifeSupport: extendedLifeSupport,
+          fireResistant: fireResistant,
+        );
+      }
+
+      void expectHit(
+        Armor armor,
+        Damage damage, {
+        required int tactical,
+        required int wearer,
+      }) {
+        final res = CombatCalculator.resolveArmorLayers([armor], damage);
+        expect(res.steps.first.tacticalDamage, tactical);
+        expect(res.finalDamage.damage, wearer);
+      }
+
+      Damage hit(int ap, String type, int bd, {String effect = ' '}) =>
+          Damage(ap, type, bd, effect, 1, 0, 'Single', 1);
+
+      test('Subduing damage harms neither the suit nor the wearer', () {
+        expectHit(suit(), hit(4, 'M', 12, effect: 'D'), tactical: 0, wearer: 0);
+      });
+
+      test('Exoskeletons triple the damage to the wearer', () {
+        // 12 / 4 = 3 tactical damage.
+        expectHit(suit(), hit(4, 'M', 12), tactical: 3, wearer: 2);
+        expectHit(
+          suit(exoskeleton: true, extendedLifeSupport: true),
+          hit(4, 'M', 12),
+          tactical: 3,
+          wearer: 6,
+        );
+      });
+
+      test('Exoskeletons without extended life support lose 2 BAR', () {
+        // BAR 4 - 2 = 2: 6 / 2 = 3 tactical damage.
+        expectHit(
+          suit(exoskeleton: true),
+          hit(4, 'M', 6),
+          tactical: 3,
+          wearer: 6,
+        );
+      });
+
+      test('Fire-resistant armor has BAR 10 against Incendiary damage only', () {
+        final normal = hit(4, 'E', 14);
+        final burning = hit(4, 'E', 14)..incendiary = true;
+        // 14 / 4 = 3.5, rounded to 4.
+        expectHit(suit(fireResistant: true), normal, tactical: 4, wearer: 3);
+        expectHit(suit(), burning, tactical: 4, wearer: 3);
+        // 14 - (10 - 4) = 8; 8 / 10 = 0.8, rounded to 1.
+        expectHit(suit(fireResistant: true), burning, tactical: 1, wearer: 0);
+      });
+
+      test('BAR 0 is destroyed by any damage, without dividing by zero', () {
+        expectHit(
+          suit(bar: 0, integrity: 3),
+          hit(0, 'M', 1),
+          tactical: 3,
+          wearer: 2,
+        );
+        expectHit(
+          suit(bar: 0, integrity: 3),
+          hit(0, 'M', 0),
+          tactical: 0,
+          wearer: 0,
+        );
+      });
+
+      test('A destroyed location passes on Tactical Damage - 1', () {
+        // 35 / 7 = 5 tactical damage on a location with 3 points left.
+        expectHit(
+          suit(bar: 7, integrity: 3),
+          hit(7, 'B', 35),
+          tactical: 3,
+          wearer: 4,
+        );
+      });
+
+      test('Damage without a BAR column does not crash or harm the suit', () {
+        expectHit(suit(), hit(5, 'S', 5, effect: 'C'), tactical: 0, wearer: 0);
+      });
+    });
+
+    test('Every battle armor suit matches the BAR table (p. 187)', () {
+      const clan = {
+        1: '4/4/5/4', 2: '5/5/6/5', 3: '6/5/6/5', 4: '7/6/6/6',
+        5: '7/7/6/6', 6: '8/7/6/6', 7: '8/7/7/7', 8: '9/7/7/7',
+        9: '9/8/7/7', 10: '9/8/8/8', 11: '9/9/8/8', 12: '10/9/8/8',
+        13: '10/9/9/8', 14: '10/9/9/8', 15: '10/9/9/9', 16: '10/10/9/9',
+        17: '10/10/9/9', 18: '10/10/9/9',
+      };
+      const innerSphere = {
+        1: '4/4/5/4', 2: '4/5/6/5', 3: '5/5/6/5', 4: '6/6/6/5',
+        5: '7/7/6/6', 6: '8/7/6/6', 7: '8/7/6/6', 8: '9/7/7/7',
+        9: '9/8/7/7', 10: '9/8/8/7', 11: '9/8/8/8', 12: '9/9/8/8',
+        13: '10/9/8/8', 14: '10/9/9/8', 15: '10/9/9/9', 16: '10/10/9/9',
+        17: '10/10/9/9', 18: '10/10/9/9',
+      };
+
+      for (final suit in listOfBattleArmor) {
+        final table = suit.name!.contains('(Clan)') ? clan : innerSphere;
+        for (final piece in suit.armor) {
+          expect(
+            '${piece.melee}/${piece.ballistic}/${piece.energy}/${piece.explosive}',
+            table[piece.maxIntegrity],
+            reason: '${suit.name} with ${piece.maxIntegrity} armor points',
+          );
+        }
+      }
+      final afreet = listOfBattleArmor.firstWhere(
+        (suit) => suit.name == 'Afreet (Clan)',
+      );
+      expect(afreet.armor.first.maxIntegrity, 5);
     });
   });
 }

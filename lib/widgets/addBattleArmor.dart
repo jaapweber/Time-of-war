@@ -51,7 +51,7 @@ class _addBattleArmorState extends State<addBattleArmor> {
                     'BAR: ${armor.armor[0].melee}/${armor.armor[0].ballistic}/${armor.armor[0].energy}/${armor.armor[0].explosive} - Integrity: ${armor.armor[0].integrity}',
                   ),
                   onTap: () {
-                    widget.onAddArmor(armor);
+                    widget.onAddArmor(armor.copy());
 
                     Navigator.pop(context);
                   },

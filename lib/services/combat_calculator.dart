@@ -324,6 +324,7 @@ class CombatCalculator {
       input.MoS,
       input.fireMode,
       input.shotsFired,
+      incendiary: input.incendiary,
     );
   }
 

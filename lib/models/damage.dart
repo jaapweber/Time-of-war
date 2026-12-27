@@ -7,6 +7,7 @@ class Damage {
   int? MoS;
   String? fireMode;
   int? shotsFired;
+  bool incendiary;
   // support field
 
   Damage(
@@ -17,6 +18,7 @@ class Damage {
     this.range,
     this.MoS,
     this.fireMode,
-    this.shotsFired,
-  );
+    this.shotsFired, {
+    this.incendiary = false,
+  });
 }

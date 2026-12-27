@@ -343,6 +343,7 @@ class _enterMoSState extends State<enterMoS> {
       widget.inputDamage.MoS,
       widget.inputDamage.fireMode,
       widget.inputDamage.shotsFired,
+      incendiary: widget.inputDamage.incendiary,
     );
 
     return Padding(

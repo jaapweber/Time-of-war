@@ -33,6 +33,7 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
     inputDamage.MoS,
     inputDamage.fireMode,
     inputDamage.shotsFired,
+    incendiary: inputDamage.incendiary,
   );
 
   if (protection.type != 'Barrier') {
@@ -111,6 +112,7 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
     inputDamage.MoS,
     inputDamage.fireMode,
     inputDamage.shotsFired,
+    incendiary: inputDamage.incendiary,
   );
 
   int bar = 0;
@@ -161,6 +163,21 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
   return [protection, damage];
 }
 
+/// BAR of a battle armor location against [damage], including fire-resistant
+/// armor and exoskeletons without extended life support (p. 187).
+int battleArmorBar(Armor armor, Damage damage) {
+  int bar = switch (damage.damageType) {
+    'M' => armor.melee,
+    'B' => armor.ballistic,
+    'E' => armor.energy,
+    'X' => armor.explosive,
+    _ => 0,
+  };
+  if (armor.fireResistant && damage.incendiary) bar = 10;
+  if (armor.exoskeleton && !armor.extendedLifeSupport) bar = max(bar - 2, 0);
+  return bar;
+}
+
 List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
   // Armor should be the armor on the location that is hit e.g. BA Left Arm armor location
   Armor protection = Armor(
@@ -179,6 +196,9 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
     integrity: inputArmor.integrity,
     maxIntegrity: inputArmor.maxIntegrity,
     armorIndex: inputArmor.armorIndex,
+    exoskeleton: inputArmor.exoskeleton,
+    extendedLifeSupport: inputArmor.extendedLifeSupport,
+    fireResistant: inputArmor.fireResistant,
   );
   Damage damage = Damage(
     inputDamage.armorPiercing,
@@ -189,6 +209,7 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
     inputDamage.MoS,
     inputDamage.fireMode,
     inputDamage.shotsFired,
+    incendiary: inputDamage.incendiary,
   );
 
   if (protection.type != 'Battle Armor') {
@@ -198,42 +219,31 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
     return [protection, damage];
   } // No Armor on location --> Apply personal damage
 
-  int bar = 0;
-  (damage.damageType == 'B') ? bar = protection.ballistic : {};
-  (damage.damageType == 'X') ? bar = protection.explosive : {};
-  (damage.damageType == 'M') ? bar = protection.melee : {};
-  (damage.damageType == 'E') ? bar = protection.energy : {};
-
-  int tacDamage = 0;
-
-  if (protection.integrity! > 0) {
-    // Battle Armor absorbs damage
-    (damage.armorPiercing >= bar)
-        ? tacDamage = (damage.damage / bar).round()
-        : {
-            tacDamage = max(
-              ((damage.damage + damage.armorPiercing - bar) / bar).round(),
-              0,
-            ),
-            damage.armorPiercing = max(
-              damage.armorPiercing + damage.armorPiercing - bar,
-              0,
-            ),
-          };
-
-    final previousIntegrity = protection.integrity!;
-    if (previousIntegrity - tacDamage > 0) {
-      protection.integrity = max(previousIntegrity - tacDamage, 0);
-      damage.damage = max(tacDamage - 1, 0);
-    } else {
-      // Location is destroyed; remaining damage transfers to the wearer.
-      protection.integrity = 0;
-      damage.damage =
-          (previousIntegrity - 1) + ((tacDamage - previousIntegrity) * bar);
-    }
+  // Subduing and Fatigue-only attacks do not harm tactical armor (p. 186).
+  final isSubduing = (damage.damageEffect ?? '').toUpperCase().contains('D');
+  // Special damage (gas, sonic, radium) has no BAR column, so the suit takes no
+  // tactical damage; its effects on the wearer are up to the gamemaster.
+  final hasBar = const {'M', 'B', 'E', 'X'}.contains(damage.damageType);
+  if (isSubduing || !hasBar) {
+    damage.damage = 0;
     return [protection, damage];
   }
 
+  final bar = battleArmorBar(protection, damage);
+  final integrity = protection.integrity!;
+  final penalty = max(bar - damage.armorPiercing, 0);
+  final penetrating = max(damage.damage - penalty, 0);
+  damage.armorPiercing = max(damage.armorPiercing - penalty, 0);
+
+  // BAR 0 follows the barrier rule (p. 188): any damage destroys the location.
+  final int tacticalDamage = bar > 0
+      ? (penetrating / bar).round()
+      : (penetrating > 0 ? integrity : 0);
+
+  protection.integrity = max(integrity - tacticalDamage, 0);
+  // Every point after the first also hits the wearer (p. 186).
+  damage.damage =
+      max(tacticalDamage - 1, 0) * (protection.exoskeleton ? 3 : 1);
   return [protection, damage];
 }
 
