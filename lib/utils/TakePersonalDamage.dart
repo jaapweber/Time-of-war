@@ -40,7 +40,7 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
     return [protection, damage];
   }
   if (protection.type == 'Barrier') {
-    if (protection.integrity == 0) {
+    if ((protection.integrity ?? 0) == 0) {
       return [protection, damage];
     } //Barrier destroyed
 

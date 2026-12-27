@@ -15,8 +15,6 @@ class TakeFire extends ConsumerStatefulWidget {
   final Damage totalDamage;
   final Function(String) function;
   final String dropDownValue;
-  final String? fireMode;
-  final int? shotsFired;
   final List<Armor> protection;
 
   const TakeFire({
@@ -25,8 +23,6 @@ class TakeFire extends ConsumerStatefulWidget {
     required this.function,
     required this.dropDownValue,
     required this.protection,
-    this.fireMode,
-    this.shotsFired,
     super.key,
   });
 
@@ -35,7 +31,6 @@ class TakeFire extends ConsumerStatefulWidget {
 }
 
 class _TakeFireState extends ConsumerState<TakeFire> {
-  int tacDamage = 0;
   late List<Armor> protection;
 
   @override
@@ -70,7 +65,6 @@ class _TakeFireState extends ConsumerState<TakeFire> {
   @override
   Widget build(BuildContext context) {
     final persons = ref.watch(personsNotifierProvider);
-    widget.totalDamage.shotsFired = widget.shotsFired;
     final activeProtection = _effectiveProtection();
     final isSubduing = CombatCalculator.isSubduingDamage(widget.totalDamage);
     final isSplash = CombatCalculator.isSplashDamage(widget.totalDamage);
@@ -113,46 +107,20 @@ class _TakeFireState extends ConsumerState<TakeFire> {
         ),
         ElevatedButton(
           onPressed: () {
-            final workingProtection = List<Armor>.from(activeProtection);
-            while (workingProtection.isNotEmpty) {
-              final result = absorbTopArmorLayer(
-                ref: ref,
-                personIndex: widget.personIndex,
-                totalDamage: widget.totalDamage,
-                protection: workingProtection,
-                location: widget.dropDownValue,
-                fireMode: widget.fireMode,
-                shotsFired: widget.shotsFired,
-                onBattleArmorNoArmorOrDone: () => widget.function('1'),
-              );
-              setState(() {
-                tacDamage = result.tacDamage;
-                if (workingProtection[0].integrity == 0 &&
-                    workingProtection[0].type == 'Barrier') {
-                  ref
-                      .read(personsNotifierProvider.notifier)
-                      .removeBarrier(
-                        widget.personIndex,
-                        workingProtection[0].armorIndex!,
-                      );
-                }
-                workingProtection.removeAt(0);
-              });
-            }
-            setState(() {
-              protection = workingProtection;
-            });
-
-            if (widget.totalDamage.damage > 0) {
-              applyLocationDamageAndEffects(
-                context: context,
-                ref: ref,
-                personIndex: widget.personIndex,
-                totalDamage: widget.totalDamage,
-                location: widget.dropDownValue,
-              );
-              widget.function('1');
-            }
+            final result = applyArmorLayers(
+              notifier: ref.read(personsNotifierProvider.notifier),
+              personIndex: widget.personIndex,
+              layers: activeProtection,
+              damage: widget.totalDamage,
+            );
+            applyLocationDamageAndEffects(
+              context: context,
+              ref: ref,
+              personIndex: widget.personIndex,
+              totalDamage: result.finalDamage,
+              location: widget.dropDownValue,
+            );
+            widget.function('1');
           },
           child: const Text('Apply hit'),
         ),

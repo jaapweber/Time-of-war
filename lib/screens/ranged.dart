@@ -1394,8 +1394,6 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
               },
               dropDownValue: dropDownValue,
               protection: protection,
-              fireMode: _selectedMode,
-              shotsFired: shots,
             ),
           ],
         ],
