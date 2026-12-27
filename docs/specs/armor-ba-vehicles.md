@@ -25,6 +25,42 @@
 * Tactical Armor verliest **geen BAR**, maar verliest **Tactical Armor Points** per geraakte locatie:
   * `Tactical Damage = round(Penetrating Standard BD ÷ Armor BAR)` (in het *Casey vs. Ground Car* voorbeeld op p. 186: `5 ÷ 4 = 1.25 → 1`; in *Peter vs. Phalanx* p. 187: `14 ÷ 6 = 2.33 → 2`).
   * Subduing/Fatigue-aanvallen beschadigen Tactical Armor niet.
+* **Zijden (`p. 325`):** armor staat per voertuig als `Front/Side/Rear`, bij VTOL's als `Front/Side/Rear/Rotor`, met één BAR voor het hele voertuig.
+* *Afspraak app:* de speler kiest de geraakte zijde. De Hit Location-tabel en critical hits staan in *Total Warfare* (`p. 211`) en vallen buiten de app.
+* *Afspraak app:* staat een zijde op `0`, dan meldt de app dat de armor is doorbroken en beslist de GM verder. Internal structure (`p. 186`: zelfde BAR als de armor) houdt de app niet bij; het regelboek geeft geen punten per voertuig.
+
+### Voertuigen (`pp. 324–325`)
+| Voertuig | Armor F/S/R(/Rotor) | BAR |
+| :--- | :---: | :---: |
+| Routemaster Hoverbus | 1/1/1 | 3 |
+| Crimson Streak Hover Racer | 3/2/1 | 8 |
+| Bayamo Hoverbike | 1/1/1 | 2 |
+| Slipper LX Hovercar | 1/1/1 | 4 |
+| Air Car Hovercraft | 2/2/1 | 3 |
+| Feicui Aircar Hovercraft | 2/2/1 | 2 |
+| Hurricane Hover Car | 2/1/2 | 2 |
+| Turbofan Car | 1/1/1 | 2 |
+| Coanda Personal WiGE | 1/1/1 | 6 |
+| Saturnus V Racer | 2/1/2 | 6 |
+| Blue Nova Sports Car | 1/1/1 | 2 |
+| Aston-Martin Fiver Roadster | 0/0/0 | 2 |
+| A-M Fiver Traveler Minivan | 2/2/2 | 4 |
+| Flashbang ZZ10000 Motorcycle | 0/0/0 | 2 |
+| Skoda "Growler" Utility Truck | 1/1/1 | 2 |
+| Bulldog Medium Truck | 1/1/1 | 2 |
+| Avanti Luxury Sedan | 3/2/2 | 3 |
+| Jeep | 2/2/2 | 5 |
+| Jitney (Minibus) | 4/3/2 | 3 |
+| Macadam Ground Car | 2/1/1 | 2 |
+| Speeder | 3/1/1 | 5 |
+| Transport, Heavy | 6/5/5 | 5 |
+| Typhoon Ground Car | 3/1/1 | 2 |
+| Jet Sled Tracked Snowmobile | 0/0/0 | 2 |
+| Jetta Coruna 4X Jet | 15/9/6 | 2 |
+| Zanadu Air Bus Jet | 13/13/13 | 6 |
+| Soar Helicopter | 5/3/2/2 | 4 |
+| Whitestreak Jetski | 0/0/0 | 2 |
+| Atlantia Luxury Yacht | 25/16/11 | 3 |
 
 ---
 
