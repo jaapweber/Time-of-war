@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class Armor {
   late String id;
   late String coverLevel;
@@ -23,6 +25,10 @@ class Armor {
   late int? integrity;
   late int? maxIntegrity;
   late int? armorIndex;
+  // Battle armor options (p. 187)
+  late bool exoskeleton;
+  late bool extendedLifeSupport;
+  late bool fireResistant;
 
   Armor({
     String? id,
@@ -49,6 +55,9 @@ class Armor {
     this.integrity,
     this.maxIntegrity,
     this.armorIndex,
+    this.exoskeleton = false,
+    this.extendedLifeSupport = false,
+    this.fireResistant = false,
   }) : id = id ?? '';
 
   Map toJson() => {
@@ -76,6 +85,9 @@ class Armor {
     'integrity': integrity,
     'maxIntegrity': maxIntegrity,
     'armorIndex': armorIndex,
+    'exoskeleton': exoskeleton,
+    'extendedLifeSupport': extendedLifeSupport,
+    'fireResistant': fireResistant,
   };
 
   Armor.fromJson(Map<String, dynamic> json) {
@@ -105,6 +117,9 @@ class Armor {
     integrity = json['integrity'];
     maxIntegrity = json['maxIntegrity'];
     armorIndex = json['armorIndex'];
+    exoskeleton = json['exoskeleton'] == true;
+    extendedLifeSupport = json['extendedLifeSupport'] == true;
+    fireResistant = json['fireResistant'] == true;
   }
 }
 
@@ -153,6 +168,10 @@ class BattleArmor {
       );
     }
   }
+  /// Deep copy, so characters never share armor points with the catalog.
+  BattleArmor copy() =>
+      BattleArmor.fromJson(jsonDecode(jsonEncode(toJson())));
+
   Map toJson() {
     List<Map> armor;
     {

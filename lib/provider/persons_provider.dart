@@ -289,6 +289,25 @@ void addEquipment(int personIndex, EquipmentItem item) {
     _save();
   }
 
+  void setBattleArmorOptions(
+    int personIndex, {
+    bool? exoskeleton,
+    bool? extendedLifeSupport,
+    bool? fireResistant,
+  }) {
+    final newState = [...state];
+    final battleArmor = newState[personIndex].battleArmor;
+    if (battleArmor == null) return;
+    for (final piece in battleArmor.armor) {
+      piece.exoskeleton = exoskeleton ?? piece.exoskeleton;
+      piece.extendedLifeSupport =
+          extendedLifeSupport ?? piece.extendedLifeSupport;
+      piece.fireResistant = fireResistant ?? piece.fireResistant;
+    }
+    state = newState;
+    _save();
+  }
+
   void damageArmor(int personIndex, String location, int tacdamage) {
     List<Person> newState = [...state];
     String? targetName;

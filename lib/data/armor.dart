@@ -19,7 +19,7 @@ List<BattleArmor> listOfBattleArmor = [
   name: 'Afreet (Clan)',
   size: 'Large',
   armor: createBattleArmorLocations(
-      integrity: 8, melee: 7, bal: 7, energy: 6, explosive: 6),
+      integrity: 5, melee: 7, bal: 7, energy: 6, explosive: 6),
 ),
 
 /*
@@ -352,7 +352,7 @@ BattleArmor(
   name: 'Salamander (Clan)',
   size: 'Large',
   armor: createBattleArmorLocations(
-      integrity: 7, melee: 8, bal: 7, energy: 6, explosive: 6),
+      integrity: 7, melee: 8, bal: 7, energy: 7, explosive: 7),
 ),
 
 BattleArmor(

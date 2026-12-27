@@ -687,6 +687,10 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                             weaponList[weaponIndex].damageEffect ?? ' ';
                         totalDamage.damageType =
                             weaponList[weaponIndex].damageType;
+                        totalDamage.incendiary =
+                            (weaponList[weaponIndex].notes ?? '')
+                                .toUpperCase()
+                                .contains('INCENDIARY');
                         totalDamage.MoS = 0;
                         selectedweaponIndex = weaponIndex;
                       }
@@ -1221,6 +1225,46 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     );
   }
 
+  Widget _buildBattleArmorOptions(Person defender) {
+    final suit = defender.battleArmor!.armor.firstOrNull;
+    if (suit == null) return const SizedBox.shrink();
+    final notifier = ref.read(personsNotifierProvider.notifier);
+
+    return Wrap(
+      spacing: 14,
+      runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        _compactSwitch(
+          'Exoskeleton',
+          suit.exoskeleton,
+          (v) => notifier.setBattleArmorOptions(defenderIndex, exoskeleton: v),
+        ),
+        if (suit.exoskeleton)
+          _compactSwitch(
+            'Extended Life Support',
+            suit.extendedLifeSupport,
+            (v) => notifier.setBattleArmorOptions(
+              defenderIndex,
+              extendedLifeSupport: v,
+            ),
+          ),
+        _compactSwitch(
+          'Fire-Resistant',
+          suit.fireResistant,
+          (v) =>
+              notifier.setBattleArmorOptions(defenderIndex, fireResistant: v),
+        ),
+        _compactSwitch(
+          'Incendiary hit',
+          totalDamage.incendiary,
+          (v) => totalDamage.incendiary = v,
+          activeColor: Colors.deepOrange,
+        ),
+      ],
+    );
+  }
+
   Widget _buildDefenderHitAndArmorCard({
     required Person defender,
     required bool useBattleArmor,
@@ -1309,8 +1353,10 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 const Text('Battle Armor'),
               ],
             ),
-            if (useBattleArmor)
+            if (useBattleArmor) ...[
+              _buildBattleArmorOptions(defender),
               BattleArmorDiagram(defender.battleArmor!, defenderIndex),
+            ],
           ],
           if (dropDownValue != 'Location') ...[
             const SizedBox(height: 8),
@@ -1339,6 +1385,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                     0,
                     ' ',
                     0,
+                    incendiary: totalDamage.incendiary,
                   );
                   dropDownValue = 'Location';
                   _selectedMode = 'Select Mode';
