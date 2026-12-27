@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,7 +5,6 @@ import '../models/armor.dart';
 import '../models/damage.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
-import '../utils/TakePersonalDamage.dart';
 
 Future<void> showRoll1D6FatigueDialog(
   BuildContext context,
@@ -299,186 +296,45 @@ void applyLocationDamageAndEffects({
   }
 }
 
-int applyFireModeMosBonus({
-  required Damage damage,
-  required String? fireMode,
-  required int? shotsFired,
-}) {
-  final int mos = damage.MoS ?? 0;
-  final int shots = shotsFired ?? 0;
-  int mosDamage = 0;
-
-  if (fireMode == 'Select Mode' || fireMode == 'Single') {
-    mosDamage = (mos / 4).floor();
-  } else if (fireMode == 'Burst' || fireMode == 'Controlled') {
-    mosDamage = (mos <= shots) ? mos : shots;
-  }
-
-  damage.damage += mosDamage;
-  return mosDamage;
-}
-
-class ArmorLayerAbsorptionResult {
-  final int tacDamage;
-  final List<Armor> updatedProtection;
-  final bool handledBattleArmorInternally;
-
-  const ArmorLayerAbsorptionResult({
-    required this.tacDamage,
-    required this.updatedProtection,
-    this.handledBattleArmorInternally = false,
-  });
-}
-
-List<Armor> lowerArmorIndices(List<Armor> list) {
-  for (final armor in list) {
-    if (armor.armorIndex != null) {
-      armor.armorIndex = armor.armorIndex! - 1;
-    }
-  }
-  return list;
-}
-
-ArmorLayerAbsorptionResult absorbTopArmorLayer({
-  required WidgetRef ref,
+/// Resolves [damage] through [layers] and stores the resulting wear on the
+/// character. The returned final damage is what reaches the body.
+///
+/// [damage] must already include the MoS bonus.
+ArmorResolutionResult applyArmorLayers({
+  required PersonsNotifier notifier,
   required int personIndex,
-  required Damage totalDamage,
-  required List<Armor> protection,
-  required String location,
-  String? fireMode,
-  int? shotsFired,
-  bool removeZeroIntegrityBarrierImmediately = false,
-  VoidCallback? onBattleArmorNoArmorOrDone,
+  required List<Armor> layers,
+  required Damage damage,
 }) {
-  applyFireModeMosBonus(
-    damage: totalDamage,
-    fireMode: fireMode,
-    shotsFired: shotsFired,
-  );
+  final result = CombatCalculator.resolveArmorLayers(layers, damage);
+  final destroyedBarriers = <int>[];
 
-  final Armor topArmor = protection[0];
-  final int bar = CombatCalculator.armorBarForDamageType(
-    topArmor,
-    totalDamage.damageType,
-  );
-  final String type = topArmor.type;
-  final notifier = ref.read(personsNotifierProvider.notifier);
-
-  if (type == 'Personal') {
-    final int index = topArmor.armorIndex!;
-    if (totalDamage.armorPiercing < bar) {
-      final int newDamage = max(
-        (totalDamage.damage + totalDamage.armorPiercing) - bar,
-        0,
-      );
-      final int newAP = max(
-        totalDamage.armorPiercing + totalDamage.armorPiercing - bar,
-        0,
-      );
-      if (newDamage >= 5) {
-        notifier.degradeArmor(personIndex, index);
-      }
-      totalDamage.armorPiercing = newAP;
-      totalDamage.damage = newDamage;
-    } else {
-      if (totalDamage.damage >= 5) {
-        notifier.degradeArmor(personIndex, index);
-      }
+  for (final step in result.steps) {
+    final before = step.before;
+    final after = step.after;
+    switch (before.type) {
+      case 'Personal':
+        final degraded =
+            after.melee < before.melee ||
+            after.ballistic < before.ballistic ||
+            after.energy < before.energy ||
+            after.explosive < before.explosive;
+        if (degraded) notifier.degradeArmor(personIndex, before.armorIndex!);
+      case 'Barrier':
+        final integrity = after.integrity ?? 0;
+        notifier.updateBarrier(personIndex, before.armorIndex!, integrity);
+        if (integrity == 0) destroyedBarriers.add(before.armorIndex!);
+      case 'Battle Armor':
+        // Splash can strike another location than the one that was rolled.
+        notifier.damageArmor(personIndex, before.name!, step.tacticalDamage);
     }
-    return ArmorLayerAbsorptionResult(
-      tacDamage: 0,
-      updatedProtection: protection,
-    );
   }
 
-  if (type == 'Barrier') {
-    final int index = topArmor.armorIndex!;
-    final int currentIntegrity =
-        ref.read(personsNotifierProvider)[personIndex].armor[index].integrity ??
-        0;
-
-    if (currentIntegrity == 0) {
-      if (removeZeroIntegrityBarrierImmediately) {
-        notifier.removeBarrier(personIndex, index);
-        return ArmorLayerAbsorptionResult(
-          tacDamage: 0,
-          updatedProtection: lowerArmorIndices(protection),
-        );
-      }
-      return ArmorLayerAbsorptionResult(
-        tacDamage: 0,
-        updatedProtection: protection,
-      );
-    }
-
-    if (totalDamage.armorPiercing < bar) {
-      final int newDamage = max(
-        (totalDamage.damage + totalDamage.armorPiercing) - bar,
-        0,
-      );
-      final int newAP = max(
-        totalDamage.armorPiercing + totalDamage.armorPiercing - bar,
-        0,
-      );
-      final int newIntegrity = max(currentIntegrity - newDamage, 0);
-      if (removeZeroIntegrityBarrierImmediately && newIntegrity == 0) {
-        notifier.removeBarrier(personIndex, index);
-        protection = lowerArmorIndices(protection);
-      } else {
-        notifier.updateBarrier(personIndex, index, newIntegrity);
-      }
-      totalDamage.armorPiercing = newAP;
-      totalDamage.damage = newDamage;
-    } else {
-      final int newIntegrity = max(currentIntegrity - totalDamage.damage, 0);
-      if (removeZeroIntegrityBarrierImmediately && newIntegrity == 0) {
-        notifier.removeBarrier(personIndex, index);
-        protection = lowerArmorIndices(protection);
-      } else {
-        notifier.updateBarrier(personIndex, index, newIntegrity);
-      }
-    }
-
-    return ArmorLayerAbsorptionResult(
-      tacDamage: 0,
-      updatedProtection: protection,
-    );
+  // Highest index first, so the remaining indices stay valid.
+  destroyedBarriers.sort((a, b) => b.compareTo(a));
+  for (final index in destroyedBarriers) {
+    notifier.removeBarrier(personIndex, index);
   }
 
-  if (type == 'Battle Armor') {
-    final int integrity = topArmor.integrity ?? 0;
-    if (integrity == 0) {
-      onBattleArmorNoArmorOrDone?.call();
-      return ArmorLayerAbsorptionResult(
-        tacDamage: 0,
-        updatedProtection: protection,
-      );
-    }
-
-    final result = damageBattleArmor(topArmor, totalDamage);
-    final updatedBa = result[0] as Armor;
-    final updatedDamage = result[1] as Damage;
-    final int tacDamage = max(integrity - (updatedBa.integrity ?? 0), 0);
-
-    if ((updatedBa.integrity ?? 0) > 0) {
-      notifier.damageArmor(personIndex, location, tacDamage);
-      totalDamage.damage = updatedDamage.damage;
-    } else {
-      totalDamage.damage = updatedDamage.damage;
-      notifier.damageArmor(personIndex, location, integrity);
-    }
-    totalDamage.armorPiercing = updatedDamage.armorPiercing;
-    onBattleArmorNoArmorOrDone?.call();
-
-    return ArmorLayerAbsorptionResult(
-      tacDamage: tacDamage,
-      updatedProtection: protection,
-      handledBattleArmorInternally: true,
-    );
-  }
-
-  return ArmorLayerAbsorptionResult(
-    tacDamage: 0,
-    updatedProtection: protection,
-  );
+  return result;
 }

@@ -61,17 +61,10 @@ void main() {
           final remainingDamage = result[1] as Damage;
 
           expect(remainingDamage.damage, 5);
-          if (damageType == 'B') {
-            expect(armor.melee, 3);
-            expect(armor.ballistic, 3);
-            expect(armor.energy, 3);
-            expect(armor.explosive, 3);
-          } else {
-            expect(armor.melee, 4);
-            expect(armor.ballistic, 4);
-            expect(armor.energy, 4);
-            expect(armor.explosive, 4);
-          }
+          expect(armor.melee, 3);
+          expect(armor.ballistic, 3);
+          expect(armor.energy, 3);
+          expect(armor.explosive, 3);
         },
       );
 
@@ -86,19 +79,41 @@ void main() {
           final remainingDamage = result[1] as Damage;
 
           expect(remainingDamage.damage, 5);
-          if (damageType == 'B') {
-            expect(armor.melee, 3);
-            expect(armor.ballistic, 3);
-            expect(armor.energy, 3);
-            expect(armor.explosive, 3);
-          } else {
-            expect(armor.melee, 4);
-            expect(armor.ballistic, 4);
-            expect(armor.energy, 4);
-            expect(armor.explosive, 4);
-          }
+          expect(armor.melee, 3);
+          expect(armor.ballistic, 3);
+          expect(armor.energy, 3);
+          expect(armor.explosive, 3);
         },
       );
+
+      test('does not degrade below 5 $damageType damage (p. 186)', () {
+        final result = damagePersonalArmor(
+          createArmor(type: 'Personal'),
+          createDamage(armorPiercing: 4, damage: 4, damageType: damageType),
+        );
+        final armor = result[0] as Armor;
+
+        expect((result[1] as Damage).damage, 4);
+        expect(armor.melee, 4);
+        expect(armor.ballistic, 4);
+        expect(armor.energy, 4);
+        expect(armor.explosive, 4);
+      });
+
+      test('never degrades from subduing $damageType damage (p. 186)', () {
+        final result = damagePersonalArmor(
+          createArmor(type: 'Personal'),
+          createDamage(armorPiercing: 4, damage: 9, damageType: damageType)
+            ..damageEffect = 'D',
+        );
+        final armor = result[0] as Armor;
+
+        expect((result[1] as Damage).damage, 9);
+        expect(armor.melee, 4);
+        expect(armor.ballistic, 4);
+        expect(armor.energy, 4);
+        expect(armor.explosive, 4);
+      });
     }
 
     test('destroys armor when melee rating degrades to zero', () {

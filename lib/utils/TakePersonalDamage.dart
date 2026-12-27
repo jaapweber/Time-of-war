@@ -40,7 +40,7 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
     return [protection, damage];
   }
   if (protection.type == 'Barrier') {
-    if (protection.integrity == 0) {
+    if ((protection.integrity ?? 0) == 0) {
       return [protection, damage];
     } //Barrier destroyed
 
@@ -132,11 +132,10 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
     // AP minder dan BAR --> damage en AP verlagen met mate van superioriteit BAR.
     newDamage = max((damage.damage + damage.armorPiercing) - bar, 0);
     newAP = max(damage.armorPiercing + damage.armorPiercing - bar, 0);
-    final isStandardDamage = damage.damageType == 'B';
     final isSubduingDamage = (damage.damageEffect ?? '').toUpperCase().contains(
       'D',
     );
-    if (isStandardDamage && !isSubduingDamage && newDamage >= 5) {
+    if (!isSubduingDamage && newDamage >= 5) {
       protection.melee = max(protection.melee - 1, 0);
       protection.ballistic = max(protection.ballistic - 1, 0);
       protection.explosive = max(protection.explosive - 1, 0);
@@ -148,11 +147,10 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
   }
   if (damage.armorPiercing >= bar) {
     // -> Full damage on next layer
-    final isStandardDamage = damage.damageType == 'B';
     final isSubduingDamage = (damage.damageEffect ?? '').toUpperCase().contains(
       'D',
     );
-    if (isStandardDamage && !isSubduingDamage && damage.damage >= 5) {
+    if (!isSubduingDamage && damage.damage >= 5) {
       protection.melee = max(protection.melee - 1, 0);
       protection.ballistic = max(protection.ballistic - 1, 0);
       protection.explosive = max(protection.explosive - 1, 0);
