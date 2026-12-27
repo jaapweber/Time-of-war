@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../data/skills.dart';
 import '../models/armor.dart';
+import '../models/condition.dart';
 import '../models/damage.dart';
 import '../models/person.dart';
 import '../models/skills.dart';
@@ -442,6 +443,21 @@ class CombatCalculator {
     return fatigue - wil > 0 ? (fatigue - wil) * -1 : 0;
   }
 
+  /// Attack roll modifier for the character's encumbrance level (p. 178).
+  static int encumbranceModifier(Person person) {
+    switch (person.condition.encumberance) {
+      case Encumberance.encumbered:
+        return -1;
+      case Encumberance.veryEncumbered:
+        return -2;
+      case Encumberance.overloaded:
+        return -3;
+      case Encumberance.normal:
+      case null:
+        return 0;
+    }
+  }
+
   static int acrobaticsModifier(Person person) {
     final index = person.skills.indexWhere(
       (element) => element.skillName == 'Acrobatics',
@@ -856,6 +872,7 @@ class CombatCalculator {
         moveAttackModifier +
         skillResult.rollModifier +
         fatigueMod +
+        encumbranceModifier(attacker) +
         skillModifiers +
         carefulAim +
         rangeMod +
@@ -1081,6 +1098,7 @@ class CombatCalculator {
     final oppDistMod = targetMovementModifier(opponentDistanceMoved);
     final sizeMod = sizeModifier(opponentSize);
     final fatigueMod = fatigueModifier(actor);
+    final encumbranceMod = encumbranceModifier(actor);
     final handArmMod = handArmInjuryModifier(actor, offhand: offhand);
 
     final defendingMod = isDefending ? -1 : 0;
@@ -1108,6 +1126,7 @@ class CombatCalculator {
         oppDistMod +
         sizeMod +
         fatigueMod +
+        encumbranceMod +
         handArmMod +
         defendingMod +
         offhandMod +
