@@ -634,6 +634,44 @@ void main() {
       expect(martialAdvanced.rollModifier, 4); // 4 + RFL -1 + DEX 1
     });
 
+    test('Defender may negate the attack with a higher MoS (errata, p. 175)', () {
+      MeleeExchangeResult resolve(
+        int attackerMoS,
+        int defenderMoS, {
+        required bool negate,
+      }) => CombatCalculator.resolveMeleeExchange(
+        attacker: _person(id: 'a', name: 'Attacker', str: 4),
+        defender: _person(id: 'd', name: 'Defender', str: 4),
+        attackerWeaponName: 'Unarmed',
+        defenderWeaponName: 'Unarmed',
+        attackerMoS: attackerMoS,
+        defenderMoS: defenderMoS,
+        attackerFumbled: false,
+        defenderFumbled: false,
+        isGrapple: false,
+        forceSubdue: false,
+        defenderNegates: negate,
+      );
+
+      final negated = resolve(1, 3, negate: true);
+      expect(negated.outcome, MeleeExchangeOutcome.attackNegated);
+      expect(negated.damageToDefender, isNull);
+      expect(negated.damageToAttacker, isNull);
+
+      final mutual = resolve(1, 3, negate: false);
+      expect(mutual.outcome, MeleeExchangeOutcome.mutualHit);
+
+      // The choice changes nothing for the other outcomes, including a tie.
+      for (final (attackerMoS, defenderMoS, outcome) in [
+        (3, 3, MeleeExchangeOutcome.attackerHits),
+        (3, 1, MeleeExchangeOutcome.attackerHits),
+        (-1, 2, MeleeExchangeOutcome.defenderCounterstrike),
+        (-1, -1, MeleeExchangeOutcome.bothMiss),
+      ]) {
+        expect(resolve(attackerMoS, defenderMoS, negate: true).outcome, outcome);
+      }
+    });
+
     test('All four official melee outcomes (p. 175): hit, mutual hit, counterstrike, miss', () {
       final a = _person(id: 'a', name: 'Attacker', str: 4);
       final d = _person(id: 'd', name: 'Defender', str: 4);

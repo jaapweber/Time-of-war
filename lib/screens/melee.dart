@@ -45,6 +45,10 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
   int _defenderCustomMod = 0;
   int? _defenderRoll;
 
+  // Defender's choice after a higher MoS (errata v4.0 for p. 175), kept with
+  // the exchange it was made for so that it never carries over to another one.
+  ({String exchange, bool negate})? _defenderChoice;
+
   static const List<String> _moveModes = [
     'Stand',
     'Walk',
@@ -195,6 +199,19 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       naturalRoll: _defenderRoll,
     );
 
+    final exchange = [
+      attacker.id,
+      defender.id,
+      _attackerWeapon,
+      _defenderWeapon,
+      _attackType,
+      attEval.mos,
+      defEval.mos,
+    ].join('|');
+    final bool? defenderNegates = _defenderChoice?.exchange == exchange
+        ? _defenderChoice!.negate
+        : null;
+
     final MeleeExchangeResult? exchangeResult =
         (_attackerRoll != null && (_defenderImmobile || _defenderRoll != null))
             ? CombatCalculator.resolveMeleeExchange(
@@ -209,6 +226,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 isGrapple: _attackType == 'Grapple',
                 forceSubdue: _attackType == 'Subdue',
                 useHitLocations: true,
+                defenderNegates: defenderNegates ?? false,
               )
             : null;
 
@@ -241,7 +259,10 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
           eval: attEval,
           encumbranceModifier: CombatCalculator.encumbranceModifier(attacker),
           selectedRoll: _attackerRoll,
-          onRoll: (r) => setState(() => _attackerRoll = r),
+          onRoll: (r) => setState(() {
+            _attackerRoll = r;
+            _defenderChoice = null;
+          }),
           keyPrefix: 'melee_att_roll',
         ),
       ],
@@ -288,7 +309,10 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 eval: defEval,
                 encumbranceModifier: CombatCalculator.encumbranceModifier(defender),
                 selectedRoll: _defenderRoll,
-                onRoll: (r) => setState(() => _defenderRoll = r),
+                onRoll: (r) => setState(() {
+                  _defenderRoll = r;
+                  _defenderChoice = null;
+                }),
                 keyPrefix: 'melee_def_roll',
               ),
       ],
@@ -337,7 +361,14 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
               defenderCol,
             ],
             const SizedBox(height: 12),
-            _buildResolutionCard(exchangeResult),
+            _buildResolutionCard(
+              exchangeResult,
+              defenderName: defender.name ?? 'Defender',
+              defenderNegates: defenderNegates,
+              onDefenderChoice: (negate) => setState(
+                () => _defenderChoice = (exchange: exchange, negate: negate),
+              ),
+            ),
           ],
         ),
       ),
@@ -876,7 +907,12 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     );
   }
 
-  Widget _buildResolutionCard(MeleeExchangeResult? result) {
+  Widget _buildResolutionCard(
+    MeleeExchangeResult? result, {
+    required String defenderName,
+    required bool? defenderNegates,
+    required ValueChanged<bool> onDefenderChoice,
+  }) {
     if (result == null) {
       return myCard(
         const Text(
@@ -886,10 +922,15 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       );
     }
 
+    final bool defenderMayChoose =
+        result.outcome == MeleeExchangeOutcome.mutualHit ||
+        result.outcome == MeleeExchangeOutcome.attackNegated;
+
     final Color accent = switch (result.outcome) {
       MeleeExchangeOutcome.attackerHits => Colors.green.shade800,
       MeleeExchangeOutcome.mutualHit => Colors.deepOrange.shade800,
       MeleeExchangeOutcome.defenderCounterstrike => Colors.red.shade800,
+      MeleeExchangeOutcome.attackNegated ||
       MeleeExchangeOutcome.bothMiss => Colors.blueGrey.shade700,
     };
 
@@ -897,8 +938,35 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (defenderMayChoose) ...[
+            Text(
+              defenderNegates == null
+                  ? '$defenderName has the higher MoS: choose the outcome.'
+                  : "$defenderName's choice:",
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (label, negate) in const [
+                  ('Negate attack', true),
+                  ('Both take damage', false),
+                ])
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: defenderNegates == negate,
+                    selectedColor: Colors.amber,
+                    onSelected: (_) => onDefenderChoice(negate),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
           Text(
-            result.title,
+            defenderMayChoose && defenderNegates == null
+                ? 'If both take damage:'
+                : result.title,
             style: Theme.of(context)
                 .textTheme
                 .headlineSmall

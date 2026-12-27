@@ -119,4 +119,50 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('defender chooses to negate or trade blows (#34)', (
+    tester,
+  ) async {
+    // Attacker: 4 + 5 = 9 vs TN 8 => MoS 1.
+    // Defender: 7 + 5 - 1 (defending) = 11 vs TN 8 => MoS 3.
+    await rollExchange(tester, attackerRoll: 4, defenderRoll: 7);
+
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    expect(
+      find.text('Bravo has the higher MoS: choose the outcome.'),
+      findsOneWidget,
+    );
+    expect(find.text('Mutual Hit!'), findsNothing);
+
+    await tap(find.text('Negate attack'));
+    expect(find.text('Attack Negated'), findsOneWidget);
+    expect(
+      find.text('Bravo fends off Alpha. No damage is dealt.'),
+      findsOneWidget,
+    );
+
+    await tap(find.text('Both take damage'));
+    expect(find.text('Mutual Hit!'), findsOneWidget);
+
+    // A new roll asks for a new choice, even with the same result.
+    await tap(find.byKey(const Key('melee_def_roll_7')));
+    expect(find.text('Mutual Hit!'), findsNothing);
+    expect(
+      find.text('Bravo has the higher MoS: choose the outcome.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a tie gives the defender no choice (#34)', (tester) async {
+    // Both reach MoS 2; the defender has -1 for defending.
+    await rollExchange(tester, attackerRoll: 5, defenderRoll: 6);
+
+    expect(find.text('Attacker Hits!'), findsOneWidget);
+    expect(find.text('Negate attack'), findsNothing);
+  });
 }
