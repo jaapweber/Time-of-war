@@ -78,6 +78,7 @@ class MeleeToHitResult {
 enum MeleeExchangeOutcome {
   attackerHits,
   mutualHit,
+  attackNegated,
   defenderCounterstrike,
   bothMiss,
 }
@@ -1246,6 +1247,9 @@ class CombatCalculator {
     );
   }
 
+  /// When both succeed and the defender has the higher MoS, the defender
+  /// chooses between a mutual hit and, with [defenderNegates], no damage at all
+  /// (errata v4.0 for p. 175). The choice has no effect on other outcomes.
   static MeleeExchangeResult resolveMeleeExchange({
     required Person attacker,
     required Person defender,
@@ -1258,6 +1262,7 @@ class CombatCalculator {
     required bool isGrapple,
     required bool forceSubdue,
     bool useHitLocations = false,
+    bool defenderNegates = false,
   }) {
     final attSuccess = !attackerFumbled && attackerMoS >= 0;
     final defSuccess = !defenderFumbled && defenderMoS >= 0;
@@ -1316,6 +1321,15 @@ class CombatCalculator {
 
     if (attSuccess && defSuccess && attackerMoS < defenderMoS) {
       final defNetMoS = defenderMoS - attackerMoS;
+      if (defenderNegates) {
+        return MeleeExchangeResult(
+          outcome: MeleeExchangeOutcome.attackNegated,
+          title: 'Attack Negated',
+          summary:
+              '${defender.name} fends off ${attacker.name}. No damage is dealt.',
+          netMoS: defNetMoS,
+        );
+      }
       final dmgToDef = buildMeleeDamage(
         actor: attacker,
         selectedWeaponName: attackerWeaponName,
