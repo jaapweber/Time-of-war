@@ -12,7 +12,6 @@ import '../models/weapon.dart';
 import '../provider/environment_provider.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
-import '../services/hit_locations.dart';
 import '../utils/MoSandEffect.dart';
 import '../utils/armorLocation.dart';
 import '../utils/modifiers.dart';
@@ -21,6 +20,7 @@ import '../widgets/battleArmorDiagram.dart';
 import '../widgets/combatDataWidget.dart';
 import '../widgets/cover_barrier_dialog.dart';
 import '../widgets/encumbrance_dropdown.dart';
+import '../widgets/hit_location_dropdown.dart';
 import '../widgets/enterDamage.dart';
 import '../widgets/myCard.dart';
 import '../widgets/takeFire.dart';
@@ -1284,46 +1284,23 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                     ),
                   ],
                 ),
-              SizedBox(
-                width: 210,
-                child: DropdownButton<String>(
-                  isExpanded: true,
-                  focusColor: Colors.transparent,
-                  underline: Container(color: Colors.transparent),
-                  dropdownColor: Colors.amberAccent,
-                  value: dropDownValue,
-                  onChanged: (v) {
-                    setState(() {
-                      dropDownValue = v!;
-                      protection = protectionForLocation(
-                        defender,
-                        dropDownValue,
-                        battleArmor: useBattleArmor,
-                      );
-                    });
-                  },
-                  items: [
-                    for (final (value, label) in [
-                      ('Location', 'Select Hit Location'),
-                      for (final row in hitLocationTable)
-                        (row.location, row.label),
-                    ])
-                      DropdownMenuItem<String>(
-                        value: value,
-                        child: Text(
-                          label,
-                          style: const TextStyle(fontSize: 13.5),
-                        ),
-                      ),
-                  ],
-                ),
+              HitLocationDropdown(
+                value: dropDownValue,
+                onChanged: (location) {
+                  setState(() {
+                    dropDownValue = location;
+                    protection = protectionForLocation(
+                      defender,
+                      dropDownValue,
+                      battleArmor: useBattleArmor,
+                    );
+                  });
+                },
               ),
             ],
           ),
           const Text(
-            '2D6, with [1D6] for torso and legs. From the left -1, from the '
-            'right +1 (also on the leg 1D6). From above: reroll legs once. '
-            'From below: reroll head once.',
+            HitLocationDropdown.help,
             style: TextStyle(fontSize: 12, color: Colors.black87),
           ),
           if (defender.battleArmor != null) ...[

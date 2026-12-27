@@ -644,6 +644,14 @@ void addEquipment(int personIndex, EquipmentItem item) {
     _save();
   }
 
+  /// Any damage or Fatigue from an attack stuns (p. 184).
+  void stunPerson(int personIndex) {
+    final newState = [...state];
+    newState[personIndex].condition.stunned = true;
+    state = newState;
+    _save();
+  }
+
   void setEncumbrance(int personIndex, Encumberance level) {
     if (personIndex < 0 || personIndex >= state.length) return;
     final newState = [...state];

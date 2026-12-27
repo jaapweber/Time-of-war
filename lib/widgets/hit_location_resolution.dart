@@ -221,6 +221,7 @@ void applyLocationDamageAndEffects({
       person: ref.read(personsNotifierProvider)[personIndex],
     );
     notifier.fatiguePerson(fatigue, personIndex, applyTraits: false);
+    notifier.stunPerson(personIndex);
     notifier.toggleUnconsciousCheck(personIndex: personIndex, value: true);
     if (context.mounted) {
       notifier.checkContiousness(personIndex, context);
