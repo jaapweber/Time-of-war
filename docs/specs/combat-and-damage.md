@@ -36,7 +36,7 @@ Melee is altijd een **Opposed Action Check** tussen Attacker en Defender. Maxima
 
 ### Uitkomsten van de Opposed Check (`p. 175`)
 1. **Attacker slaagt & `Attacker MoS ≥ Defender MoS`:** Attacker raakt en doet schade.
-2. **Attacker slaagt & `Attacker MoS < Defender MoS` (beiden slagen):** **Mutual Hit** — beide partijen doen schade.
+2. **Attacker slaagt & `Attacker MoS < Defender MoS` (beiden slagen):** de defender kiest (errata v4.0, bij `p. 175`): de aanval volledig afweren (niemand krijgt schade), of een **Mutual Hit** (beide partijen doen schade).
 3. **Attacker faalt & Defender slaagt:** Defender voert een **Counterstrike** uit en doet schade aan Attacker.
 4. **Beiden falen:** Niemand raakt, geen schade.
 * **Immobile / Inanimate Target (`p. 175`):** Faalt defense automatisch met **MoF `-3`**.
@@ -51,6 +51,16 @@ Beide partijen passen modifiers toe alsof zij zelf de aanvaller zijn:
 * Attacker Stunned / Surprised: `-6` | Target Stunned / Surprised: `+2`
 * Using Ranged Weapon in Melee (`p. 176`, `p. 178`): `-2` melee penalty + `+1` Point-Blank (geen cover modifier).
 * Weapon-specifieke notes (bijv. Katana `+1`, Vibroaxe `-1`, Axe `-2`, Nunchaku `OPPONENT -2 TO DEFENSE ROLL`).
+
+### Blind Fighting (`p. 176`)
+* Geldt als de aanvaller zijn doelwit niet kan zien: door een deur of gordijn, in volledig donker of geblinddoekt.
+* Modifier: `-4` (Full Cover), bovenop de gewone modifiers. Dit is de uitzondering op de regel dat cover in melee niet telt (`p. 175`).
+* Geen Aimed Shot.
+* Per vechter bepaald: een verdediger die de aanvaller wél ziet, rolt zonder `-4`.
+* **Door een barrier:** bij een treffer eerst de barrier afhandelen, daarna de armor van het doelwit (`pp. 185–189`).
+* **AP 0** kan niet door een barrier met `BAR ≥ 1`. Unarmed en stunwapens kunnen dat dus nooit.
+* **Darkness (`p. 236`):** Dim `-1`, Dark `-2`, Very Dark `-3`, Pitch Black `-4`; binnen bereik `+2`, behalve bij Dim.
+* *Afspraak app:* Blind Fighting vervangt de Darkness-modifier. Het boek zegt niet of ze optellen.
 
 ### Melee Damage Formule (`p. 180`, `p. 182`)
 * **Net MoS:**

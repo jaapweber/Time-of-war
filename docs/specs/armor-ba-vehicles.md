@@ -33,6 +33,9 @@
   * Bereken eerst de Tactical Armor Damage op de geraakte locatie (`BD_after_BAR ÷ BAR`, normaal afgerond).
   * Als het pak **`> 1` punt Tactical Armor Damage** oploopt, krijgt de drager voor elk extra punt (**`Tactical Damage - 1`**) **`1` punt Standard Damage** binnen.
   * **Exoskeletons:** vermenigvuldig deze penetrerende schade met **`3`** (`3 × (Tactical Damage - 1)`).
+* **Subduing/Fatigue (`p. 186`):** 0 schade aan Tactical Armor, en dus ook 0 aan de drager.
+* **Locatie vernietigd (`p. 186`):** de drager krijgt ook dan `Tactical Damage - 1`, gerekend met de volledige Tactical Damage, ook als die hoger is dan de resterende punten. Voorbeeld: 3 punten over en 5 Tactical Damage geeft `4` schade. *Afspraak app:* het boek geeft hiervoor geen aparte formule.
+* **BAR 0:** voor battle armor niet beschreven. *Afspraak app:* volg de barrier-regel (`p. 188`): een aanval die schade doet, vernietigt de locatie. Deel nooit door 0.
 * **Splash-wapens (`p. 186`):** krijgen **geen** `+1 AP` bonus tegen Battle Armor.
 * **Fire-Resistant Armor (`p. 187`):** biedt `BAR 10` tegen Incendiary damage.
 * **Exoskeletons zonder Extended Life Support (`p. 187`):** verlaag alle BAR-waarden met `-2` (minimaal `0`).

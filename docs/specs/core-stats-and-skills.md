@@ -53,10 +53,48 @@ Elke Action Check gebruikt `2D6 + Modifiers ≥ Target Number (TN)`. Een natuurl
 * **Consumables (Openstaand Requirement):**
   * Items met beperkte ladingen/toepassingen (zoals *Medkits*, *Stimpatches*, *Trauma Kits*, *Gas Cartridges*, *Power Packs*) moeten een `uses`/`charges` teller hebben.
   * Bij gebruik in de healing/treatment-dialoog of inventory wordt het aantal uses automatisch met `1` verlaagd (minimaal `0`).
-* **Power Packs (PPS) & Ammo:**
-  * Ranged en powered melee weapons verbruiken munitie of `PPS` (Power Pack Shots) per aanval (p. 171).
-* **Encumbrance Modifiers (p. 178, p. 188):**
-  * Encumbered: **`-1`**
-  * Very Encumbered: **`-2`**
-  * Overloaded: **`-3`**
-  * *Stacked Personal Armor (p. 188):* Elke extra laag personal armor bovenop de eerste verhoogt Encumbrance met 1 niveau (maximaal 3 lagen personal armor).
+* **Power Packs (PPS) & Ammo (p. 171, p. 264, p. 306):**
+  * Ranged aanvallen verbruiken munitie of `PPS` (Power Points per Shot), ook als de aanval mist (p. 171).
+  * Bij melee-wapens telt één beurt als één shot (p. 264): het verbruik is `PPS` per beurt waarin het wapen wordt gebruikt.
+  * *Afspraak app:* een counterstrike in dezelfde beurt kost niets extra. Het boek noemt dit geval niet apart.
+  * Aantal beurten of shots per pack = `floor(PP ÷ PPS)`. Capaciteit (p. 306): Power Pack `20 PP`, Micro `15 PP`, Satchel Battery `100 PP`, Military `200 PP`. Clan, high-capacity en quick-charge wijken af.
+  * **PPS van melee-wapens (p. 264):**
+
+| PPS | Wapens |
+| :---: | :--- |
+| 1 | Medusa Whip, Mini Stunstick, Neural Lash, Stunstick, Stun-Staff (Single-End), Monowire, Vibroblade/Vibrodagger, Vibrosword |
+| 2 | Neural Whip, Stun-Staff (Double-End), Vibroaxe, Vibrokatana, Vibrosword (Clan) |
+| 3 | Vibromace |
+
+  * *Medusa Whip:* `+1D` BD per `0,25` extra PPS, tot maximaal `9D` bij `3 PPS`.
+
+### Encumbrance (p. 170, p. 178, p. 188)
+| STR | Encumbered | Very Encumbered | Overloaded |
+| :---: | :---: | :---: | :---: |
+| 0 | 0,1 kg | 0,5 kg | 1 kg |
+| 1 | 5 kg | 10 kg | 15 kg |
+| 2 | 10 kg | 20 kg | 25 kg |
+| 3 | 15 kg | 30 kg | 50 kg |
+| 4 | 20 kg | 40 kg | 75 kg |
+| 5 | 30 kg | 60 kg | 100 kg |
+| 6 | 40 kg | 80 kg | 125 kg |
+| 7 | 55 kg | 110 kg | 150 kg |
+| 8 | 70 kg | 140 kg | 200 kg |
+| 9 | 85 kg | 170 kg | 250 kg |
+| 10 | 100 kg | 200 kg | 300 kg |
+| 11+ | STR × 15 kg | STR × 30 kg | STR × 45 kg |
+
+* Een drempel geldt vanaf het genoemde gewicht (`≥`). Rond het totaal bij STR 1+ naar boven af op hele kg.
+* **Encumbering items (p. 170):** alleen zo'n item dragen maakt je Encumbered. Ben je dat al door gewicht, dan stijgt het niveau met 1.
+* *Afspraak app:* meerdere encumbering items samen tellen als 1 niveau. Het boek noemt dit geval niet.
+* **Stacked Personal Armor (p. 188):** elke laag boven de eerste verhoogt het niveau met 1; maximaal 3 lagen.
+* Het niveau komt nooit boven Overloaded.
+
+| Niveau | Attack modifier (ranged en melee, p. 178) | Movement (p. 170) | Extra Fatigue, einde beurt (p. 170) |
+| :--- | :---: | :--- | :--- |
+| Encumbered | `-1` | MP-kosten × 2 | 1 bij sprint of melee |
+| Very Encumbered | `-2` | MP-kosten × 3 | 1 bij melee of alles behalve walk/crawl |
+| Overloaded | `-3` | Geen; met toestemming van de GM 1 MP per beurt, als crawl | Niet genoemd |
+
+* In melee geldt de modifier voor beide partijen, elk met het eigen niveau (p. 175).
+* Bestuurders van battle armor en vehicles hebben geen movement-nadeel (p. 170). De errata v4.0 geeft battle armor een STR-bonus voor encumbrance.
