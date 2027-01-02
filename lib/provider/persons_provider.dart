@@ -1,6 +1,9 @@
 // ignore_for_file: non_constant_identifier_names
 
+import 'dart:convert';
 import 'dart:math';
+
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter_riverpod/legacy.dart';
 
@@ -12,7 +15,8 @@ import '../data/archetypes.dart';
 import '../data/skills.dart';
 import '../models/traits.dart';
 import '../models/weapon.dart';
-import '../services/character_storage.dart';
+import '../repositories/person_repository.dart';
+import '../repositories/repository_exception.dart';
 import '../services/combat_calculator.dart';
 import '../services/condition_rules.dart';
 import '../services/end_phase.dart';
@@ -22,22 +26,104 @@ import '../models/continuous_effect.dart';
 import '../data/equipment.dart';
 
 class PersonsNotifier extends StateNotifier<List<Person>> {
-  final CharacterStorageService _storage = CharacterStorageService();
+  final PersonRepository _repository;
 
-  PersonsNotifier() : super([...archetypes]) {
+  /// Called when the saved characters cannot be read. They are then left alone
+  /// and nothing is saved until [resetAllToDefaults].
+  final void Function(String message)? onUnreadable;
+
+  /// What the repository holds, to save only what changed.
+  final Map<String, String> _saved = {};
+  List<String> _savedOrder = [];
+  bool _loaded = false;
+  bool _unreadable = false;
+
+  PersonsNotifier([PersonRepository? repository, this.onUnreadable])
+    : _repository = repository ?? LocalPersonRepository(),
+      super(_defaults()) {
     _loadSavedCharacters();
   }
 
+  /// Fresh copies, so damage never changes the archetypes themselves.
+  static List<Person> _defaults() => [
+    for (final archetype in archetypes)
+      Person.fromJson(jsonDecode(jsonEncode(archetype.toJson()))),
+  ];
+
   Future<void> _loadSavedCharacters() async {
-    state = await _storage.loadCharacters();
+    try {
+      final saved = await _repository.loadAll();
+      if (!mounted) return;
+      _loaded = true;
+      if (saved == null) {
+        await _replaceAll(state);
+      } else {
+        _remember(saved);
+        state = saved;
+      }
+    } on RepositoryException catch (error) {
+      _unreadable = true;
+      if (mounted) onUnreadable?.call(error.message);
+    }
+  }
+
+  void _remember(List<Person> persons) {
+    _saved
+      ..clear()
+      ..addAll({
+        for (final person in persons) person.id: jsonEncode(person.toJson()),
+      });
+    _savedOrder = [for (final person in persons) person.id];
+  }
+
+  Future<void> _replaceAll(List<Person> persons) async {
+    _remember(persons);
+    await _repository.replaceAll(persons);
   }
 
   Future<void> _save() async {
-    await _storage.saveCharacters(state);
+    if (!_loaded || _unreadable) return;
+    final current = {
+      for (final person in state) person.id: jsonEncode(person.toJson()),
+    };
+    final order = [for (final person in state) person.id];
+    final changed = [
+      for (final person in state)
+        if (_saved[person.id] != current[person.id]) person,
+    ];
+    final removed = [
+      for (final id in _saved.keys)
+        if (!current.containsKey(id)) id,
+    ];
+    final reordered = !listEquals(
+      order,
+      [
+        for (final id in _savedOrder)
+          if (current.containsKey(id)) id,
+        for (final id in order)
+          if (!_saved.containsKey(id)) id,
+      ],
+    );
+    _saved
+      ..clear()
+      ..addAll(current);
+    _savedOrder = order;
+
+    for (final id in removed) {
+      await _repository.delete(id);
+    }
+    for (final person in changed) {
+      await _repository.save(person);
+    }
+    if (reordered) await _repository.saveOrder(order);
   }
 
   Future<void> resetAllToDefaults() async {
-    state = await _storage.resetToDefaults();
+    final defaults = _defaults();
+    _unreadable = false;
+    _loaded = true;
+    state = defaults;
+    await _replaceAll(defaults);
   }
 
   /// Saves edits and keeps what follows from the attributes in step: hit
@@ -89,26 +175,22 @@ void addEquipment(int personIndex, EquipmentItem item) {
     _save();
   }
 
-  /// Decrements 1 use from a consumable/kit. Removes it if remainingUses hits 0.
-  void consumeEquipmentUse(int personIndex, String itemName) {
-    final newState = [...state];
-    final person = newState[personIndex];
-    final updated = [...person.equipment];
-    final idx = updated.indexWhere((e) => e.name == itemName);
-    if (idx == -1) return;
+  /// Takes one use from a kit or consumable. An empty item stays in the
+  /// inventory, so it can be restocked.
+  void consumeEquipmentUse(int personIndex, int equipmentIndex) {
+    final item = state[personIndex].equipment[equipmentIndex];
+    final left = item.remainingUses;
+    if (left == null || left <= 0) return;
+    item.remainingUses = left - 1;
+    state = [...state];
+    _save();
+  }
 
-    final item = updated[idx];
-    if (item.remainingUses != null) {
-      final nextUses = item.remainingUses! - 1;
-      if (nextUses <= 0) {
-        updated.removeAt(idx);
-      } else {
-        item.remainingUses = nextUses;
-      }
-      person.equipment = updated;
-      state = newState;
-      _save();
-    }
+  void restockEquipment(int personIndex, int equipmentIndex) {
+    final item = state[personIndex].equipment[equipmentIndex];
+    item.remainingUses = item.uses;
+    state = [...state];
+    _save();
   }
 
   int getAttributeScore(String attribute, Person person) {
@@ -655,11 +737,13 @@ void addEquipment(int personIndex, EquipmentItem item) {
     _save();
   }
 
-  void setEncumbrance(int personIndex, Encumberance level) {
+  /// Picks a level by hand, or with `null` goes back to the carried weight.
+  void setEncumbrance(int personIndex, Encumberance? level) {
     if (personIndex < 0 || personIndex >= state.length) return;
-    final newState = [...state];
-    newState[personIndex].condition.encumberance = level;
-    state = newState;
+    final condition = state[personIndex].condition;
+    condition.manualEncumbrance = level != null;
+    condition.encumberance = level ?? Encumberance.normal;
+    state = [...state];
     _save();
   }
 
@@ -853,5 +937,11 @@ void addEquipment(int personIndex, EquipmentItem item) {
 
 final personsNotifierProvider =
     StateNotifierProvider<PersonsNotifier, List<Person>>((ref) {
-      return PersonsNotifier();
+      return PersonsNotifier(
+        ref.watch(personRepositoryProvider),
+        (message) => ref.read(storageProblemProvider.notifier).state = message,
+      );
     });
+
+/// Set when the saved characters could not be read.
+final storageProblemProvider = StateProvider<String?>((ref) => null);

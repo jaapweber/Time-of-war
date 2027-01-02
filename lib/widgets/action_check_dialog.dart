@@ -3,10 +3,12 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/equipment.dart';
 import '../models/person.dart';
 import '../models/skills.dart';
 import '../provider/persons_provider.dart';
 import '../services/action_check_calculator.dart';
+import '../services/equipment_rules.dart';
 
 class ActionCheckDialog extends ConsumerStatefulWidget {
   final int personIndex;
@@ -50,6 +52,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
   int _edgeBeforeRoll = 0;
   int _edgeAfterRoll = 0;
   int? _naturalRoll;
+  EquipmentItem? _gear;
 
   late final TextEditingController _rollController;
   late final TextEditingController _customModController;
@@ -144,6 +147,11 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
         widget.skill!.specialisation != null &&
         widget.skill!.specialisation!.trim().isNotEmpty;
 
+    final gearOptions = widget.skill == null
+        ? const <EquipmentItem>[]
+        : EquipmentRules.bonusItems(person, widget.skill!);
+    if (!gearOptions.contains(_gear)) _gear = null;
+
     final ActionCheckSetup setup = widget.skill != null
         ? ActionCheckCalculator.createSkillCheck(
             person: person,
@@ -156,6 +164,9 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
             condition: _condition,
             edgeBurnedBeforeRoll: _edgeBeforeRoll,
             customModifier: _customModifier,
+            equipment: _gear == null
+                ? null
+                : (_gear!.name, _gear!.skillBonus!),
           )
         : ActionCheckCalculator.createAttributeCheck(
             person: person,
@@ -219,6 +230,30 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                 hasSpecialty: hasSpecialty,
                 availableEdge: availableEdge,
               ),
+              if (gearOptions.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text(
+                  'Gear, one item per check:',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    for (final item in gearOptions)
+                      ChoiceChip(
+                        label: Text(
+                          '${item.name} (${_formatSigned(item.skillBonus!)})',
+                        ),
+                        selected: item == _gear,
+                        selectedColor: Colors.amber,
+                        onSelected: (selected) =>
+                            setState(() => _gear = selected ? item : null),
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 12),
               _buildRollInputSection(availableEdge: availableEdge),
               if (result != null) ...[

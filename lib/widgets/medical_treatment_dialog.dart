@@ -10,6 +10,8 @@ import '../models/person.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
 import '../services/condition_rules.dart';
+import '../services/equipment_rules.dart';
+import '../data/equipment.dart';
 
 enum MedicalProcedure { stopBleeding, stabilize, surgery, fieldStim }
 
@@ -55,6 +57,9 @@ class _MedicalTreatmentDialogState
   bool _inadequateHospital = true;
   int _gmModifier = 0;
   int? _selectedRoll;
+
+  /// The kit or dose this treatment uses up: owner and place in the inventory.
+  (int owner, int item)? _supply;
   String _surgicalTarget = 'General Specific Wound';
 
   @override
@@ -85,7 +90,18 @@ class _MedicalTreatmentDialogState
     if (_procedure == MedicalProcedure.surgery) {
       _equipment = MedicalEquipmentType.fieldSurgicalKit;
     }
+    _supply = _supplies(
+      persons,
+    ).where((s) => !EquipmentRules.isEmpty(s.$2)).firstOrNull?.$1;
   }
+
+  /// Medical items with a number of uses, of the medic and the patient.
+  List<((int, int), EquipmentItem)> _supplies(List<Person> persons) => [
+    for (final owner in {_medicIndex, widget.patientIndex})
+      for (final (index, item) in persons[owner].equipment.indexed)
+        if (item.category == 'Medical' && item.remainingUses != null)
+          ((owner, index), item),
+  ];
 
   List<String> _availableSurgicalTargets(Person patient) {
     final targets = <String>[
@@ -269,6 +285,7 @@ class _MedicalTreatmentDialogState
     final persons = ref.watch(personsNotifierProvider);
     final patient = persons[widget.patientIndex];
     final medic = persons[_medicIndex];
+    final supplies = _supplies(persons);
 
     final bool isSurgery = _procedure == MedicalProcedure.surgery;
     final bool isFieldStim = _procedure == MedicalProcedure.fieldStim;
@@ -367,6 +384,36 @@ class _MedicalTreatmentDialogState
               ),
               const SizedBox(height: 12),
 
+              if (supplies.isNotEmpty) ...[
+                DropdownButtonFormField<(int, int)?>(
+                  key: ValueKey('supply_$_medicIndex'),
+                  isExpanded: true,
+                  initialValue: _supply,
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    labelText: 'Use up one from the inventory',
+                  ),
+                  items: [
+                    const DropdownMenuItem(child: Text('Nothing')),
+                    for (final (place, item) in supplies)
+                      DropdownMenuItem(
+                        value: place,
+                        enabled: !EquipmentRules.isEmpty(item),
+                        child: Text(
+                          '${item.name} (${persons[place.$1].name}), '
+                          '${EquipmentRules.isEmpty(item) ? 'empty' : '${item.remainingUses} left'}',
+                          overflow: TextOverflow.ellipsis,
+                          style: EquipmentRules.isEmpty(item)
+                              ? const TextStyle(color: Colors.black38)
+                              : null,
+                        ),
+                      ),
+                  ],
+                  onChanged: (value) => setState(() => _supply = value),
+                ),
+                const SizedBox(height: 12),
+              ],
+
               if (isFieldStim) ...[
                 DropdownButtonFormField<FieldStimType>(
                   isExpanded: true,
@@ -464,6 +511,7 @@ class _MedicalTreatmentDialogState
                     if (val != null) {
                       setState(() {
                         _medicIndex = val;
+                        _supply = null;
                         _selectedRoll = null;
                       });
                     }
@@ -766,6 +814,9 @@ class _MedicalTreatmentDialogState
               ? null
               : () {
                   final notifier = ref.read(personsNotifierProvider.notifier);
+                  if (_supply case (final owner, final item)) {
+                    notifier.consumeEquipmentUse(owner, item);
+                  }
                   if (isFieldStim) {
                     _applyStimEffect(notifier, patient);
                     Navigator.of(context).pop();

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/equipment.dart';
 import '../provider/persons_provider.dart';
+import '../services/equipment_rules.dart';
 import 'myCard.dart';
 
 class EquipmentInventoryWidget extends ConsumerWidget {
@@ -55,23 +56,53 @@ class EquipmentInventoryWidget extends ConsumerWidget {
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
                 final item = items[index];
+                final empty = EquipmentRules.isEmpty(item);
                 final usesText = item.remainingUses != null
                     ? ' • ${item.remainingUses}/${item.uses ?? item.remainingUses} uses'
                     : '';
                 return ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(item.name),
+                  title: Text(
+                    empty ? '${item.name} (empty)' : item.name,
+                    style: empty
+                        ? const TextStyle(color: Colors.black45)
+                        : null,
+                  ),
                   subtitle: Text(
                     '${item.category} • ${item.massKg} kg$usesText\n${item.notes}',
                   ),
                   isThreeLine: true,
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline, size: 18),
-                    tooltip: 'Remove item',
-                    onPressed: () => ref
-                        .read(personsNotifierProvider.notifier)
-                        .removeEquipment(personIndex, index),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (item.remainingUses != null)
+                        IconButton(
+                          icon: Icon(
+                            empty ? Icons.refresh : Icons.exposure_minus_1,
+                            size: 18,
+                          ),
+                          tooltip: empty ? 'Restock' : 'Use once',
+                          onPressed: () {
+                            final notifier = ref.read(
+                              personsNotifierProvider.notifier,
+                            );
+                            empty
+                                ? notifier.restockEquipment(personIndex, index)
+                                : notifier.consumeEquipmentUse(
+                                    personIndex,
+                                    index,
+                                  );
+                          },
+                        ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        tooltip: 'Remove item',
+                        onPressed: () => ref
+                            .read(personsNotifierProvider.notifier)
+                            .removeEquipment(personIndex, index),
+                      ),
+                    ],
                   ),
                 );
               },

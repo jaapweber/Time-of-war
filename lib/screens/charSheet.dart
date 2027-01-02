@@ -94,8 +94,7 @@ class CharSheetState extends ConsumerState<CharSheet> {
               CombatDataWidget(personIndex: personIndex),
             ],
             if (MediaQuery.of(context).size.width > 1180) ...[
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
                 children: [
                   armorsList(
                     armor: person.armor,

@@ -1,14 +1,12 @@
 # Architectuur: opslag en backend-voorbereiding
 
-**Status:** ontwerp. De interfaces hieronder staan nog niet in `lib/`; het ticket is `docs/backlog/25-repository-interfaces.md`.
+**Status:** de interfaces en lokale implementaties staan in `lib/repositories/`. De cloud-implementatie is nog een ontwerp.
 
 ## Huidige situatie
 
-| Onderdeel | Nu | Knelpunt voor een backend |
-| --- | --- | --- |
-| Karakters | `PersonsNotifier` maakt zelf een `CharacterStorageService` aan, die de hele lijst als JSON in `SharedPreferences` zet (`time_of_war_characters_v1`) | De opslag is niet te vervangen of te mocken via Riverpod |
-| Barriers | `EnvironmentNotifier` bewaart alleen in het geheugen | Na een herstart zijn barriers weg, terwijl `Person.activeBarrierId` wel bewaard blijft en dan nergens naar verwijst |
-| Fouten | Bij onleesbare JSON overschrijft `loadCharacters` de opslag met de archetypes | Eén beschadigd karakter wist de hele lijst. Bij een netwerkfout zou dit clouddata kunnen overschrijven |
+- `PersonsNotifier` en `EnvironmentNotifier` krijgen hun repository via Riverpod. Karakters staan onder `time_of_war_characters_v1`, barriers onder `time_of_war_barriers_v1`, voertuigen onder `time_of_war_vehicles_v1`.
+- De notifier slaat alleen gewijzigde karakters op.
+- Onleesbare data blijft staan. De app toont een melding, slaat niets op en maakt bij een reset eerst een kopie (`time_of_war_characters_v1_unreadable`).
 
 ## Ontwerp
 

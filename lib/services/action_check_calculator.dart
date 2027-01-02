@@ -130,6 +130,7 @@ class ActionCheckCalculator {
     ActionCondition condition = ActionCondition.normal,
     int edgeBurnedBeforeRoll = 0,
     int customModifier = 0,
+    (String, int)? equipment,
   }) {
     return const ActionCheckCalculator().buildSkillCheck(
       skill: skill,
@@ -140,6 +141,7 @@ class ActionCheckCalculator {
       condition: condition,
       edgeBurnedBeforeRoll: edgeBurnedBeforeRoll,
       customModifier: customModifier,
+      equipment: equipment,
     );
   }
 
@@ -230,6 +232,7 @@ class ActionCheckCalculator {
     int? wil,
     int edgeBurnedBeforeRoll = 0,
     int customModifier = 0,
+    (String, int)? equipment,
   }) {
     final bool trained = isTrained ?? (skill.skillLevel != null);
     final breakdown = <String, int>{};
@@ -266,6 +269,11 @@ class ActionCheckCalculator {
         breakdown['Attr: ${skill.link2}'] = scoreFor(skill.link2!);
       }
       breakdown['Untrained'] = -4;
+    }
+
+    // One item per check; the book has no rule for stacking them.
+    if (equipment case (final name, final bonus)) {
+      breakdown['Gear: $name'] = bonus;
     }
 
     _appendCommonModifiers(

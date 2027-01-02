@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import '../data/archetypes.dart';
 import '../models/person.dart';
+import 'vehicles.dart';
 import '../provider/persons_provider.dart';
 import '../widgets/CharDataTile.dart';
 import 'charSheetEdit.dart';
@@ -213,6 +214,7 @@ class HomeState extends ConsumerState<Home> {
 
     if (confirmed == true) {
       await ref.read(personsNotifierProvider.notifier).resetAllToDefaults();
+      if (mounted) ref.read(storageProblemProvider.notifier).state = null;
     }
   }
 
@@ -244,6 +246,12 @@ class HomeState extends ConsumerState<Home> {
             ],
           ),
           IconButton(
+            tooltip: 'Vehicles',
+            icon: const Icon(Icons.directions_car),
+            onPressed: () =>
+                Navigator.of(context).pushNamed(VehiclesScreen.routeName),
+          ),
+          IconButton(
             tooltip: 'New character from archetype',
             icon: const Icon(Icons.person_add),
             onPressed: _showCreateFromArchetypeDialog,
@@ -260,7 +268,23 @@ class HomeState extends ConsumerState<Home> {
           ),
         ],
       ),
-      body: persons.isEmpty
+      body: Column(
+        children: [
+          if (ref.watch(storageProblemProvider) case final problem?)
+            MaterialBanner(
+              content: Text(
+                '$problem Your data is untouched, and changes are not saved. '
+                'A reset keeps a backup of the unreadable data.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: _confirmResetDefaults,
+                  child: const Text('Reset characters'),
+                ),
+              ],
+            ),
+          Expanded(
+            child: persons.isEmpty
           ? Center(
               child: Text(
                 npc
@@ -285,6 +309,9 @@ class HomeState extends ConsumerState<Home> {
                 );
               },
             ),
+          ),
+        ],
+      ),
     );
   }
 }

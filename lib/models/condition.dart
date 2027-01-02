@@ -34,6 +34,9 @@ class Condition {
   bool prone;
   bool surpised;
   Encumberance? encumberance = Encumberance.normal;
+
+  /// The player picked [encumberance]; otherwise it follows from the weight.
+  bool manualEncumbrance;
   int leftHandModifier;
   int rightHandModifier;
   int leftArmModifier;
@@ -54,6 +57,7 @@ class Condition {
     this.unconscious = false,
     this.bleeding = false,
     this.encumberance = Encumberance.normal,
+    bool? manualEncumbrance,
     this.evading = false,
     this.walking = false,
     this.running = false,
@@ -76,7 +80,10 @@ class Condition {
     this.poorVision = false,
     List<String>? wounds,
     List<ContinuousEffect>? continuousEffects,
-  }) : wounds = wounds ?? <String>[],
+  }) : manualEncumbrance =
+           manualEncumbrance ??
+           (encumberance ?? Encumberance.normal) != Encumberance.normal,
+       wounds = wounds ?? <String>[],
        continuousEffects = continuousEffects ?? <ContinuousEffect>[];
 
   Map<String, dynamic> toJson() {
@@ -89,6 +96,7 @@ class Condition {
       'unconscious': unconscious,
       'bleeding': bleeding,
       'encumberance': encumberance?.name,
+      'manualEncumbrance': manualEncumbrance,
       'evading': evading,
       'walking': walking,
       'running': running,
@@ -135,6 +143,7 @@ class Condition {
               Encumberance.values,
               (Encumberance value) => value.name,
             ),
+      manualEncumbrance: json['manualEncumbrance'] as bool?,
       evading: (json['evading'] as bool?) ?? false,
       running: (json['running'] as bool?) ?? false,
       walking: (json['walking'] as bool?) ?? false,

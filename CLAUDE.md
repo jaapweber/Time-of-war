@@ -43,7 +43,8 @@ De analyse moet helemaal leeg zijn: ook stijlmeldingen (infos) blokkeren.
 ## Code-afspraken
 
 - Rekenregels zijn pure functies in `lib/services/` (vooral `combat_calculator.dart`), niet in widgets.
-- `PersonsNotifier` beheert en bewaart karakters; `EnvironmentNotifier` beheert gedeelde barriers.
+- `PersonsNotifier` beheert karakters en `EnvironmentNotifier` gedeelde barriers. Ze bewaren via de repositories in `lib/repositories/`.
+- Checks met een worp gaan via `ConditionChecks` en `showAttributeCheckDialog`.
 - Nieuwe JSON-velden krijgen een fallback, zodat bestaande opgeslagen karakters blijven laden.
 - Attributen staan in de volgorde `STR BOD DEX RFL INT WIL CHA EDG`. Zoek ze op naam op, niet op index.
 - Tiered skills wisselen op level 4 van Basic naar Advanced: geef `skillLevel` mee aan `findSkillFromData`.
