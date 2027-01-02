@@ -14,6 +14,9 @@ class MeleeHitCard extends ConsumerStatefulWidget {
   final int personIndex;
   final Damage damage;
 
+  /// `attacker` or `defender`, shown in the title.
+  final String role;
+
   /// The Aimed Shot location, or `Location` when the player still has to roll.
   final String initialLocation;
   final bool applied;
@@ -22,6 +25,7 @@ class MeleeHitCard extends ConsumerStatefulWidget {
   const MeleeHitCard({
     required this.personIndex,
     required this.damage,
+    required this.role,
     required this.applied,
     required this.onApplied,
     this.initialLocation = 'Location',
@@ -104,7 +108,7 @@ class _MeleeHitCardState extends ConsumerState<MeleeHitCard> {
           ],
         ],
       ),
-      'Damage to ${person.name}',
+      'Damage to ${widget.role}: ${person.name}',
     );
   }
 }
