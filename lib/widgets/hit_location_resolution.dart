@@ -18,17 +18,25 @@ const _abdomenEffects =
     '5: Knockdown Check\n6: Internal Damage (1D6 and a Bleeding Check)';
 
 /// Applies what got through the armor to [location]: damage or Fatigue, the
-/// wound effect, and then the checks it calls for (pp. 184, 190-192).
+/// wound effect, and then the checks it calls for (pp. 184, 190-192). When one
+/// event strikes several locations, only the first costs Fatigue and only the
+/// last runs the checks.
 Future<void> applyLocationDamageAndEffects({
   required BuildContext context,
   required int personIndex,
   required Damage totalDamage,
   required String location,
+  bool knockdown = false,
+  bool firstOfSeries = true,
+  bool lastOfSeries = true,
 }) async {
-  if (totalDamage.damage <= 0) return;
-
   final checks = ConditionChecks.of(context, personIndex);
   final notifier = checks.notifier;
+  if (knockdown) notifier.setKnockdownCheck(personIndex, true);
+  if (totalDamage.damage <= 0) {
+    if (lastOfSeries) await checks.runPending();
+    return;
+  }
 
   if (totalDamage.isSubduing) {
     final fatigue = CombatCalculator.computeLocationFatigue(
@@ -47,7 +55,7 @@ Future<void> applyLocationDamageAndEffects({
     location: location,
     person: checks.person,
   );
-  notifier.damagePerson(damage, personIndex, false);
+  notifier.damagePerson(damage, personIndex, !firstOfSeries);
   if (ConditionRules.causesBleedingCheck(checks.person, damage)) {
     notifier.setBleedingCheck(personIndex, true);
   }
@@ -81,7 +89,7 @@ Future<void> applyLocationDamageAndEffects({
       if (shattered) notifier.setBleedingCheck(personIndex, true);
   }
 
-  await checks.runPending();
+  if (lastOfSeries) await checks.runPending();
 }
 
 Future<void> _rollLocationEffect(

@@ -82,6 +82,7 @@ Beide partijen passen modifiers toe alsof zij zelf de aanvaller zijn:
 * Attacker slaagt & Defender faalt → Defender is *grappled*.
 * Attacker faalt & Defender slaagt → Grapple wordt omgedraaid (Attacker is *grappled*).
 * **Maintain (`p. 176`):** elke beurt een Simple Action in plaats van een melee-aanval. Opposed STR Attribute Check, met beider Martial Arts-level, Injury modifier en de grapple-modifiers. De grapple breekt als de grappler faalt of de grappled een hogere MoS heeft.
+* *Afspraak app:* de grapple-check gebruikt `TN 12` van een Single Attribute Check. De tabel op `p. 177` noemt de TN van Martial Arts; dat spreekt `p. 176` tegen.
 * **Break (`p. 176`):** Simple Action voor de grappled; bij meer grapplers een check tegen elke grappler.
 * Tijdens grapple: Grappler krijgt `+2`, Grappled krijgt `+1` op melee-acties tegen elkaar.
 

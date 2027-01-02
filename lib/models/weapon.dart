@@ -21,6 +21,9 @@ class Weapon {
   int? burst;
   int? recoil;
 
+  /// Power points one shot, or one turn of melee, takes from a power pack.
+  int? pps;
+
   Weapon(
       {required this.weaponName,
       required this.armorPiercing,
@@ -37,7 +40,8 @@ class Weapon {
       this.notes,
       this.mass,
       this.burst,
-      this.recoil});
+      this.recoil,
+      this.pps});
 
   /// A separate copy, so ammo and edits never touch the weapon catalogue.
   Weapon copy() => Weapon.fromJson(toJson());
@@ -58,7 +62,8 @@ class Weapon {
         'notes': notes,
         'mass': mass,
         'burst': burst,
-        'recoil': recoil
+        'recoil': recoil,
+        'pps': pps
       };
 
   factory Weapon.fromJson(dynamic json) {
@@ -79,6 +84,7 @@ class Weapon {
       mass: json['mass'],
       burst: json['burst'],
       recoil: json['recoil'],
+      pps: json['pps'],
     );
   }
 }

@@ -931,6 +931,7 @@ class CombatCalculator {
     required bool isGrappler,
     required bool isGrappled,
     required int customModifier,
+    bool blind = false,
     int? naturalRoll,
   }) {
     final skillResult = meleeSkillRollForSelection(
@@ -994,7 +995,9 @@ class CombatCalculator {
     final oppStunMod = (opponentStunned || opponentSurprised) ? 2 : 0;
     final rangedInMeleeMod =
         isUsingRangedWeapon ? -2 + 1 : 0; // -2 melee penalty, +1 Point-Blank
-    final aimedMod = aimed ? aimedShotModifier(hitLocation) : 0;
+    // Fighting blind counts as Full Cover and rules out an Aimed Shot (p. 176).
+    final blindMod = blind ? -4 : 0;
+    final aimedMod = aimed && !blind ? aimedShotModifier(hitLocation) : 0;
     final grappleMod = isGrappleAttempt
         ? -1
         : isGrappler
@@ -1022,6 +1025,7 @@ class CombatCalculator {
         weaponNoteMod +
         opponentWeaponDefMod +
         aimedMod +
+        blindMod +
         grappleMod +
         customModifier;
 

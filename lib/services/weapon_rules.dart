@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../data/weapons.dart';
 import '../models/person.dart';
 import '../models/weapon.dart';
 import 'combat_calculator.dart';
@@ -116,6 +117,31 @@ class WeaponRules {
     FireMode.burst => shots.clamp(1, max(burstRating, 1)),
     FireMode.suppression => 2 * max(burstRating, 1),
   };
+
+  static const int powerPackCapacity = 20;
+
+  /// Power points per shot, from the weapon or its notes (`5 PPS`, `1PPS`). An
+  /// option like `+0.25 PPS` is not a price.
+  static int? powerPerShot(Weapon weapon) {
+    if (weapon.pps != null) return weapon.pps;
+    final match = RegExp(
+      r'(?<![+.\d])(\d+)\s*PPS',
+    ).firstMatch(_notes(weapon));
+    if (match != null) return int.parse(match.group(1)!);
+    // Characters saved before PPS existed: use the catalogue.
+    return listofWeapons
+        .where((known) => known.weaponName == weapon.weaponName)
+        .firstOrNull
+        ?.pps;
+  }
+
+  /// Shots or turns left; a powered weapon without a count has a full standard
+  /// Power Pack. `null` for weapons that use nothing.
+  static int? shotsLeft(Weapon weapon) {
+    if (weapon.shots != null) return weapon.shots;
+    final pps = powerPerShot(weapon);
+    return pps == null || pps == 0 ? null : powerPackCapacity ~/ pps;
+  }
 
   static SpecialDamage? specialDamageOf(Weapon weapon) {
     if (weapon.damageType != 'S') return null;

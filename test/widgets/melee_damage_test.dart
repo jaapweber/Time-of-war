@@ -99,9 +99,8 @@ void main() {
     await tester.pumpAndSettle();
 
     if (armed) {
-      for (final key in ['att_wep_Alpha_Unarmed', 'def_wep_Bravo_Unarmed']) {
-        await tap(tester, find.byKey(ValueKey(key)));
-        await tap(tester, find.text('TEST SWORD').last);
+      for (final key in ['att_wep_Alpha_TEST SWORD', 'def_wep_Bravo_TEST SWORD']) {
+        await tap(tester, find.byKey(Key(key)));
       }
     }
     return container;

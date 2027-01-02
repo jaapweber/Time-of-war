@@ -338,6 +338,7 @@ List<Weapon> archaicMelee = [
 List<Weapon> modernMelee = [
   Weapon(
       weaponName: 'MEDUSA WHIP',
+      pps: 1,
       armorPiercing: 0,
       damageType: 'E',
       damage: 1,
@@ -349,6 +350,7 @@ List<Weapon> modernMelee = [
           '+1 TO-HIT; MAY ADD +1D BD PER +0.25 PPS, TO MAX OF 9D AT 3PPS; DO NOT ADD STR DAMAGE'),
   Weapon(
       weaponName: 'MINI STUNSTICK',
+      pps: 1,
       armorPiercing: 0,
       damageType: 'E',
       damage: 3,
@@ -359,6 +361,7 @@ List<Weapon> modernMelee = [
       notes: 'DO NOT ADD STR DAMAGE'),
   Weapon(
       weaponName: 'NEURAL LASH',
+      pps: 1,
       armorPiercing: 0,
       damageType: 'E',
       damage: 5,
@@ -369,6 +372,7 @@ List<Weapon> modernMelee = [
       notes: 'DO NOT ADD STR DAMAGE'),
   Weapon(
       weaponName: 'NEURAL WHIP',
+      pps: 2,
       armorPiercing: 0,
       damageType: 'E',
       damage: 5,
@@ -379,6 +383,7 @@ List<Weapon> modernMelee = [
       notes: 'DO NOT ADD STR DAMAGE'),
   Weapon(
       weaponName: 'STUNSTICK',
+      pps: 1,
       armorPiercing: 0,
       damageType: 'E',
       damage: 4,
@@ -389,6 +394,7 @@ List<Weapon> modernMelee = [
       notes: 'DO NOT ADD STR DAMAGE'),
   Weapon(
       weaponName: 'STUN-STAFF, SINGLE-END',
+      pps: 1,
       armorPiercing: 0,
       damageType: 'E',
       damage: 4,
@@ -399,6 +405,7 @@ List<Weapon> modernMelee = [
       notes: ''),
   Weapon(
       weaponName: 'STUN-STAFF, DOUBLE-END',
+      pps: 2,
       armorPiercing: 0,
       damageType: 'E',
       damage: 4,
@@ -409,6 +416,7 @@ List<Weapon> modernMelee = [
       notes: ''),
   Weapon(
       weaponName: 'MONOWIRE',
+      pps: 1,
       armorPiercing: 4,
       damageType: 'M',
       damage: 5,
@@ -418,6 +426,7 @@ List<Weapon> modernMelee = [
       notes: '-2 TO ATTACK ROLL; REQUIRES AIMED SHOT HIT TO HEAD'),
   Weapon(
       weaponName: 'VIBROAXE',
+      pps: 2,
       armorPiercing: 6,
       damageType: 'M',
       damage: 4,
@@ -427,6 +436,7 @@ List<Weapon> modernMelee = [
       notes: '-1 TO ATTACK ROLL'),
   Weapon(
       weaponName: 'VIBROBLADE/VIBRODAGGER',
+      pps: 1,
       armorPiercing: 6,
       damageType: 'M',
       damage: 2,
@@ -436,6 +446,7 @@ List<Weapon> modernMelee = [
       notes: ''),
   Weapon(
       weaponName: 'VIBROKATANA',
+      pps: 2,
       armorPiercing: 6,
       damageType: 'M',
       damage: 3,
@@ -445,6 +456,7 @@ List<Weapon> modernMelee = [
       notes: '+1 TO ATTACK ROLL'),
   Weapon(
       weaponName: 'VIBROMACE',
+      pps: 3,
       armorPiercing: 3,
       damageType: 'M',
       damage: 5,
@@ -454,6 +466,7 @@ List<Weapon> modernMelee = [
       notes: '-2 TO ATTACK ROLL'),
   Weapon(
       weaponName: 'VIBROSWORD',
+      pps: 1,
       armorPiercing: 6,
       damageType: 'M',
       damage: 3,
@@ -463,6 +476,7 @@ List<Weapon> modernMelee = [
       notes: ''),
   Weapon(
     weaponName: 'VIBROSWORD, CLAN',
+    pps: 2,
     armorPiercing: 7,
     damageType: 'M',
     damage: 3,
