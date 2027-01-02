@@ -1,14 +1,14 @@
 import '../models/vehicle.dart';
 
-/// Civilian and light vehicles with Tactical Armor (pp. 324-325).
+/// Civilian and light vehicles with Tactical Armor (pp. 324-325, errata v4.0).
 final List<Vehicle> vehicleCatalogue = [
   Vehicle(name: 'Routemaster Hoverbus', front: 1, side: 1, rear: 1, bar: 3),
-  Vehicle(name: 'Crimson Streak Hover Racer', front: 3, side: 2, rear: 1, bar: 8),
+  Vehicle(name: 'Crimson Streak Hover Racer', front: 2, side: 2, rear: 1, bar: 8),
   Vehicle(name: 'Bayamo Hoverbike', front: 1, side: 1, rear: 1, bar: 2),
   Vehicle(name: 'Slipper LX Hovercar', front: 1, side: 1, rear: 1, bar: 4),
-  Vehicle(name: 'Air Car Hovercraft', front: 2, side: 2, rear: 1, bar: 3),
-  Vehicle(name: 'Feicui Aircar Hovercraft', front: 2, side: 2, rear: 1, bar: 2),
-  Vehicle(name: 'Hurricane Hover Car', front: 2, side: 1, rear: 2, bar: 2),
+  Vehicle(name: 'Air Car Hovercraft', front: 2, side: 1, rear: 2, bar: 3),
+  Vehicle(name: 'Feicui Aircar Hovercraft', front: 3, side: 1, rear: 1, bar: 3),
+  Vehicle(name: 'Hurricane Hover Car', front: 2, side: 1, rear: 1, bar: 2),
   Vehicle(name: 'Turbofan Car', front: 1, side: 1, rear: 1, bar: 2),
   Vehicle(name: 'Coanda Personal WiGE', front: 1, side: 1, rear: 1, bar: 6),
   Vehicle(name: 'Saturnus V Racer', front: 2, side: 1, rear: 2, bar: 6),
@@ -19,16 +19,16 @@ final List<Vehicle> vehicleCatalogue = [
   Vehicle(name: 'Skoda "Growler" Utility Truck', front: 1, side: 1, rear: 1, bar: 2),
   Vehicle(name: 'Bulldog Medium Truck', front: 1, side: 1, rear: 1, bar: 2),
   Vehicle(name: 'Avanti Luxury Sedan', front: 3, side: 2, rear: 2, bar: 3),
-  Vehicle(name: 'Jeep', front: 2, side: 2, rear: 2, bar: 5),
+  Vehicle(name: 'Jeep', front: 2, side: 2, rear: 1, bar: 5),
   Vehicle(name: 'Jitney (Minibus)', front: 4, side: 3, rear: 2, bar: 3),
   Vehicle(name: 'Macadam Ground Car', front: 2, side: 1, rear: 1, bar: 2),
   Vehicle(name: 'Speeder', front: 3, side: 1, rear: 1, bar: 5),
   Vehicle(name: 'Transport, Heavy', front: 6, side: 5, rear: 5, bar: 5),
   Vehicle(name: 'Typhoon Ground Car', front: 3, side: 1, rear: 1, bar: 2),
-  Vehicle(name: 'Jet Sled Tracked Snowmobile', front: 0, side: 0, rear: 0, bar: 2),
+  Vehicle(name: 'Jet Sled Tracked Snowmobile', front: 1, side: 1, rear: 1, bar: 2),
   Vehicle(name: 'Jetta Coruna 4X Jet', front: 15, side: 9, rear: 6, bar: 2),
   Vehicle(name: 'Zanadu Air Bus Jet', front: 13, side: 13, rear: 13, bar: 6),
   Vehicle(name: 'Soar Helicopter', front: 5, side: 3, rear: 2, rotor: 2, bar: 4),
   Vehicle(name: 'Whitestreak Jetski', front: 0, side: 0, rear: 0, bar: 2),
-  Vehicle(name: 'Atlantia Luxury Yacht', front: 25, side: 16, rear: 11, bar: 3),
+  Vehicle(name: 'Atlantia Luxury Yacht', front: 25, side: 16, rear: 10, bar: 3),
 ];

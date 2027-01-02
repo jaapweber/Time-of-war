@@ -402,7 +402,8 @@ class CombatCalculator {
     );
   }
 
-  /// Fatigue from a subduing hit, scaled the same way (p. 184, p. 190).
+  /// Fatigue from a subduing hit, scaled the same way (p. 184, p. 190). A half
+  /// point left by Toughness is dropped (errata v4.0 for p. 189).
   static int computeLocationFatigue({
     required int damageOnLocation,
     required String location,
@@ -414,6 +415,7 @@ class CombatCalculator {
       person,
       glassJaw: 2,
       toughness: 0.5,
+      halfDown: true,
     );
   }
 
@@ -431,6 +433,7 @@ class CombatCalculator {
     Person person, {
     required double glassJaw,
     required double toughness,
+    bool halfDown = false,
   }) {
     if (damage <= 0) return 0;
 
@@ -441,7 +444,10 @@ class CombatCalculator {
         : hasTrait('Toughness')
         ? toughness
         : 1.0;
-    return (damage * locationMultiplier(location) * traitFactor).ceil();
+    final scaled = damage * locationMultiplier(location) * traitFactor;
+    return halfDown && traitFactor == toughness
+        ? (scaled - 0.5).ceil()
+        : scaled.ceil();
   }
 
   static bool isSubduingDamage(Damage damage) {
@@ -510,37 +516,17 @@ class CombatCalculator {
     }
   }
 
+  /// An Attribute Check on the linked attributes, with -4 for any untrained
+  /// skill (p. 41, corrected third printing).
   static SkillRollResult untrainedSkillRoll(Skill skill, Person person) {
-    switch (skill.complexity) {
-      case 'SB':
-        return SkillRollResult(
-          rollModifier: attributeScore(person, skill.link1) - 4,
-          targetNumber: 12,
-        );
-      case 'CB':
-        return SkillRollResult(
-          rollModifier: attributeScore(person, skill.link1) - 5,
-          targetNumber: 12,
-        );
-      case 'SA':
-        return SkillRollResult(
-          rollModifier:
-              attributeScore(person, skill.link1) +
-              attributeScore(person, skill.link2!) -
-              4,
-          targetNumber: 18,
-        );
-      case 'CA':
-        return SkillRollResult(
-          rollModifier:
-              attributeScore(person, skill.link1) +
-              attributeScore(person, skill.link2!) -
-              5,
-          targetNumber: 18,
-        );
-      default:
-        return const SkillRollResult(rollModifier: 0, targetNumber: 12);
-    }
+    final link2 = skill.link2;
+    return SkillRollResult(
+      rollModifier:
+          attributeScore(person, skill.link1) +
+          (link2 == null ? 0 : attributeScore(person, link2)) -
+          4,
+      targetNumber: link2 == null ? 12 : 18,
+    );
   }
 
   static SkillRollResult weaponSkillRoll(Person person, int weaponIndex) {
@@ -664,7 +650,7 @@ class CombatCalculator {
     if (moved < 46) return -1;
     if (moved < 76) return -2;
     if (moved < 106) return -3;
-    if (moved < 150) return -4;
+    if (moved <= 150) return -4;
     return -5;
   }
 

@@ -150,7 +150,7 @@ var archetypeFarid = {
       "specialisation": null
     },
     {
-      "skillName": "Gunnery / 'Mech (Laser)",
+      "skillName": "Gunnery / 'Mech (Energy)",
       "tier": null,
       "skillLevel": 5,
       "link1": "RFL",

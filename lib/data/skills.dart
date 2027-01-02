@@ -336,7 +336,7 @@ List<Skill> skillList = [
       targetNumber: 8,
       complexity: 'SA'),
   Skill(
-      skillName: 'Gunnery / \'Mech (Laser)',
+      skillName: 'Gunnery / \'Mech (Energy)',
       link1: 'RFL',
       link2: 'DEX',
       targetNumber: 8,

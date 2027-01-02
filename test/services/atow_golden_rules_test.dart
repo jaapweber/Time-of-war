@@ -317,7 +317,7 @@ void main() {
       expect(cleanMiss.isCoverHit, isFalse);
     });
 
-    test('Untrained skill checks apply -4/-5 penalty against TN 12/18', () {
+    test('Untrained skill checks apply -4 against TN 12/18 (p. 41, #64)', () {
       final p = _person(dex: 6, rfl: 5);
 
       final sb = CombatCalculator.untrainedSkillRoll(
@@ -345,7 +345,7 @@ void main() {
         p,
       );
       expect(ca.targetNumber, 18);
-      expect(ca.rollModifier, 6); // (5 + 6) - 5
+      expect(ca.rollModifier, 7); // (5 + 6) - 4
     });
   });
 
@@ -1078,7 +1078,9 @@ void main() {
 
       expect(fatigue(normal, 'Head'), 10);
       expect(fatigue(normal, 'Left arm'), 3); // 2.5
-      expect(fatigue(tough, 'Left arm'), 2); // 5 * 0.5 * 0.5 = 1.25
+      // Errata v4.0 for p. 189 (#76): half points are dropped.
+      expect(fatigue(tough, 'Left arm'), 1); // 5 * 0.5 * 0.5 = 1.25
+      expect(fatigue(tough, 'Chest'), 2); // 2.5
       expect(fatigue(glassJaw, 'Left arm'), 5); // 5 * 0.5 * 2
     });
 

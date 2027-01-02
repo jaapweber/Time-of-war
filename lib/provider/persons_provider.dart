@@ -12,6 +12,7 @@ import '../models/condition.dart';
 import '../models/person.dart';
 import '../models/skills.dart';
 import '../data/archetypes.dart';
+import '../data/catalogue_sync.dart';
 import '../data/skills.dart';
 import '../models/traits.dart';
 import '../models/weapon.dart';
@@ -47,7 +48,9 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
   /// Fresh copies, so damage never changes the archetypes themselves.
   static List<Person> _defaults() => [
     for (final archetype in archetypes)
-      Person.fromJson(jsonDecode(jsonEncode(archetype.toJson()))),
+      syncWithCatalogue(
+        Person.fromJson(jsonDecode(jsonEncode(archetype.toJson()))),
+      ),
   ];
 
   Future<void> _loadSavedCharacters() async {
@@ -59,7 +62,7 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
         await _replaceAll(state);
       } else {
         _remember(saved);
-        state = saved;
+        state = saved.map(syncWithCatalogue).toList();
       }
     } on RepositoryException catch (error) {
       _unreadable = true;

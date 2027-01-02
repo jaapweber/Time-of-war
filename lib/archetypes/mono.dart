@@ -95,7 +95,7 @@ var archetypeMomonosuke = {
       "specialisation": null
     },
     {
-      "skillName": "Gunnery / 'Mech (Laser)",
+      "skillName": "Gunnery / 'Mech (Energy)",
       "tier": null,
       "skillLevel": 9,
       "link1": "RFL",

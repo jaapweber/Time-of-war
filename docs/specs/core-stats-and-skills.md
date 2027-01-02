@@ -8,7 +8,9 @@
 Karakters hebben 8 kern-attributes: `STR`, `BOD`, `RFL`, `DEX`, `INT`, `WIL`, `CHA`, `EDG`.
 
 ### Attribute Link Modifier Tabel
-Gebruikt bij getrainde Skill Checks. Untrained checks gebruiken de attribute-score zelf (`p. 38`).
+Gebruikt bij getrainde Skill Checks. Untrained checks gebruiken de attribute-score zelf, met `-4` (`p. 38`, `p. 41`).
+
+**Leidende bron:** de gecorrigeerde derde druk (2022) plus errata v4.0 (17 november 2024). De pdf uit januari 2010 is een vroege versie en wijkt op punten af (#64).
 | Attribute Score | Link Modifier |
 | :--- | :---: |
 | 0 | `-4` |
@@ -33,9 +35,9 @@ Elke Action Check gebruikt `2D6 + Modifiers ≥ Target Number (TN)`. Een natuurl
 | Code | Type | Getrainde TN | Untrained TN | Untrained Formule |
 | :--- | :--- | :---: | :---: | :--- |
 | `SB` | Simple Basic | `7` | `12` | `Attr(link1) - 4` |
-| `CB` | Complex Basic | `8` | `12` | `Attr(link1) - 5` |
+| `CB` | Complex Basic | `8` | `12` | `Attr(link1) - 4` |
 | `SA` | Simple Advanced | `8` | `18` | `Attr(link1) + Attr(link2) - 4` |
-| `CA` | Complex Advanced | `9` | `18` | `Attr(link1) + Attr(link2) - 5` |
+| `CA` | Complex Advanced | `9` | `18` | `Attr(link1) + Attr(link2) - 4` |
 
 ### Tiered Skills (`pp. 141–142`)
 * Zes skills hebben twee tiers (`lib/data/skills.dart`):

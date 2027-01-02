@@ -114,7 +114,7 @@ Beide partijen passen modifiers toe alsof zij zelf de aanvaller zijn:
 * *Afspraak app:* Continuous damage van wapens en vuur raakt elke End Phase dezelfde locatie, met de armor en multiplier van die locatie. Het boek noemt geen locatie.
 * **Traits (`p. 184`):**
   * *Glass Jaw:* Physical `× 1.5` (ceil), Fatigue `× 2`.
-  * *Toughness:* Physical `× 0.75` (ceil), Fatigue `× 0.5` (ceil).
+  * *Toughness:* Physical `× 0.75` (ceil), Fatigue `× 0.5`, waarbij een half punt naar beneden gaat (errata v4.0 bij `p. 189`; `p. 184` zegt nog naar boven, besluit in #76).
   * *Fit / Handicap:* Fatigue door inspanning en Continuous damage `× 0.5` (naar beneden) of `× 2`.
   * *Pain Resistance:* `+1` op Injury-modifiers; negeert Stun zolang damage `< BOD` (`p. 121`, `p. 184`; niet bij gelijk). Standard en Fatigue tellen daarbij samen, zo lezen we `p. 121`; `p. 184` is minder duidelijk.
 * **End Phase Fatigue Recovery (`p. 189`):** Complex Action (max Walk) herstelt `BOD` punten Fatigue. Bewusteloze karakters herstellen ook `BOD` Fatigue per End Phase.

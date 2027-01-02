@@ -47,7 +47,7 @@ List<Skill> skillsMechwarrior = [
   setSkill(name: 'Career', skillLevel: 3, subskill: 'Soldier'),
   setSkill(name: 'Computers', skillLevel: 1),
   setSkill(
-    name: 'Gunnery / \'Mech (Laser)',
+    name: 'Gunnery / \'Mech (Energy)',
     skillLevel: 3,
   ),
   setSkill(
