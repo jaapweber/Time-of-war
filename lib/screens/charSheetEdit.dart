@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/person.dart';
 import '../provider/persons_provider.dart';
+import '../services/encumbrance_rules.dart';
 import '../utils/download_file.dart';
 import '../widgets/addArmor.dart';
 import '../widgets/addBattleArmor.dart';
@@ -173,7 +174,21 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                       builder: (context) {
                         return AddArmor(
                           onAddArmor: (armor) {
-                            person.armor = [...person.armor, armor];
+                            final worn = [...person.armor];
+                            person.armor = [...worn, armor];
+                            if (EncumbranceRules.armorLayers(person) >
+                                EncumbranceRules.maxArmorLayers) {
+                              person.armor = worn;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'A fourth layer of armor on one location '
+                                    'is not allowed (p. 188).',
+                                  ),
+                                ),
+                              );
+                              return;
+                            }
                             _savePerson(personIndex, person);
                           },
                         );

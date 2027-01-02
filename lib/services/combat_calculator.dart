@@ -9,6 +9,7 @@ import '../models/skills.dart';
 import '../utils/TakePersonalDamage.dart';
 import '../utils/armorLocation.dart';
 import 'action_check_calculator.dart';
+import 'encumbrance_rules.dart';
 import 'weapon_rules.dart';
 
 class ArmorLayerStep {
@@ -472,7 +473,7 @@ class CombatCalculator {
 
   /// Attack roll modifier for the character's encumbrance level (p. 178).
   static int encumbranceModifier(Person person) {
-    switch (person.condition.encumberance) {
+    switch (EncumbranceRules.levelFor(person)) {
       case Encumberance.encumbered:
         return -1;
       case Encumberance.veryEncumbered:
@@ -480,7 +481,6 @@ class CombatCalculator {
       case Encumberance.overloaded:
         return -3;
       case Encumberance.normal:
-      case null:
         return 0;
     }
   }

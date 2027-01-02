@@ -50,7 +50,7 @@ class _AddArmorState extends State<AddArmor> {
                     'BAR: ${armor.melee}/${armor.ballistic}/${armor.energy}/${armor.explosive}',
                   ),
                   onTap: () {
-                    widget.onAddArmor(armor);
+                    widget.onAddArmor(armor.copy());
 
                     Navigator.pop(context);
                   },

@@ -6,6 +6,7 @@ import 'screens/ranged.dart';
 import 'screens/charSheet.dart';
 import 'screens/home_screen.dart';
 import 'screens/melee.dart';
+import 'screens/vehicles.dart';
 import 'utils/combat_pair.dart';
 
 void main() {
@@ -33,7 +34,7 @@ class MyApp extends StatelessWidget {
         CharSheet.routeName: (context) => const CharSheet(),
         CharSheetEdit.routeName: (context) => CharSheetEdit(),
         Home.routeName: (context) => const Home(),
-        
+        VehiclesScreen.routeName: (context) => const VehiclesScreen(),
       },
     );
   }

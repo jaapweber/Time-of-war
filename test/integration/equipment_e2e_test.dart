@@ -130,18 +130,51 @@ void main() {
       expect(find.text('DELUXE TOOLKIT'), findsOneWidget);
 
       // -----------------------------------------------------------------------
-      // STEP 4: Consume uses on Advanced Medical Kit until auto-removed at 0
+      // STEP 4: Consume uses on Advanced Medical Kit until empty; the item stays and can be restocked
       // -----------------------------------------------------------------------
-      personsNotifier.consumeEquipmentUse(alexIdx, 'ADVANCED MEDICAL KIT');
+      personsNotifier.consumeEquipmentUse(
+        alexIdx,
+        personsNotifier.state[alexIdx].equipment.indexWhere(
+          (item) => item.name == 'ADVANCED MEDICAL KIT',
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.textContaining('3/4 uses'), findsOneWidget);
 
-      personsNotifier.consumeEquipmentUse(alexIdx, 'ADVANCED MEDICAL KIT');
-      personsNotifier.consumeEquipmentUse(alexIdx, 'ADVANCED MEDICAL KIT');
-      personsNotifier.consumeEquipmentUse(alexIdx, 'ADVANCED MEDICAL KIT');
+      personsNotifier.consumeEquipmentUse(
+        alexIdx,
+        personsNotifier.state[alexIdx].equipment.indexWhere(
+          (item) => item.name == 'ADVANCED MEDICAL KIT',
+        ),
+      );
+      personsNotifier.consumeEquipmentUse(
+        alexIdx,
+        personsNotifier.state[alexIdx].equipment.indexWhere(
+          (item) => item.name == 'ADVANCED MEDICAL KIT',
+        ),
+      );
+      personsNotifier.consumeEquipmentUse(
+        alexIdx,
+        personsNotifier.state[alexIdx].equipment.indexWhere(
+          (item) => item.name == 'ADVANCED MEDICAL KIT',
+        ),
+      );
       await tester.pumpAndSettle();
 
-      expect(find.text('ADVANCED MEDICAL KIT'), findsNothing);
+      expect(find.text('ADVANCED MEDICAL KIT (empty)'), findsOneWidget);
+      await tester.tap(find.byTooltip('Restock'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('4/4 uses'), findsOneWidget);
+      await tester.tap(find.byTooltip('Use once'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('3/4 uses'), findsOneWidget);
+      personsNotifier.removeEquipment(
+        alexIdx,
+        personsNotifier.state[alexIdx].equipment.indexWhere(
+          (item) => item.name == 'ADVANCED MEDICAL KIT',
+        ),
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Carried Gear (50.00 kg)'), findsOneWidget);
 
       // -----------------------------------------------------------------------

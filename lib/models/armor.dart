@@ -121,6 +121,9 @@ class Armor {
     extendedLifeSupport = json['extendedLifeSupport'] == true;
     fireResistant = json['fireResistant'] == true;
   }
+
+  /// Deep copy, so wear never reaches the catalogue.
+  Armor copy() => Armor.fromJson(jsonDecode(jsonEncode(toJson())));
 }
 
 class BattleArmor {
