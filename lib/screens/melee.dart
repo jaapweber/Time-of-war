@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/damage.dart';
 import '../models/person.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
 import '../widgets/combatDataWidget.dart';
 import '../widgets/encumbrance_dropdown.dart';
+import '../widgets/melee_hit_card.dart';
 import '../widgets/myCard.dart';
 import 'home_screen.dart';
 
@@ -48,6 +50,22 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
   // Defender's choice after a higher MoS (errata v4.0 for p. 175), kept with
   // the exchange it was made for so that it never carries over to another one.
   ({String exchange, bool negate})? _defenderChoice;
+
+  // The exchange as it stood when the first hit was applied. Stun, Fatigue and
+  // wounds from that hit must not change the rolls that caused it.
+  ({
+    MeleeSideEvaluation attacker,
+    MeleeSideEvaluation defender,
+    MeleeExchangeResult result,
+    Set<String> appliedTo,
+  })? _appliedExchange;
+
+  void _startNewExchange() {
+    _attackerRoll = null;
+    _defenderRoll = null;
+    _defenderChoice = null;
+    _appliedExchange = null;
+  }
 
   static const List<String> _moveModes = [
     'Stand',
@@ -123,9 +141,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       _aimed = false;
       _hitLocation = 'Location';
       _defenderImmobile = false;
-      _attackerRoll = null;
-      _defenderRoll = null;
-      _defenderChoice = null;
+      _startNewExchange();
     });
   }
 
@@ -170,7 +186,10 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     final defOptions = _weaponOptionsFor(defender);
     if (!defOptions.contains(_defenderWeapon)) _defenderWeapon = 'Unarmed';
 
-    final attEval = CombatCalculator.evaluateMeleeSide(
+    final applied = _appliedExchange;
+
+    final attEval = applied?.attacker ??
+        CombatCalculator.evaluateMeleeSide(
       actor: attacker,
       opponent: defender,
       selectedWeaponName: _attackerWeapon,
@@ -195,7 +214,8 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       naturalRoll: _attackerRoll,
     );
 
-    final defEval = CombatCalculator.evaluateMeleeSide(
+    final defEval = applied?.defender ??
+        CombatCalculator.evaluateMeleeSide(
       actor: defender,
       opponent: attacker,
       selectedWeaponName: _defenderWeapon,
@@ -234,8 +254,9 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
         ? _defenderChoice!.negate
         : null;
 
-    final MeleeExchangeResult? exchangeResult =
-        (_attackerRoll != null && (_defenderImmobile || _defenderRoll != null))
+    final MeleeExchangeResult? exchangeResult = applied != null
+        ? applied.result
+        : (_attackerRoll != null && (_defenderImmobile || _defenderRoll != null))
             ? CombatCalculator.resolveMeleeExchange(
                 attacker: attacker,
                 defender: defender,
@@ -251,6 +272,22 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 defenderNegates: defenderNegates ?? false,
               )
             : null;
+
+    // A mutual hit waits for the defender's choice.
+    final bool hitsAreFinal =
+        exchangeResult?.outcome != MeleeExchangeOutcome.mutualHit ||
+        applied != null ||
+        defenderNegates == false;
+    final hits = <(int, Damage, String)>[
+      if (hitsAreFinal && exchangeResult?.damageToDefender != null)
+        (
+          defenderIndex,
+          exchangeResult!.damageToDefender!,
+          _aimed ? _hitLocation : 'Location',
+        ),
+      if (hitsAreFinal && exchangeResult?.damageToAttacker != null)
+        (attackerIndex, exchangeResult!.damageToAttacker!, 'Location'),
+    ];
 
     final bool isWide = MediaQuery.of(context).size.width >= 960;
 
@@ -272,7 +309,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
           index: attackerIndex,
           onChanged: (newIdx) => setState(() {
             attackerIndex = newIdx;
-            _attackerRoll = null;
+            _startNewExchange();
           }),
         ),
         _buildAttackerOptionsCard(attacker, attOptions),
@@ -282,6 +319,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
           encumbranceModifier: CombatCalculator.encumbranceModifier(attacker),
           selectedRoll: _attackerRoll,
           onRoll: (r) => setState(() {
+            if (applied != null) _startNewExchange();
             _attackerRoll = r;
             _defenderChoice = null;
           }),
@@ -308,7 +346,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
           index: defenderIndex,
           onChanged: (newIdx) => setState(() {
             defenderIndex = newIdx;
-            _defenderRoll = null;
+            _startNewExchange();
           }),
         ),
         _buildDefenderOptionsCard(defender, defOptions),
@@ -332,6 +370,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 encumbranceModifier: CombatCalculator.encumbranceModifier(defender),
                 selectedRoll: _defenderRoll,
                 onRoll: (r) => setState(() {
+                  if (applied != null) _startNewExchange();
                   _defenderRoll = r;
                   _defenderChoice = null;
                 }),
@@ -387,10 +426,46 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
               exchangeResult,
               defenderName: defender.name ?? 'Defender',
               defenderNegates: defenderNegates,
-              onDefenderChoice: (negate) => setState(
-                () => _defenderChoice = (exchange: exchange, negate: negate),
-              ),
+              onDefenderChoice: applied != null
+                  ? null
+                  : (negate) => setState(
+                      () => _defenderChoice = (
+                        exchange: exchange,
+                        negate: negate,
+                      ),
+                    ),
             ),
+            for (final (index, damage, location) in hits)
+              MeleeHitCard(
+                key: ValueKey(
+                  'melee_hit_${persons[index].id}_${damage.armorPiercing}'
+                  '_${damage.damage}_$location',
+                ),
+                personIndex: index,
+                damage: damage,
+                initialLocation: location,
+                applied: applied?.appliedTo.contains(persons[index].id) ?? false,
+                onApplied: () => setState(() {
+                  _appliedExchange = (
+                    attacker: attEval,
+                    defender: defEval,
+                    result: exchangeResult!,
+                    appliedTo: {
+                      ...?_appliedExchange?.appliedTo,
+                      persons[index].id,
+                    },
+                  );
+                }),
+              ),
+            if (applied != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: const Text('New exchange'),
+                  onPressed: () => setState(_startNewExchange),
+                ),
+              ),
           ],
         ),
       ),
@@ -933,7 +1008,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     MeleeExchangeResult? result, {
     required String defenderName,
     required bool? defenderNegates,
-    required ValueChanged<bool> onDefenderChoice,
+    required ValueChanged<bool>? onDefenderChoice,
   }) {
     if (result == null) {
       return myCard(
@@ -945,8 +1020,9 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     }
 
     final bool defenderMayChoose =
-        result.outcome == MeleeExchangeOutcome.mutualHit ||
-        result.outcome == MeleeExchangeOutcome.attackNegated;
+        onDefenderChoice != null &&
+        (result.outcome == MeleeExchangeOutcome.mutualHit ||
+            result.outcome == MeleeExchangeOutcome.attackNegated);
 
     final Color accent = switch (result.outcome) {
       MeleeExchangeOutcome.attackerHits => Colors.green.shade800,

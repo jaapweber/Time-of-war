@@ -144,6 +144,7 @@ void main() {
       damageEffect: 'D',
     );
     expect(bravo.condition.fatigue, 3); // 5 * 0.5 = 2.5
+    expect(bravo.condition.stunned, isTrue);
     expect(bravo.condition.damageReceived, 0);
   });
 
@@ -157,5 +158,25 @@ void main() {
       traits: [Trait(traitName: 'Toughness')],
     );
     expect(bravo.condition.fatigue, 5); // 5 * 2 * 0.5
+  });
+
+  testWidgets('a subduing hit stopped by armor does not stun', (tester) async {
+    final bravo = await shootBravo(
+      tester,
+      location: '6 / 8: Chest [1–4] (-2)',
+      damageEffect: 'D',
+      armor: [
+        Armor(
+          name: 'Plate',
+          melee: 10,
+          ballistic: 10,
+          energy: 10,
+          explosive: 10,
+          chest: true,
+        ),
+      ],
+    );
+    expect(bravo.condition.fatigue, 0);
+    expect(bravo.condition.stunned, isFalse);
   });
 }
