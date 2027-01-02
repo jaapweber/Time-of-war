@@ -154,4 +154,14 @@ void main() {
     );
     expect(find.text('Modified Outgoing Damage: 0B/0 '), findsOneWidget);
   });
+
+  testWidgets('another shooter does not keep the damage of the old weapon', (
+    tester,
+  ) async {
+    await pumpRanged(tester);
+    await tap(tester, find.byKey(const ValueKey('attacker_Alpha')));
+    await tap(tester, find.text('Bravo').last);
+
+    expect(find.text('Modified Outgoing Damage: 0B/0 '), findsOneWidget);
+  });
 }

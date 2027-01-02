@@ -424,6 +424,16 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 _selectedWeapon = 'Select Weapon';
                 _selectedMode = 'Select Mode';
                 selectedweaponIndex = 0;
+                totalDamage = Damage(
+                  0,
+                  'B',
+                  0,
+                  ' ',
+                  totalDamage.range,
+                  0,
+                  ' ',
+                  0,
+                );
                 attackerIndex = persons.indexWhere((e) => e.id == newId);
               });
             },
