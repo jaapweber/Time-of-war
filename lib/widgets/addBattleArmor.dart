@@ -3,16 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import '../models/armor.dart';
 import '../data/armor.dart';
 
-class addBattleArmor extends StatefulWidget {
-  const addBattleArmor({super.key, required this.onAddArmor});
+class AddBattleArmor extends StatefulWidget {
+  const AddBattleArmor({super.key, required this.onAddArmor});
 
   final Function onAddArmor;
 
   @override
-  State<addBattleArmor> createState() => _addBattleArmorState();
+  State<AddBattleArmor> createState() => _AddBattleArmorState();
 }
 
-class _addBattleArmorState extends State<addBattleArmor> {
+class _AddBattleArmorState extends State<AddBattleArmor> {
   final queryController = TextEditingController();
   List<BattleArmor> myList = listOfBattleArmor;
 

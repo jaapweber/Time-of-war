@@ -36,7 +36,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          EnvironmentNotifierProvider.overrideWith((ref) => environment),
+          environmentNotifierProvider.overrideWith((ref) => environment),
         ],
         child: MaterialApp(
           home: Scaffold(body: CoverBarrierDialog(defenderIndex: 0)),
@@ -62,7 +62,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          EnvironmentNotifierProvider.overrideWith((ref) => environment),
+          environmentNotifierProvider.overrideWith((ref) => environment),
           personsNotifierProvider.overrideWith((ref) => PersonsNotifier()),
         ],
         child: MaterialApp(

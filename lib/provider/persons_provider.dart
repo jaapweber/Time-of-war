@@ -14,6 +14,7 @@ import '../data/skills.dart';
 import '../models/movement.dart';
 import '../models/traits.dart';
 import '../services/character_storage.dart';
+import '../services/combat_calculator.dart';
 import '../data/equipment.dart';
 
 class PersonsNotifier extends StateNotifier<List<Person>> {
@@ -104,13 +105,7 @@ void addEquipment(int personIndex, EquipmentItem item) {
   }
 
   int getAttributeModifier(String attribute, Person person) {
-    final value = getAttributeScore(attribute, person);
-    if (value == 0) return -4;
-    if (value == 1) return -2;
-    if (value < 4) return -1;
-    if (value < 7) return 0;
-    if (value < 10) return 1;
-    return 2;
+    return CombatCalculator.attributeModifier(person, attribute);
   }
 
   void burnEdge(int personIndex, int points) {
@@ -270,7 +265,7 @@ void addEquipment(int personIndex, EquipmentItem item) {
     }
   }
 
-  void addSkill({
+  void AddSkill({
     required String skill,
     required int personIndex,
     int? skillLevel,

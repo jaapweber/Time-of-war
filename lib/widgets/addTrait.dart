@@ -6,26 +6,26 @@ import '../data/archetypes.dart';
 import '../models/traits.dart';
 import '../data/traits.dart';
 
-class addTrait extends StatefulWidget {
-  addTrait({super.key, required this.onAddTrait});
+class AddTrait extends StatefulWidget {
+  AddTrait({super.key, required this.onAddTrait});
   List<Trait> myList = traitList;
 
   final Function onAddTrait;
 
   @override
-  State<addTrait> createState() => _addTraitState();
+  State<AddTrait> createState() => _AddTraitState();
 }
 
-class _addTraitState extends State<addTrait> {
+class _AddTraitState extends State<AddTrait> {
   final queryController = TextEditingController();
   final TextEditingController _textFieldController = TextEditingController();
   //final TextEditingController _intFieldController = TextEditingController();
 
   var selected = 'Add Trait';
 
-  var selectedTrait;
-  var valueText;
-  var valueInt;
+  Trait? selectedTrait;
+  String? valueText;
+  int? valueInt;
 
   @override
   void dispose() {
@@ -82,22 +82,17 @@ class _addTraitState extends State<addTrait> {
             TextField(
               keyboardType: TextInputType.numberWithOptions(signed: true),
               onChanged: (String value) {
-                //(value.isEmpty) ? value = '0' : {};
-                //(value == '-')
-                //    ? {value = '-', selectedTrait.traitValue = value}
-                //   : {};
-                if (value != '-' || value.isEmpty) {
-                  //selectedTrait.traitValue = int.parse(value);
-                  setState(() {
-                    selectedTrait.traitValue = int.parse(value);
-                    valueInt = int.parse(value);
-                  });
-                }
+                final parsed = int.tryParse(value);
+                if (parsed == null) return;
+                setState(() {
+                  selectedTrait!.traitValue = parsed;
+                  valueInt = parsed;
+                });
               },
               controller: TextEditingController.fromValue(
                 TextEditingValue(
-                  text: (selectedTrait.traitValue != null)
-                      ? selectedTrait.traitValue.toString()
+                  text: (selectedTrait!.traitValue != null)
+                      ? selectedTrait!.traitValue.toString()
                       : '',
                   selection: const TextSelection.collapsed(offset: 0),
                 ),
@@ -106,29 +101,29 @@ class _addTraitState extends State<addTrait> {
             ),
           ],
           if (selectedTrait != null &&
-              (selectedTrait.traitName == 'Enemy' ||
-                  selectedTrait.traitName == 'Bloodmark' ||
-                  selectedTrait.traitName == 'Title/Bloodname' ||
-                  selectedTrait.traitName == 'Extra Income' ||
-                  selectedTrait.traitName == 'Wealth' ||
-                  selectedTrait.traitName == 'Compulsion' ||
-                  selectedTrait.traitName == 'Rank' ||
-                  selectedTrait.traitName == 'Dependent' ||
-                  selectedTrait.traitName == 'Dark Secret' ||
-                  selectedTrait.traitName == 'Design Quirk' ||
-                  selectedTrait.traitName == 'Connections' ||
-                  selectedTrait.traitName == 'Alternate ID' ||
-                  selectedTrait.traitName == 'Enemy' ||
-                  selectedTrait.traitName == 'Property' ||
-                  selectedTrait.traitName == 'Equipped' ||
-                  selectedTrait.traitName == 'Reputation' ||
-                  selectedTrait.traitName == 'Vehicle Level' ||
-                  selectedTrait.traitName == 'Unlucky' ||
-                  selectedTrait.traitName == 'Lost Limb' ||
-                  selectedTrait.traitName == 'Natural Aptitude' ||
-                  selectedTrait.traitName == 'Exceptional Attribute' ||
-                  selectedTrait.traitName == 'In For Life' ||
-                  selectedTrait.traitName == 'Handicap')) ...[
+              (selectedTrait!.traitName == 'Enemy' ||
+                  selectedTrait!.traitName == 'Bloodmark' ||
+                  selectedTrait!.traitName == 'Title/Bloodname' ||
+                  selectedTrait!.traitName == 'Extra Income' ||
+                  selectedTrait!.traitName == 'Wealth' ||
+                  selectedTrait!.traitName == 'Compulsion' ||
+                  selectedTrait!.traitName == 'Rank' ||
+                  selectedTrait!.traitName == 'Dependent' ||
+                  selectedTrait!.traitName == 'Dark Secret' ||
+                  selectedTrait!.traitName == 'Design Quirk' ||
+                  selectedTrait!.traitName == 'Connections' ||
+                  selectedTrait!.traitName == 'Alternate ID' ||
+                  selectedTrait!.traitName == 'Enemy' ||
+                  selectedTrait!.traitName == 'Property' ||
+                  selectedTrait!.traitName == 'Equipped' ||
+                  selectedTrait!.traitName == 'Reputation' ||
+                  selectedTrait!.traitName == 'Vehicle Level' ||
+                  selectedTrait!.traitName == 'Unlucky' ||
+                  selectedTrait!.traitName == 'Lost Limb' ||
+                  selectedTrait!.traitName == 'Natural Aptitude' ||
+                  selectedTrait!.traitName == 'Exceptional Attribute' ||
+                  selectedTrait!.traitName == 'In For Life' ||
+                  selectedTrait!.traitName == 'Handicap')) ...[
             TextField(
               onChanged: (String value) {
                 (value.isEmpty) ? value = '0' : {};
@@ -163,9 +158,8 @@ class _addTraitState extends State<addTrait> {
                   onPressed: () {
                     setState(() {
                       widget.onAddTrait(
-                        setTrait(selectedTrait.traitName, valueInt, valueText),
+                        setTrait(selectedTrait!.traitName, valueInt, valueText),
                       );
-                      //codeDialog = valueText;
                       Navigator.pop(context);
                     });
                   },

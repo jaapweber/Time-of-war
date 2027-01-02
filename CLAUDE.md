@@ -23,11 +23,11 @@ Companion-app voor tabletop: character sheets en combat-ondersteuning. Flutter +
 Een taak is pas klaar als beide commando's slagen:
 
 ```
-flutter analyze --no-fatal-infos
+flutter analyze
 flutter test
 ```
 
-`--no-fatal-infos` staat er omdat de codebase nog 70 bestaande stijlmeldingen heeft (vooral naamgeving). Warnings en errors blokkeren wel. Voeg geen nieuwe infos toe. De vlag vervalt zodra `docs/backlog/27-analyzer-infos.md` is afgerond.
+De analyse moet helemaal leeg zijn: ook stijlmeldingen (infos) blokkeren.
 
 ## Git
 

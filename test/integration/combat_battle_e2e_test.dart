@@ -209,7 +209,7 @@ void main() {
         ProviderScope(
           overrides: [
             personsNotifierProvider.overrideWith((ref) => personsNotifier),
-            EnvironmentNotifierProvider.overrideWith(
+            environmentNotifierProvider.overrideWith(
               (ref) => environmentNotifier,
             ),
           ],

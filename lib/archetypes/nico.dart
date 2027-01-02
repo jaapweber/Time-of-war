@@ -1,8 +1,8 @@
 import '../models/person.dart';
 
-Person nico = Person.fromJson(Cornelis);
+Person nico = Person.fromJson(archetypeCornelis);
 
-var Cornelis = {
+var archetypeCornelis = {
   "id": "911a5a80-3e0a-1d3e-8f9a-d1da2dbdf6f6",
   "name": "Cornelis Pryde",
   "squad": null,

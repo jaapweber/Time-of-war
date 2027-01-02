@@ -18,7 +18,7 @@ class TraitsList extends ConsumerWidget {
     required this.personIndex,
   });
 
-  Widget showTrait(index) {
+  Widget showTrait(int index) {
     String text;
     (traits[index].traitValue != null)
         ? {

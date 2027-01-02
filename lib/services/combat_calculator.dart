@@ -9,6 +9,7 @@ import '../models/skills.dart';
 import '../models/weapon.dart';
 import '../utils/TakePersonalDamage.dart';
 import '../utils/armorLocation.dart';
+import 'action_check_calculator.dart';
 
 class ArmorLayerStep {
   final Armor before;
@@ -322,7 +323,7 @@ class CombatCalculator {
       input.damage,
       input.damageEffect,
       input.range,
-      input.MoS,
+      input.mos,
       input.fireMode,
       input.shotsFired,
       incendiary: input.incendiary,
@@ -459,13 +460,9 @@ class CombatCalculator {
   }
 
   static int attributeModifier(Person person, String attribute) {
-    final value = attributeScore(person, attribute);
-    if (value == 0) return -4;
-    if (value == 1) return -2;
-    if (value < 4) return -1;
-    if (value < 7) return 0;
-    if (value < 10) return 1;
-    return 2;
+    return ActionCheckCalculator.linkModifierForScore(
+      attributeScore(person, attribute),
+    );
   }
 
   static int fatigueModifier(Person person) {
@@ -584,46 +581,6 @@ class CombatCalculator {
       rollModifier: skillLevel + link1Mod + link2Mod,
       targetNumber: skillData.targetNumber,
     );
-  }
-
-  static int meleeWeaponSkillRoll(Person person, int weaponIndex) {
-    if (weaponIndex < 0 || weaponIndex >= person.weapons.length) {
-      return 0;
-    }
-
-    final weapon = person.weapons[weaponIndex];
-    final skillData = findSkillFromData(weapon.weaponSkill);
-    final skillIndex = person.skills.indexWhere(
-      (element) => element.skillName == weapon.weaponSkill,
-    );
-
-    final int skillLevel;
-    if (skillIndex == -1) {
-      skillLevel = -1;
-    } else {
-      skillLevel = person.skills[skillIndex].skillLevel ?? 0;
-    }
-
-    final link1Mod = attributeModifier(person, skillData.link1);
-    final link2Mod = skillData.link2 != null
-        ? attributeModifier(person, skillData.link2!)
-        : 0;
-    final link = link1Mod + link2Mod;
-
-    var weaponRoll = skillLevel == -1 ? -4 + link : skillLevel + link;
-
-    if (skillLevel != -1 && skillIndex != -1) {
-      final spec = person.skills[skillIndex].specialisation;
-      if (spec != null && spec.isNotEmpty) {
-        if (spec == weapon.weaponSpecialisation) {
-          weaponRoll += 1;
-        } else {
-          weaponRoll -= 1;
-        }
-      }
-    }
-
-    return weaponRoll;
   }
 
   /// Parses explicit to-hit bonuses/penalties from a weapon's notes string,
@@ -926,96 +883,6 @@ class CombatCalculator {
       targetNumber: skillResult.targetNumber,
       coverModifierApplied: coverMod,
     );
-  }
-
-  static int calculateMeleeDefenseModifier({
-    required Person person,
-    required String moveMode,
-    required String size,
-    required int distanceMoved,
-    required bool stunned,
-    required bool surprised,
-  }) {
-    final moveDef = movementDefenseModifier(person, moveMode, isMelee: true);
-    final sizeMod = sizeModifier(size);
-    final moveMod = targetMovementModifier(distanceMoved);
-    final stunSurpriseMod = (stunned || surprised) ? 2 : 0;
-    return sizeMod + moveMod + moveDef + stunSurpriseMod;
-  }
-
-  static MeleeToHitResult calculateMeleeToHitModifiers({
-    required Person attacker,
-    required int selectedWeaponIndex,
-    required String attackerMove,
-    required bool attackerSurprised,
-    required bool aimed,
-    required String hitLocation,
-    required int targetDefenseModifier,
-    required int attackerDefenseModifier,
-    int currentTargetNumber = 0,
-  }) {
-    if (attackerMove == 'Immobile') {
-      return MeleeToHitResult(
-        totalModifier: -1000,
-        targetNumber: currentTargetNumber,
-        targetImmobile: true,
-      );
-    }
-
-    if (selectedWeaponIndex < 0 ||
-        selectedWeaponIndex >= attacker.weapons.length) {
-      return MeleeToHitResult(
-        totalModifier: 0,
-        targetNumber: currentTargetNumber,
-      );
-    }
-
-    final moveAttackModifier = movementAttackModifier(attackerMove);
-    final blast = attacker.weapons[selectedWeaponIndex].damageEffect == 'A'
-        ? 2
-        : 0;
-    final aimedMod = aimed ? aimedShotModifier(hitLocation) : 0;
-    final skillRoll = meleeWeaponSkillRoll(attacker, selectedWeaponIndex);
-    final surprisedMod = attackerSurprised ? -6 : 0;
-    final fatigueMod = fatigueModifier(attacker);
-
-    final total =
-        targetDefenseModifier +
-        surprisedMod +
-        moveAttackModifier +
-        skillRoll +
-        fatigueMod +
-        aimedMod +
-        blast +
-        attackerDefenseModifier;
-
-    return MeleeToHitResult(
-      totalModifier: total,
-      targetNumber: currentTargetNumber,
-    );
-  }
-
-  static String calculateMeleeResultText({
-    required int attackerMoS,
-    required int defenderMoS,
-    required int attackStr,
-    required int targetStr,
-  }) {
-    final attackerNettoMoS = attackerMoS - defenderMoS;
-    final attackStrDam = (attackStr / 4).round();
-    final targetStrDam = (targetStr / 4).round();
-    final mosDam = (attackerNettoMoS / 4).round();
-
-    if (attackerMoS >= 0 && attackerNettoMoS >= 0) {
-      return 'You damage your target with your weapon damage and an additional ${attackStrDam + mosDam} damage.';
-    }
-    if (attackerMoS >= 0 && attackerNettoMoS < 0) {
-      return 'Your target may choose to either block the attack completely, or allow both sides to deliver damage.\nYou damage your target with your weapon damage and an additional ${attackStrDam + mosDam} damage.\nYour target damages you with weapon damage and an additional ${targetStrDam + (mosDam * -1)} damage.';
-    }
-    if (attackerMoS < 0 && defenderMoS >= 0) {
-      return 'You suffer damage from your target\'s counterstrike.\nYour target damages you with weapon damage and an additional ${targetStrDam + (mosDam * -1)} damage.';
-    }
-    return 'All attacks fail, nobody takes damage';
   }
 
   static SkillRollResult meleeSkillRollForSelection({

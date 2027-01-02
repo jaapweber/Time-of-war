@@ -7,11 +7,11 @@
 - Run the app: `flutter run`
 - Build the web release used by deployment:
   `flutter build web --release --base-href /Time-of-war/`
-- Analyze: `flutter analyze --no-fatal-infos` (warnings and errors must be fixed)
+- Analyze: `flutter analyze` (must report no issues)
 - Run the full test suite: `flutter test`
 - Run one test file: `flutter test test/services/combat_calculator_test.dart`
 - Run one widget test file: `flutter test test/widgets/ranged_combat_test.dart`
-- The GitHub Pages workflow performs `flutter pub get`, `flutter analyze --no-fatal-infos`, `flutter test`, and a release web build. Do not edit generated build output or platform-generated registrants.
+- The GitHub Pages workflow performs `flutter pub get`, `flutter analyze`, `flutter test`, and a release web build. Do not edit generated build output or platform-generated registrants.
 
 ## Domain rules (A Time of War)
 

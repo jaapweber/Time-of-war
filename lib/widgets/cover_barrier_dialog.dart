@@ -115,7 +115,7 @@ class _CoverBarrierDialogState extends ConsumerState<CoverBarrierDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final barriers = ref.watch(EnvironmentNotifierProvider);
+    final barriers = ref.watch(environmentNotifierProvider);
 
     return AlertDialog(
       title: const Text('Select / Share Cover'),
@@ -241,7 +241,7 @@ class _CoverBarrierDialogState extends ConsumerState<CoverBarrierDialog> {
               return;
             }
             final barrier = _createBarrier();
-            ref.read(EnvironmentNotifierProvider.notifier).addBarrier(barrier);
+            ref.read(environmentNotifierProvider.notifier).addBarrier(barrier);
             _hideBehind(barrier);
           },
           child: const Text('Use Cover'),

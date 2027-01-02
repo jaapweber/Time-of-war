@@ -146,7 +146,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   @override
   Widget build(BuildContext context) {
     final List<Person> persons = ref.watch(personsNotifierProvider);
-    final List<Armor> environment = ref.watch(EnvironmentNotifierProvider);
+    final List<Armor> environment = ref.watch(environmentNotifierProvider);
 
     if (persons.isEmpty) {
       return Scaffold(
@@ -224,7 +224,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
 
     if (naturalRoll != null) {
       final modifiedRoll = naturalRoll! + toHitResult.totalModifier;
-      totalDamage.MoS = modifiedRoll - toHitResult.targetNumber;
+      totalDamage.mos = modifiedRoll - toHitResult.targetNumber;
     }
 
     final Damage modDam = modifyDamageForMoSandEffect(totalDamage, 0);
@@ -603,15 +603,15 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
         if (width > 1250)
           WeaponDataTile(personIndex: attackerIndex!)
         else if (width > 1100)
-          WeaponDataTileMedium(personIndex: attackerIndex!)
+          WeaponDataTile(personIndex: attackerIndex!, compact: true)
         else
-          WeaponDataTileSmall(personIndex: attackerIndex!),
+          WeaponDataTile(personIndex: attackerIndex!, compact: true),
         TextButton.icon(
           onPressed: () {
             showDialog(
               context: context,
               builder: (context) {
-                return addWeapon(
+                return AddWeapon(
                   onAddWeapon: (weapon) {
                     setState(() {
                       persons[attackerIndex!].weapons.add(weapon);
@@ -687,7 +687,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                             (weaponList[weaponIndex].notes ?? '')
                                 .toUpperCase()
                                 .contains('INCENDIARY');
-                        totalDamage.MoS = 0;
+                        totalDamage.mos = 0;
                         totalDamage.fireMode = ' ';
                         totalDamage.shotsFired = 0;
                         selectedweaponIndex = weaponIndex;
@@ -699,7 +699,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                   },
                 ),
               ),
-              enterDamage(
+              EnterDamage(
                 damage: totalDamage,
                 onDamageChanged: (Damage damage) {
                   setState(() {
@@ -757,7 +757,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                       });
                     },
                   ),
-                  enterBurstDamage(
+                  EnterBurstDamage(
                     burstRating: selectedWeaponObj.burst ?? 0,
                     mode: _selectedMode,
                     onShotsChanged: (int shotsVar, int shotsPerMeterVar) {
@@ -880,8 +880,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                     : rollResult.isCoverHit
                     ? 'COVER HIT! (Missed target due to cover — apply damage to barrier)'
                     : isHit
-                    ? 'SUCCESS (MoS +${totalDamage.MoS ?? 0})'
-                    : 'FAILURE (MoF ${totalDamage.MoS ?? 0})',
+                    ? 'SUCCESS (MoS +${totalDamage.mos ?? 0})'
+                    : 'FAILURE (MoF ${totalDamage.mos ?? 0})',
                 key: const Key('ranged_roll_result'),
                 style: TextStyle(
                   color: rollResult.isCoverHit
@@ -894,7 +894,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
               ),
             ),
           Text(
-            'MoS/MoF: ${totalDamage.MoS ?? 0}',
+            'MoS/MoF: ${totalDamage.mos ?? 0}',
             key: const Key('ranged_mos_mof'),
           ),
           Text(
@@ -947,7 +947,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                     final newInt =
                         barrierRes.updatedLayers.first.integrity ?? 0;
                     ref
-                        .read(EnvironmentNotifierProvider.notifier)
+                        .read(environmentNotifierProvider.notifier)
                         .setBarrierIntegrity(activeBarrier.id, newInt);
                   },
                   label: Text('Apply Cover Hit to ${activeBarrier.name}'),
@@ -1211,7 +1211,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 OutlinedButton.icon(
                   icon: const Icon(Icons.remove, size: 18),
                   onPressed: () => ref
-                      .read(EnvironmentNotifierProvider.notifier)
+                      .read(environmentNotifierProvider.notifier)
                       .damageBarrier(barrier.id, 1),
                   label: const Text('Damage Cover'),
                 ),
@@ -1358,13 +1358,13 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                   final newIntegrity =
                       barrierRes.updatedLayers.first.integrity ?? 0;
                   ref
-                      .read(EnvironmentNotifierProvider.notifier)
+                      .read(environmentNotifierProvider.notifier)
                       .setBarrierIntegrity(activeBarrier.id, newIntegrity);
                 }
                 setState(() {
                   // Keep the weapon and fire mode, so the next attack only
                   // needs a roll and a location.
-                  totalDamage.MoS = 0;
+                  totalDamage.mos = 0;
                   dropDownValue = 'Location';
                   naturalRoll = null;
                 });

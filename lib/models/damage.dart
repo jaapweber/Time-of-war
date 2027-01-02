@@ -4,7 +4,7 @@ class Damage {
   int damage;
   String? damageEffect;
   int? range;
-  int? MoS;
+  int? mos;
   String? fireMode;
   int? shotsFired;
   bool incendiary;
@@ -16,7 +16,7 @@ class Damage {
     this.damage,
     this.damageEffect,
     this.range,
-    this.MoS,
+    this.mos,
     this.fireMode,
     this.shotsFired, {
     this.incendiary = false,

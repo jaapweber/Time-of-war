@@ -30,7 +30,7 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
     inputDamage.damage,
     inputDamage.damageEffect,
     inputDamage.range,
-    inputDamage.MoS,
+    inputDamage.mos,
     inputDamage.fireMode,
     inputDamage.shotsFired,
     incendiary: inputDamage.incendiary,
@@ -109,7 +109,7 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
     inputDamage.damage,
     inputDamage.damageEffect,
     inputDamage.range,
-    inputDamage.MoS,
+    inputDamage.mos,
     inputDamage.fireMode,
     inputDamage.shotsFired,
     incendiary: inputDamage.incendiary,
@@ -204,7 +204,7 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
     inputDamage.damage,
     inputDamage.damageEffect,
     inputDamage.range,
-    inputDamage.MoS,
+    inputDamage.mos,
     inputDamage.fireMode,
     inputDamage.shotsFired,
     incendiary: inputDamage.incendiary,
@@ -243,72 +243,4 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
   damage.damage =
       max(tacticalDamage - 1, 0) * (protection.exoskeleton ? 3 : 1);
   return [protection, damage];
-}
-
-List DamageOnPerson({required int damageOnLocation, required dropdownvalue}) {
-  if (damageOnLocation == 0) {
-    return [0, 'No Damage'];
-  }
-  if (dropdownvalue == null || dropdownvalue == 'Location') {
-    return [0, 'No location selected'];
-  }
-  int newDamage = 0;
-  String text = '';
-  var v = dropdownvalue;
-
-  (v == 'Head')
-      ? {
-          newDamage = damageOnLocation * 2,
-          text = 'Roll 1D6\n1-4: 1D6 Fatigue damage\n5: Level 3 Poor hearing\n6: Level 3 Poor Vision',
-        }
-      : (v == 'Chest' || v == 'Abdomen')
-      ? {
-          newDamage = damageOnLocation,
-          text = '1-3:No effect\n4: 1D6 Fatigue damage\n5: Knockdown check\n6: 1D6 standard damage & check for Internal beelding',
-        }
-      : (v == 'Left arm')
-      ? {
-          newDamage = (damageOnLocation * 0.5).ceil(),
-          text = 'To hit modifier -1 with left, if shatted then check for bleeding',
-        }
-      : (v == 'Right arm')
-      ? {
-          newDamage = (damageOnLocation * 0.5).ceil(),
-          text = 'To hit modifier -1 with right, if shatted then check for bleeding',
-        }
-      : (v == 'Left leg' || v == 'Right leg')
-      ? {
-          newDamage = (damageOnLocation * 0.75).ceil(),
-          text = 'Knockdown check, reduce all movement by 2 meters/turn, if movement 0 check for bleeding',
-        }
-      : (v == 'Left foot' || v == 'Right foot')
-      ? {
-          newDamage = (damageOnLocation * 0.25).ceil(),
-          text = 'Knockdown check, reduce all movement by 1 meters/turn, if movement 0 check for bleeding',
-        }
-      : (v == 'Right hand')
-      ? {
-          newDamage = (damageOnLocation * 0.25).ceil(),
-          text = 'To hit modifier -2 with right, if shatted then check for bleeding',
-        }
-      : (v == 'Left hand')
-      ? {
-          newDamage = (damageOnLocation * 0.25).ceil(),
-          text = 'To hit modifier -2 with left, if shatted then check for bleeding',
-        }
-      : print('no selection');
-
-  /*
-Effect
-Dazed Character suff ers 1D6 additional Fatigue damage points
-Deafened Character suff ers critical damage to ear equal to Level 3 Poor Hearing (see p. 122)*
-Blinded Character suff ers critical damage to eye equal to Level 3 Poor Vision (see p. 122)*
-Internal Damage Character suff ers 1D6 additional Standard damage points (check for bleeding)*
-Knockdown Character must make a RFL Attribute Check to avoid falling, applying Injury modifiers
-Shattered Limb Character cannot use the affected limb (check for bleeding)*
-
-*Surgery Skill required to stabilize/repair this wound type; apply a –2 modifier to all Surgery Checks
-*/
-
-  return [newDamage, text];
 }

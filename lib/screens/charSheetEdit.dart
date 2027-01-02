@@ -123,7 +123,7 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                         showDialog(
                           context: context,
                           builder: (context) {
-                            return addTrait(
+                            return AddTrait(
                               onAddTrait: (value) {
                                 person.traits = [...person.traits, value];
                                 _savePerson(personIndex, person);
@@ -200,7 +200,7 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                     showDialog(
                       context: context,
                       builder: (context) {
-                        return addWeapon(
+                        return AddWeapon(
                           onAddWeapon: (weapon) {
                             person.weapons = [...person.weapons, weapon];
                             _savePerson(personIndex, person);
@@ -231,7 +231,7 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                 showDialog(
                   context: context,
                   builder: (context) {
-                    return addSkill(
+                    return AddSkill(
                       onaddSkill: (value) {
                         person.skills = [...person.skills, value];
                         _savePerson(personIndex, person);
@@ -259,7 +259,7 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
                 showDialog(
                   context: context,
                   builder: (context) {
-                    return addBattleArmor(
+                    return AddBattleArmor(
                       onAddArmor: (armor) {
                         person.battleArmor = armor;
                         _savePerson(personIndex, person);
