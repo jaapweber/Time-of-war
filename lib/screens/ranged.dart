@@ -107,7 +107,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       attackerIndex = defenderIndex;
       defenderIndex = oldAttacker;
 
-      totalDamage.range = preservedRange;
+      // The new attacker has not picked a weapon yet.
+      totalDamage = Damage(0, 'B', 0, ' ', preservedRange, 0, ' ', 0);
       moveAttacker = formerDefenderMove;
       moveDefender = formerAttackerMove;
       defenderDistanceMoved = 0;
@@ -119,7 +120,6 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       aimed = false;
       carefulaim = 0;
       naturalRoll = null;
-      totalDamage.MoS = 0;
       dropDownValue = 'Location';
       protection = protectionForLocation(
         persons[defenderIndex],
@@ -678,6 +678,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                                 .toUpperCase()
                                 .contains('INCENDIARY');
                         totalDamage.MoS = 0;
+                        totalDamage.fireMode = ' ';
+                        totalDamage.shotsFired = 0;
                         selectedweaponIndex = weaponIndex;
                       }
                       _selectedMode = 'Select Mode';
@@ -1350,19 +1352,10 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                       .setBarrierIntegrity(activeBarrier.id, newIntegrity);
                 }
                 setState(() {
-                  totalDamage = Damage(
-                    0,
-                    totalDamage.damageType,
-                    0,
-                    totalDamage.damageEffect,
-                    totalDamage.range,
-                    0,
-                    ' ',
-                    0,
-                    incendiary: totalDamage.incendiary,
-                  );
+                  // Keep the weapon and fire mode, so the next attack only
+                  // needs a roll and a location.
+                  totalDamage.MoS = 0;
                   dropDownValue = 'Location';
-                  _selectedMode = 'Select Mode';
                   naturalRoll = null;
                 });
               },
