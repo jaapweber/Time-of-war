@@ -37,7 +37,11 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
 
     final bar = protection.ballistic;
     final integrity = protection.integrity!;
-    final penalty = max(bar - damage.armorPiercing, 0);
+    if (damage.isStoppedBy(bar)) {
+      damage.damage = 0;
+      return [protection, damage];
+    }
+    final penalty = max(bar - damage.barrierArmorPiercing, 0);
     damage.damage = max(damage.damage - penalty, 0);
     damage.armorPiercing = max(damage.armorPiercing - penalty, 0);
 
@@ -84,6 +88,10 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
     return [protection, damage];
   }
 
+  if (damage.isStoppedBy(bar)) {
+    damage.damage = 0;
+    return [protection, damage];
+  }
   if (damage.armorPiercing < bar) {
     // AP minder dan BAR --> damage en AP verlagen met mate van superioriteit BAR.
     newDamage = max((damage.damage + damage.armorPiercing) - bar, 0);
@@ -183,6 +191,10 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
   }
 
   final bar = battleArmorBar(protection, damage);
+  if (damage.isStoppedBy(bar)) {
+    damage.damage = 0;
+    return [protection, damage];
+  }
   final integrity = protection.integrity!;
   final penalty = max(bar - damage.armorPiercing, 0);
   final penetrating = max(damage.damage - penalty, 0);

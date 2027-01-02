@@ -10,8 +10,11 @@ import '../provider/house_rules_provider.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
 import '../services/melee_rules.dart';
+import '../services/roll_rules.dart';
 import '../services/weapon_rules.dart';
+import '../widgets/bonus_dice_row.dart';
 import '../widgets/combatDataWidget.dart';
+import '../widgets/edge_panel.dart';
 import '../widgets/encumbrance_dropdown.dart';
 import '../widgets/melee_hit_card.dart';
 import '../widgets/grapple_card.dart';
@@ -51,6 +54,8 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
   String _hitLocation = 'Location';
   int _attackerCustomMod = 0;
   int? _attackerRoll;
+  List<int> _attackerBonus = const [];
+  EdgeOnRoll _attackerEdge = const EdgeOnRoll();
   bool _attackerBlind = false;
   bool _attackerPicked = false;
 
@@ -67,6 +72,10 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
   bool _defenderOffhand = false;
   int _defenderCustomMod = 0;
   int? _defenderRoll;
+  List<int> _defenderBonus = const [];
+  EdgeOnRoll _defenderEdge = const EdgeOnRoll();
+  bool _defenderAimed = false;
+  String _defenderHitLocation = 'Location';
 
   // Defender's choice after a higher MoS (errata v4.0 for p. 175), kept with
   // the exchange it was made for so that it never carries over to another one.
@@ -83,7 +92,11 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
 
   void _startNewExchange() {
     _attackerRoll = null;
+    _attackerBonus = const [];
+    _attackerEdge = const EdgeOnRoll();
     _defenderRoll = null;
+    _defenderBonus = const [];
+    _defenderEdge = const EdgeOnRoll();
     _defenderChoice = null;
     _appliedExchange = null;
   }
@@ -98,6 +111,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     'Jump',
     'Glide',
     'Fly',
+    'Evade',
     'Prone',
   ];
 
@@ -169,6 +183,8 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       _friendlyInMelee = false;
       _aimed = false;
       _hitLocation = 'Location';
+      _defenderAimed = false;
+      _defenderHitLocation = 'Location';
       _defenderImmobile = false;
       _startNewExchange();
     });
@@ -231,6 +247,9 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     final striking = _throughBarrier ? barrier : null;
 
     final applied = _appliedExchange;
+    final defenderAims =
+        _defenderAimed && !_defenderBlind && _attackType != 'Grapple';
+    final evading = _attackerMove == 'Evade';
 
     final attEval = applied?.attacker ??
         CombatCalculator.evaluateMeleeSide(
@@ -239,7 +258,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       selectedWeaponName: _attackerWeapon,
       actorMove: _attackerMove,
       opponentMove: _defenderImmobile ? 'Immobile' : _defenderMove,
-      opponentSize: 'Medium',
+      opponentSize: CombatCalculator.sizeOf(defender),
       opponentDistanceMoved: 0,
       isDefending: false,
       actorStunned: attacker.condition.stunned,
@@ -257,6 +276,8 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       blind: _attackerBlind,
       customModifier: _attackerCustomMod,
       naturalRoll: _attackerRoll,
+      bonusDice: _attackerBonus,
+      edge: _attackerEdge.modifier,
     );
 
     final defEval = applied?.defender ??
@@ -267,7 +288,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       opponentWeaponName: _attackerWeapon,
       actorMove: _defenderMove,
       opponentMove: _attackerMove,
-      opponentSize: 'Medium',
+      opponentSize: CombatCalculator.sizeOf(attacker),
       opponentDistanceMoved: 0,
       isDefending: true,
       actorStunned: defender.condition.stunned,
@@ -277,14 +298,16 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       offhand: _defenderOffhand,
       fromBehind: false,
       friendlyInMelee: false,
-      aimed: false,
-      hitLocation: 'Location',
+      aimed: defenderAims,
+      hitLocation: _defenderHitLocation,
       isGrappleAttempt: false,
       isGrappler: grapple?.grappler == defender.id,
       isGrappled: grapple?.grappled == defender.id,
       blind: _defenderBlind,
       customModifier: _defenderCustomMod,
       naturalRoll: _defenderRoll,
+      bonusDice: _defenderBonus,
+      edge: _defenderEdge.modifier,
     );
 
     final exchange = [
@@ -380,7 +403,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       attackerIndex,
       exchangeResult?.damageToAttacker,
       'attacker',
-      'Location',
+      defenderAims ? _defenderHitLocation : 'Location',
     );
     final defenderHit = hitCard(
       defenderIndex,
@@ -436,14 +459,39 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
               ),
             ),
           ),
+        if (evading)
+          const Padding(
+            padding: EdgeInsets.all(8),
+            child: Text(
+              'Evading takes the whole turn: no attack is possible (p. 168).',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
         _buildRollCard(
           title: 'Attacker Roll (2D6)',
+          enabled: !evading,
+          rollerIndex: attackerIndex,
+          targetIndex: defenderIndex,
+          bonusDice: _attackerBonus,
+          onBonus: (dice) => setState(() => _attackerBonus = dice),
+          edge: _attackerEdge,
+          onEdge: applied != null
+              ? null
+              : (edge, {required bool reroll}) => setState(() {
+                  _attackerEdge = edge;
+                  _defenderChoice = null;
+                  if (reroll) {
+                    _attackerRoll = null;
+                    _attackerBonus = const [];
+                  }
+                }),
           eval: attEval,
           encumbranceModifier: CombatCalculator.encumbranceModifier(attacker),
           selectedRoll: _attackerRoll,
           onRoll: (r) => setState(() {
             if (applied != null) _startNewExchange();
             _attackerRoll = r;
+            _attackerBonus = const [];
             _defenderChoice = null;
             ref
                 .read(combatTurnProvider.notifier)
@@ -504,12 +552,28 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
               )
             : _buildRollCard(
                 title: 'Defender Roll (2D6)',
+                rollerIndex: defenderIndex,
+                targetIndex: attackerIndex,
+                bonusDice: _defenderBonus,
+                onBonus: (dice) => setState(() => _defenderBonus = dice),
+                edge: _defenderEdge,
+                onEdge: applied != null
+                    ? null
+                    : (edge, {required bool reroll}) => setState(() {
+                        _defenderEdge = edge;
+                        _defenderChoice = null;
+                        if (reroll) {
+                          _defenderRoll = null;
+                          _defenderBonus = const [];
+                        }
+                      }),
                 eval: defEval,
                 encumbranceModifier: CombatCalculator.encumbranceModifier(defender),
                 selectedRoll: _defenderRoll,
                 onRoll: (r) => setState(() {
                   if (applied != null) _startNewExchange();
                   _defenderRoll = r;
+                  _defenderBonus = const [];
                   _defenderChoice = null;
                 }),
                 keyPrefix: 'melee_def_roll',
@@ -631,7 +695,10 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
               ?attackerHit,
               ?defenderHit,
             ],
-            if (applied != null)
+            if (applied != null ||
+                _attackerRoll != null ||
+                _attackerEdge.isUsed ||
+                _defenderEdge.isUsed)
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
@@ -862,21 +929,9 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
               if (_attackType != 'Grapple' && !_attackerBlind)
                 _compactSwitch('Aimed Shot', _aimed, (v) => _aimed = v),
               if (_aimed && _attackType != 'Grapple' && !_attackerBlind)
-                SizedBox(
-                  width: 155,
-                  child: DropdownButton<String>(
-                    isExpanded: true,
-                    underline: Container(),
-                    value: _hitLocation,
-                    items: _hitLocationOptions
-                        .map(
-                          (loc) =>
-                              DropdownMenuItem(value: loc, child: Text(loc)),
-                        )
-                        .toList(),
-                    onChanged: (v) =>
-                        setState(() => _hitLocation = v ?? 'Location'),
-                  ),
+                _locationPicker(
+                  _hitLocation,
+                  (location) => _hitLocation = location,
                 ),
             ],
           ),
@@ -967,6 +1022,19 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 _defenderBlind,
                 (v) => _defenderBlind = v,
               ),
+              if (_attackType != 'Grapple' && !_defenderBlind)
+                _compactSwitch(
+                  'Aimed counterstrike',
+                  _defenderAimed,
+                  (v) => _defenderAimed = v,
+                ),
+              if (_defenderAimed &&
+                  _attackType != 'Grapple' &&
+                  !_defenderBlind)
+                _locationPicker(
+                  _defenderHitLocation,
+                  (location) => _defenderHitLocation = location,
+                ),
             ],
           ),
         ],
@@ -1082,8 +1150,30 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     );
   }
 
+  Widget _locationPicker(String value, ValueChanged<String> onChanged) =>
+      SizedBox(
+        width: 155,
+        child: DropdownButton<String>(
+          isExpanded: true,
+          underline: Container(),
+          value: value,
+          items: [
+            for (final location in _hitLocationOptions)
+              DropdownMenuItem(value: location, child: Text(location)),
+          ],
+          onChanged: (v) => setState(() => onChanged(v ?? 'Location')),
+        ),
+      );
+
   Widget _buildRollCard({
     required String title,
+    required int rollerIndex,
+    required int targetIndex,
+    required List<int> bonusDice,
+    required ValueChanged<List<int>> onBonus,
+    required EdgeOnRoll edge,
+    required void Function(EdgeOnRoll edge, {required bool reroll})? onEdge,
+    bool enabled = true,
     required MeleeSideEvaluation eval,
     required int encumbranceModifier,
     required int? selectedRoll,
@@ -1121,6 +1211,16 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
             'Encumbrance mod: $encumbranceModifier',
             style: const TextStyle(fontSize: 12, color: Colors.black87),
           ),
+          if (onEdge != null)
+            EdgePanel(
+              key: ValueKey('${keyPrefix}_edge_${rollerIndex}_$targetIndex'),
+              rollerIndex: rollerIndex,
+              targetIndex: targetIndex,
+              edge: edge,
+              hasRoll: selectedRoll != null,
+              onBurned: (edge) => onEdge(edge, reroll: false),
+              onReroll: (edge) => onEdge(edge, reroll: true),
+            ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 4,
@@ -1143,7 +1243,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                         width: selectedRoll == roll ? 1.5 : 1,
                       ),
                     ),
-                    onPressed: () => onRoll(roll),
+                    onPressed: enabled ? () => onRoll(roll) : null,
                     child: Text(
                       '$roll',
                       style: TextStyle(
@@ -1157,6 +1257,14 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 ),
             ],
           ),
+          if (selectedRoll == 12 && onEdge != null) ...[
+            const SizedBox(height: 6),
+            BonusDiceRow(
+              keyPrefix: '${keyPrefix}_bonus',
+              dice: bonusDice,
+              onChanged: onBonus,
+            ),
+          ],
           if (selectedRoll != null) ...[
             const SizedBox(height: 6),
             Text(

@@ -14,6 +14,17 @@ Elke aanval op een doelwit op `≥ 1 meter` afstand (niet in melee) is een range
 * **Extreme:** `-6` (verder dan Extreme = *Out of Range*, aanval niet toegestaan).
 * **Extreme Range AP Penalty (`p. 180`):** `-1 AP` op Extreme Range (minimaal 0), **behalve** voor Gyrojet-wapens.
 
+### Regels uit de wapennotities (`pp. 262–277`)
+* **Needlers (`p. 268`, derde druk):** `-2 AP`, alleen tegen barriers.
+* **Eigen range-modifiers** vervangen de standaardtabel, bijvoorbeeld de Sternsnacht Claymore.
+* **Minimum range** (mortars, `p. 274`): binnen die afstand is geen aanval mogelijk.
+* **Recharge:** het wapen slaat na een schot het genoemde aantal beurten over. De app waarschuwt, maar blokkeert niet.
+* **Fumble:** sommige wapens lopen vast of ontploffen. De app toont het gevolg bij een natuurlijke 2.
+* **Geen effect vanaf een BAR** (carbon nails): vanaf die BAR komt er geen schade door.
+
+### Evade (`p. 168`)
+* Evade is een Complex Action. Wie ontwijkt, kan die beurt niet aanvallen; zich verdedigen in melee kan wel.
+
 ### Cover & Line of Sight (`pp. 171–174`, `p. 178`)
 * Light Cover (5–25%): `-1` | Moderate (26–50%): `-2` | Heavy (51–75%): `-3` | Full (76–100%): `-4`
 * **Other Characters in LoF:** `-1` (maximaal één keer, ongeacht aantal karakters).
@@ -23,6 +34,7 @@ Elke aanval op een doelwit op `≥ 1 meter` afstand (niet in melee) is een range
 ### Attacker & Target Conditions (`p. 178`, `p. 184`)
 * **Friendly Character in Melee with Target:** `-2` bij ranged (in melee `+2`).
 * **Target Stunned / Surprised:** `+2`.
+* **Grootte (`p. 178`):** battle armor is Large (`+1`), behalve PA(L): dat blijft Medium. De app neemt de grootte over van het gedragen pak.
 * **Attacker Stunned:** mag niet aanvallen tot de Stun is afgeschud met een Simple Action (`p. 184`). De `-6` voor Stunned / Surprised geldt alleen in melee.
 
 ### Special Ranged Effects (`pp. 172–175`, `pp. 179–180`)

@@ -39,6 +39,21 @@ Elke Action Check gebruikt `2D6 + Modifiers ≥ Target Number (TN)`. Een natuurl
 | `SA` | Simple Advanced | `8` | `18` | `Attr(link1) + Attr(link2) - 4` |
 | `CA` | Complex Advanced | `9` | `18` | `Attr(link1) + Attr(link2) - 4` |
 
+### Natuurlijke 12 (`pp. 41–42`)
+* Rol `1D6` extra en tel die op. Is dat een 6, rol dan nog eens, tot maximaal drie extra dobbelstenen.
+* Een natuurlijke 30 (`12 + 6 + 6 + 6`) is een *miraculous feat*: die slaagt altijd.
+* Geldt voor elke Action Check, ook voor aanvallen.
+
+### Edge (`pp. 42–43`)
+* **Vóór de worp:** `+2` per punt Edge. **Na de worp:** `+1` per punt.
+* Een ander personage (het doelwit) kan Edge verbranden tegen de worp: `-2` of `-1` per punt.
+* **Opnieuw rollen** kost 1 punt. Eerdere Edge-modifiers op die worp vervallen.
+* Per worp verbrandt elk personage maar één keer Edge.
+
+### Verwondingen en skills (`p. 183`, `p. 191`)
+* De algemene Injury Modifier telt alleen waar het boek hem noemt: Consciousness, Knockdown, opstaan, grapple en behandeling. Gewone Action Checks hebben hem niet.
+* Wonden aan armen of handen tellen wel bij elke worp die op armen of handen leunt. De app gaat daarvan uit bij een link met `STR` of `DEX`; de speler kan dat per check aanpassen.
+
 ### Tiered Skills (`pp. 141–142`)
 * Zes skills hebben twee tiers (`lib/data/skills.dart`):
   * **Basic** (level `0`–`3`): Basic TN en één link-attribute (`Martial Arts`: `SB`, TN `7`, `RFL`).

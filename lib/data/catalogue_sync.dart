@@ -9,6 +9,7 @@ import 'weapons.dart';
 Person syncWithCatalogue(Person person) {
   person.weapons = [for (final weapon in person.weapons) _weapon(weapon)];
   person.armor.forEach(_armor);
+  _battleArmor(person.battleArmor);
   return person;
 }
 
@@ -20,6 +21,13 @@ Weapon _weapon(Weapon saved) {
     }
   }
   return saved;
+}
+
+void _battleArmor(BattleArmor? saved) {
+  final known = listOfBattleArmor
+      .where((suit) => suit.name == saved?.name)
+      .firstOrNull;
+  if (known != null) saved!.size = known.size;
 }
 
 void _armor(Armor saved) {

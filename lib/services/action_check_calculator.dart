@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../models/person.dart';
 import '../models/skills.dart';
+import 'combat_calculator.dart';
 
 enum ActionDifficulty {
   veryEasy('Very Easy', 3),
@@ -99,22 +100,10 @@ class ActionCheckCalculator {
     return index != -1 ? person.attributes[index].statValue : 0;
   }
 
-  static int injuryModifierForValues({
-    required int hitPoints,
-    required int damageReceived,
-  }) {
-    if (damageReceived <= 0 || hitPoints <= 0) return 0;
-    if (damageReceived < (hitPoints / 4).ceil()) return 1;
-    if (damageReceived < (hitPoints / 2).ceil()) return 2;
-    if (damageReceived < (hitPoints * 0.75).ceil()) return 3;
-    if (damageReceived < hitPoints) return 4;
-    return 1000;
-  }
-
-  static int getInjuryModifier(Person person) => injuryModifierForValues(
-    hitPoints: person.condition.hitPoints,
-    damageReceived: person.condition.damageReceived,
-  );
+  /// Whether a check usually needs arms or hands, as a first guess for the
+  /// player.
+  static bool usesHands(Iterable<String?> attributes) =>
+      attributes.any((attribute) => attribute == 'DEX' || attribute == 'STR');
 
   static int getFatigueModifier(Person person) {
     final wil = getAttributeScore(person, 'WIL');
@@ -131,6 +120,7 @@ class ActionCheckCalculator {
     int edgeBurnedBeforeRoll = 0,
     int customModifier = 0,
     (String, int)? equipment,
+    bool woundedHands = false,
   }) {
     return const ActionCheckCalculator().buildSkillCheck(
       skill: skill,
@@ -142,6 +132,7 @@ class ActionCheckCalculator {
       edgeBurnedBeforeRoll: edgeBurnedBeforeRoll,
       customModifier: customModifier,
       equipment: equipment,
+      woundedHands: woundedHands,
     );
   }
 
@@ -153,6 +144,7 @@ class ActionCheckCalculator {
     ActionCondition condition = ActionCondition.normal,
     int edgeBurnedBeforeRoll = 0,
     int customModifier = 0,
+    bool woundedHands = false,
   }) {
     return const ActionCheckCalculator().buildAttributeCheck(
       attributeName: attribute1,
@@ -162,9 +154,11 @@ class ActionCheckCalculator {
       condition: condition,
       edgeBurnedBeforeRoll: edgeBurnedBeforeRoll,
       customModifier: customModifier,
+      woundedHands: woundedHands,
     );
   }
 
+  /// [naturalRoll] includes the extra dice of a natural 12.
   static ActionCheckResult evaluateActionRoll({
     required ActionCheckSetup setup,
     required int naturalRoll,
@@ -176,7 +170,9 @@ class ActionCheckCalculator {
 
     final modifiedRoll =
         naturalRoll + setup.totalModifier + edgeBurnedAfterRoll;
-    final margin = modifiedRoll - setup.targetNumber;
+    final margin = isMiraculousFeat
+        ? max(modifiedRoll - setup.targetNumber, 0)
+        : modifiedRoll - setup.targetNumber;
 
     final bool isSuccess;
     if (isFumble) {
@@ -226,8 +222,7 @@ class ActionCheckCalculator {
     SpecialtyMatch specialtyMatch = SpecialtyMatch.notSpecialized,
     ActionDifficulty difficulty = ActionDifficulty.average,
     ActionCondition condition = ActionCondition.normal,
-    int? hitPoints,
-    int? damageReceived,
+    bool woundedHands = false,
     int? fatigue,
     int? wil,
     int edgeBurnedBeforeRoll = 0,
@@ -279,8 +274,7 @@ class ActionCheckCalculator {
     _appendCommonModifiers(
       breakdown: breakdown,
       person: person,
-      hitPoints: hitPoints,
-      damageReceived: damageReceived,
+      woundedHands: woundedHands,
       fatigue: fatigue,
       wil: wil,
       difficulty: difficulty,
@@ -308,8 +302,7 @@ class ActionCheckCalculator {
     Person? person,
     ActionDifficulty difficulty = ActionDifficulty.average,
     ActionCondition condition = ActionCondition.normal,
-    int? hitPoints,
-    int? damageReceived,
+    bool woundedHands = false,
     int? fatigue,
     int? wil,
     int edgeBurnedBeforeRoll = 0,
@@ -341,8 +334,7 @@ class ActionCheckCalculator {
     _appendCommonModifiers(
       breakdown: breakdown,
       person: person,
-      hitPoints: hitPoints,
-      damageReceived: damageReceived,
+      woundedHands: woundedHands,
       fatigue: fatigue,
       wil: wil,
       difficulty: difficulty,
@@ -366,8 +358,7 @@ class ActionCheckCalculator {
   void _appendCommonModifiers({
     required Map<String, int> breakdown,
     Person? person,
-    int? hitPoints,
-    int? damageReceived,
+    required bool woundedHands,
     int? fatigue,
     int? wil,
     required ActionDifficulty difficulty,
@@ -375,18 +366,15 @@ class ActionCheckCalculator {
     required int edgeBurnedBeforeRoll,
     required int customModifier,
   }) {
-    final int injury;
-    if (hitPoints != null || damageReceived != null) {
-      injury = injuryModifierForValues(
-        hitPoints: hitPoints ?? person?.condition.hitPoints ?? 0,
-        damageReceived: damageReceived ?? person?.condition.damageReceived ?? 0,
+    // With Hit Locations the general Injury modifier does not touch ordinary
+    // actions; the specific wounds do (pp. 183, 191).
+    if (person != null && woundedHands) {
+      final wounds = CombatCalculator.handArmInjuryModifier(
+        person,
+        offhand: false,
       );
-    } else if (person != null) {
-      injury = getInjuryModifier(person);
-    } else {
-      injury = 0;
+      if (wounds != 0) breakdown['Arm and hand wounds'] = wounds;
     }
-    if (injury > 0) breakdown['Injury'] = -injury;
 
     final int fatiguePenalty;
     if (fatigue != null || wil != null) {
