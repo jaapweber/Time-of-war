@@ -9,16 +9,20 @@ import '../models/armor.dart';
 import '../models/damage.dart';
 import '../models/person.dart';
 import '../models/weapon.dart';
+import '../provider/combat_turn_provider.dart';
 import '../provider/environment_provider.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
+import '../services/roll_rules.dart';
 import '../services/weapon_rules.dart';
 import '../utils/MoSandEffect.dart';
 import '../utils/armorLocation.dart';
 import '../utils/modifiers.dart';
 import '../widgets/battleArmorDiagram.dart';
+import '../widgets/bonus_dice_row.dart';
 import '../widgets/combatDataWidget.dart';
 import '../widgets/cover_barrier_dialog.dart';
+import '../widgets/edge_panel.dart';
 import '../widgets/encumbrance_dropdown.dart';
 import '../widgets/hit_location_dropdown.dart';
 import '../widgets/myCard.dart';
@@ -43,7 +47,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   int defenderIndex = 0;
   int skillModifiers = 0;
   String defenderCover = 'none';
-  String defenderSize = 'Medium';
+  /// Picked by hand; otherwise it follows from the battle armor.
+  String? _pickedSize;
   String dropDownValue = 'Location';
   bool aimed = false;
   bool lineOfFire = false;
@@ -60,6 +65,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   String losMode = 'direct';
   int customModifier = 0;
   int? naturalRoll;
+  List<int> _bonusDice = const [];
+  EdgeOnRoll _edge = const EdgeOnRoll();
 
   // Defender state
   bool fromBehind = false;
@@ -104,11 +111,18 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     _weaponIndex = null;
     _fireMode = FireMode.single;
     totalDamage = Damage(0, 'B', 0, ' ', totalDamage.range, 0, ' ', 0);
+    _clearAttack();
+  }
+
+  /// The next attack starts without roll or Edge.
+  void _clearAttack() {
     _clearRoll();
+    _edge = const EdgeOnRoll();
   }
 
   void _clearRoll() {
     naturalRoll = null;
+    _bonusDice = const [];
     _scatterRoll = null;
     _blastDistance = null;
     totalDamage.mos = 0;
@@ -130,6 +144,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
         1,
         incendiary: (weapon.notes ?? '').toUpperCase().contains('INCENDIARY'),
         special: WeaponRules.specialDamageOf(weapon),
+        barrierApPenalty: WeaponRules.isNeedler(weapon) ? 2 : 0,
+        uselessFromBar: WeaponRules.uselessFromBar(weapon),
       );
     });
   }
@@ -152,7 +168,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   /// A new defender has not been measured yet.
   void _clearDefender() {
     defenderSurprised = false;
-    defenderSize = 'Medium';
+    _pickedSize = null;
     defenderDistanceMoved = 0;
     fromBehind = false;
   }
@@ -171,23 +187,31 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       _clearDefender();
       moveAttacker = moveDefender;
       moveDefender = formerAttackerMove;
-      BA = false;
       aimed = false;
       carefulaim = 0;
       dropDownValue = 'Location';
-      protection = protectionForLocation(
-        persons[defenderIndex],
-        dropDownValue,
-        battleArmor: false,
-      );
+      _resetProtection(persons[defenderIndex]);
     });
+  }
+
+  String _sizeOf(Person defender) =>
+      _pickedSize ?? CombatCalculator.sizeOf(defender);
+
+  /// Somebody with battle armor is normally wearing it.
+  void _resetProtection(Person defender) {
+    BA = defender.battleArmor != null;
+    protection = protectionForLocation(
+      defender,
+      dropDownValue,
+      battleArmor: BA,
+    );
   }
 
   int _defenderModifier(Person defender) =>
       CombatCalculator.calculateRangedOwnDefenseModifier(
         person: defender,
         moveMode: moveDefender,
-        size: defenderSize,
+        size: _sizeOf(defender),
         distanceMoved: defenderDistanceMoved,
         stunned: defender.condition.stunned,
         surprised: defenderSurprised,
@@ -218,6 +242,9 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       defenderIndex = pair.defender ?? 0;
       if (defenderIndex == attackerIndex && persons.length > 1) {
         defenderIndex = attackerIndex == 0 ? 1 : 0;
+      }
+      if (defenderIndex < persons.length) {
+        _resetProtection(persons[defenderIndex]);
       }
     }
 
@@ -265,12 +292,18 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       skillModifiers: skillModifiers,
       carefulAim: carefulaim,
       losMode: losMode,
-      customModifier: customModifier,
+      customModifier: customModifier + _edge.modifier,
     );
 
     if (naturalRoll != null) {
-      final modifiedRoll = naturalRoll! + toHitResult.totalModifier;
-      totalDamage.mos = modifiedRoll - toHitResult.targetNumber;
+      final modifiedRoll =
+          naturalRoll! +
+          BonusDice.sum(_bonusDice) +
+          toHitResult.totalModifier;
+      final margin = modifiedRoll - toHitResult.targetNumber;
+      totalDamage.mos = BonusDice.isMiracle(naturalRoll, _bonusDice)
+          ? max(margin, 0)
+          : margin;
     }
 
     totalDamage.fireMode = _fireMode.label;
@@ -680,10 +713,22 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   }) {
     final notifier = ref.read(personsNotifierProvider.notifier);
     final stunned = attacker.condition.stunned;
+    final turn = ref.watch(combatTurnProvider);
+    final weaponKey = '${attacker.id}|${weapon?.weaponName}';
+    // A reroll with Edge is still the same shot.
+    final recharging = naturalRoll == null && !_edge.isUsed
+        ? turn.rechargeLeft(weaponKey)
+        : 0;
+    final evading = moveAttacker == 'Evade';
+    final minimumRange = toHitResult.minimumRange;
     final String? blocked = weapon == null
         ? 'Choose a weapon'
         : stunned
         ? 'Stunned: no attack'
+        : evading
+        ? 'Evading: no attack'
+        : minimumRange != null
+        ? 'Too close'
         : toHitResult.isOutOfRange
         ? 'Out of range'
         : null;
@@ -696,8 +741,11 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
         ? null
         : CombatCalculator.evaluateRangedRoll(
             result: toHitResult,
-            naturalRoll: roll,
+            naturalRoll: roll + BonusDice.sum(_bonusDice),
           );
+    final fumble = roll == 2 && weapon != null
+        ? WeaponRules.fumbleEffect(weapon)
+        : null;
     final isHit = roll != null && roll != 2 && (totalDamage.mos ?? 0) >= 0;
     final shotsUsed = WeaponRules.shotsUsed(
       _fireMode,
@@ -745,13 +793,44 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
               onPressed: () => notifier.toggleStun(attackerIndex!),
               child: const Text('Shake off Stun'),
             ),
-          ] else if (toHitResult.isOutOfRange)
+          ] else if (evading)
+            const Text(
+              'Evading takes the whole turn: no attack is possible (p. 168).',
+            )
+          else if (minimumRange != null)
+            Text(
+              'This weapon cannot hit anything closer than $minimumRange m '
+              '(p. 274).',
+            )
+          else if (toHitResult.isOutOfRange)
             Text(
               'The target is beyond Extreme range. No attack is allowed '
               '(p. 171).',
             )
           else if (weapon != null && (totalDamage.range ?? 0) == 0)
             const Text('No range set yet: no range modifier.'),
+          if (recharging > 0)
+            Text(
+              'Recharging: $recharging more '
+              '${recharging == 1 ? 'turn' : 'turns'} before it can fire.',
+              style: TextStyle(
+                color: Colors.red.shade800,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          if (weapon != null)
+            EdgePanel(
+              key: ValueKey('edge_${attackerIndex}_$defenderIndex'),
+              rollerIndex: attackerIndex!,
+              targetIndex: defenderIndex,
+              edge: _edge,
+              hasRoll: roll != null,
+              onBurned: (edge) => setState(() => _edge = edge),
+              onReroll: (edge) => setState(() {
+                _clearRoll();
+                _edge = edge;
+              }),
+            ),
           const SizedBox(height: 6),
           const Text(
             'You rolled (2D6):',
@@ -782,6 +861,12 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                         : () => setState(() {
                             _clearRoll();
                             naturalRoll = value;
+                            final turns = WeaponRules.rechargeTurns(weapon!);
+                            if (turns > 0) {
+                              ref
+                                  .read(combatTurnProvider.notifier)
+                                  .recharge(weaponKey, turns);
+                            }
                           }),
                     child: Text(
                       '$value',
@@ -795,6 +880,12 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 ),
             ],
           ),
+          if (roll == 12)
+            BonusDiceRow(
+              keyPrefix: 'ranged_bonus',
+              dice: _bonusDice,
+              onChanged: (dice) => setState(() => _bonusDice = dice),
+            ),
           if (rollResult != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -817,6 +908,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 ),
               ),
             ),
+          if (fumble != null) Text(fumble),
           if (scatter != null) ..._buildScatter(scatter),
           if (isBlast)
             Padding(
@@ -860,6 +952,22 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                       ? 'Empty: reload first.'
                       : 'Only $ammo left for $shotsUsed shots.',
                   style: TextStyle(color: Colors.red.shade800),
+                ),
+              if (roll != null || _edge.isUsed)
+                TextButton.icon(
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: const Text('New attack'),
+                  onPressed: () => setState(_clearAttack),
+                ),
+              if ((weapon != null && WeaponRules.rechargeTurns(weapon) > 0) ||
+                  recharging > 0)
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.skip_next, size: 18),
+                  label: Text('Next turn (now ${turn.number})'),
+                  onPressed: () {
+                    ref.read(combatTurnProvider.notifier).nextTurn();
+                    setState(_clearAttack);
+                  },
                 ),
               if (rollResult != null &&
                   rollResult.isCoverHit &&
@@ -945,12 +1053,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
               setState(() {
                 defenderIndex = persons.indexWhere((e) => e.id == newId);
                 _clearDefender();
-                BA = false;
-                protection = protectionForLocation(
-                  persons[defenderIndex],
-                  dropDownValue,
-                  battleArmor: false,
-                );
+                _edge = const EdgeOnRoll();
+                _resetProtection(persons[defenderIndex]);
               });
             },
           ),
@@ -1042,14 +1146,14 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
               SizedBox(
                 width: 135,
                 child: DropdownButtonFormField<String>(
-                  key: ValueKey('defender_size_$defenderSize'),
+                  key: ValueKey('defender_size_${_sizeOf(defender)}'),
                   isExpanded: true,
                   dropdownColor: const Color.fromARGB(250, 255, 214, 64),
                   decoration: const InputDecoration(
                     isDense: true,
                     labelText: 'Defender Size',
                   ),
-                  initialValue: defenderSize,
+                  initialValue: _sizeOf(defender),
                   items:
                       const <String>[
                         'Monstrous',
@@ -1070,7 +1174,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                         );
                       }).toList(),
                   onChanged: (newValue) {
-                    setState(() => defenderSize = newValue ?? 'Medium');
+                    setState(() => _pickedSize = newValue);
                   },
                 ),
               ),
@@ -1318,7 +1422,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 setState(() {
                   // Keep the weapon and fire mode, so the next attack only
                   // needs a roll and a location.
-                  _clearRoll();
+                  _clearAttack();
                   dropDownValue = 'Location';
                 });
               },

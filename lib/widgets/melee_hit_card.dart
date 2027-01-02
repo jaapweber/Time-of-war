@@ -40,7 +40,8 @@ class MeleeHitCard extends ConsumerStatefulWidget {
 
 class _MeleeHitCardState extends ConsumerState<MeleeHitCard> {
   late String _location = widget.initialLocation;
-  bool _useBattleArmor = false;
+  late bool _useBattleArmor =
+      ref.read(personsNotifierProvider)[widget.personIndex].battleArmor != null;
   late List<Armor> _protection = _protectionFor(_location);
 
   List<Armor> _protectionFor(String location) => protectionForLocation(

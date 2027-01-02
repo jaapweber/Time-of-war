@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/condition_rules.dart';
+import '../services/roll_rules.dart';
+import 'bonus_dice_row.dart';
 
 String _signed(int value) => value >= 0 ? '+$value' : '$value';
 
@@ -51,13 +53,17 @@ class _AttributeCheckDialog extends StatefulWidget {
 
 class _AttributeCheckDialogState extends State<_AttributeCheckDialog> {
   int? _roll;
-  int _bonus = 0;
+  List<int> _bonusDice = const [];
 
   @override
   Widget build(BuildContext context) {
     final check = widget.check;
     final roll = _roll;
-    final passed = roll == null ? null : check.passes(roll, bonus: _bonus);
+    final bonus = BonusDice.sum(_bonusDice);
+    final passed = roll == null
+        ? null
+        : BonusDice.isMiracle(roll, _bonusDice) ||
+              check.passes(roll, bonus: bonus);
     final askBonus = roll == 12 && check.neededRoll > 12;
 
     return AlertDialog(
@@ -101,34 +107,25 @@ class _AttributeCheckDialogState extends State<_AttributeCheckDialog> {
                     selected: roll == value,
                     onPressed: () => setState(() {
                       _roll = value;
-                      _bonus = 0;
+                      _bonusDice = const [];
                     }),
                   ),
               ],
             ),
             if (askBonus) ...[
               const SizedBox(height: 10),
-              const Text('Natural 12: roll 1D6 more and add it (p. 41):'),
-              const SizedBox(height: 4),
-              Wrap(
-                spacing: 4,
-                children: [
-                  for (int value = 1; value <= 6; value++)
-                    _NumberButton(
-                      key: Key('check_bonus_$value'),
-                      value: value,
-                      selected: _bonus == value,
-                      onPressed: () => setState(() => _bonus = value),
-                    ),
-                ],
+              BonusDiceRow(
+                keyPrefix: 'check_bonus',
+                dice: _bonusDice,
+                onChanged: (dice) => setState(() => _bonusDice = dice),
               ),
             ],
             if (passed != null) ...[
               const SizedBox(height: 12),
               Text(
-                'Roll $roll${_bonus > 0 ? ' + $_bonus' : ''} '
+                'Roll $roll${bonus > 0 ? ' + $bonus' : ''} '
                 '${_signed(check.totalModifier)} = '
-                '${check.total(roll!, bonus: _bonus)}',
+                '${check.total(roll!, bonus: bonus)}',
               ),
               Text(
                 passed

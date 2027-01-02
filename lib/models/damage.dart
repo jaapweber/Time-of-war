@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../services/weapon_rules.dart';
 
 class Damage {
@@ -19,6 +21,14 @@ class Damage {
   final int ratedArmorPiercing;
   final int ratedDamage;
 
+  /// How the AP changes against a barrier, for needlers (p. 268) and special
+  /// ammunition (p. 285).
+  final double barrierApFactor;
+  final int barrierApPenalty;
+
+  /// A BAR from which the attack does nothing at all.
+  final int? uselessFromBar;
+
   Damage(
     this.armorPiercing,
     this.damageType,
@@ -30,6 +40,9 @@ class Damage {
     this.shotsFired, {
     this.incendiary = false,
     this.special,
+    this.barrierApFactor = 1,
+    this.barrierApPenalty = 0,
+    this.uselessFromBar,
     int? ratedArmorPiercing,
     int? ratedDamage,
   }) : ratedArmorPiercing = ratedArmorPiercing ?? armorPiercing,
@@ -46,9 +59,17 @@ class Damage {
     shotsFired,
     incendiary: incendiary,
     special: special,
+    barrierApFactor: barrierApFactor,
+    barrierApPenalty: barrierApPenalty,
+    uselessFromBar: uselessFromBar,
     ratedArmorPiercing: ratedArmorPiercing,
     ratedDamage: ratedDamage,
   );
+
+  int get barrierArmorPiercing =>
+      max((armorPiercing * barrierApFactor).floor() - barrierApPenalty, 0);
+
+  bool isStoppedBy(int bar) => uselessFromBar != null && bar >= uselessFromBar!;
 
   bool get isSubduing => (damageEffect ?? '').toUpperCase().contains('D');
   bool get isContinuous => (damageEffect ?? '').toUpperCase().contains('C');

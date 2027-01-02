@@ -10,6 +10,7 @@ import '../utils/TakePersonalDamage.dart';
 import '../utils/armorLocation.dart';
 import 'action_check_calculator.dart';
 import 'encumbrance_rules.dart';
+import 'roll_rules.dart';
 import 'weapon_rules.dart';
 
 class ArmorLayerStep {
@@ -58,12 +59,16 @@ class RangedToHitResult {
   final bool isCoverHit;
   final RangeBand? band;
 
+  /// Meters, when the target is inside the weapon's minimum range.
+  final int? minimumRange;
+
   const RangedToHitResult({
     required this.totalModifier,
     required this.targetNumber,
     this.coverModifierApplied = 0,
     this.isCoverHit = false,
     this.band,
+    this.minimumRange,
   });
 
   bool get isOutOfRange => band == RangeBand.outOfRange;
@@ -158,6 +163,7 @@ class CombatCalculator {
       coverModifierApplied: result.coverModifierApplied,
       isCoverHit: isCoverHit,
       band: result.band,
+      minimumRange: result.minimumRange,
     );
   }
 
@@ -613,8 +619,8 @@ class CombatCalculator {
       case 'Glide':
       case 'Fly':
         return -3;
+      // Evading is a Complex Action, so there is no attack at all (p. 168).
       case 'Evade':
-        return -1000;
       case 'Immobile':
       case 'Prone':
         return 0;
@@ -673,6 +679,9 @@ class CombatCalculator {
         return 0;
     }
   }
+
+  /// The size of a character: battle armor makes the wearer larger (p. 178).
+  static String sizeOf(Person person) => person.battleArmor?.size ?? 'Medium';
 
   static int sizeModifier(String value) {
     switch (value) {
@@ -767,7 +776,8 @@ class CombatCalculator {
     final band = range == null || range == 0
         ? null
         : WeaponRules.bandFor(range, WeaponRules.rangesFor(attacker, weapon));
-    final rangeMod = band?.modifier ?? 0;
+    final rangeMod = band == null ? 0 : WeaponRules.rangeModifier(weapon, band);
+    final minimum = WeaponRules.minimumRange(weapon);
 
     // Splash and area-effect are one modifier (p. 178).
     final effect = weapon.damageEffect ?? '';
@@ -854,6 +864,7 @@ class CombatCalculator {
       targetNumber: skillResult.targetNumber,
       coverModifierApplied: coverMod,
       band: band,
+      minimumRange: band != null && range! < minimum ? minimum : null,
     );
   }
 
@@ -919,6 +930,8 @@ class CombatCalculator {
     required int customModifier,
     bool blind = false,
     int? naturalRoll,
+    List<int> bonusDice = const [],
+    int edge = 0,
   }) {
     final skillResult = meleeSkillRollForSelection(
       person: actor,
@@ -1013,11 +1026,18 @@ class CombatCalculator {
         aimedMod +
         blindMod +
         grappleMod +
+        edge +
         customModifier;
 
-    final mos = naturalRoll == null
+    var mos = naturalRoll == null
         ? null
-        : (naturalRoll + total) - skillResult.targetNumber;
+        : naturalRoll +
+              (naturalRoll == 12 ? BonusDice.sum(bonusDice) : 0) +
+              total -
+              skillResult.targetNumber;
+    if (mos != null && BonusDice.isMiracle(naturalRoll, bonusDice)) {
+      mos = max(mos, 0);
+    }
 
     return MeleeSideEvaluation(
       totalModifier: total,
@@ -1087,6 +1107,8 @@ class CombatCalculator {
       netMoS,
       'Melee',
       0,
+      uselessFromBar: WeaponRules.uselessFromBar(weapon),
+      barrierApPenalty: WeaponRules.isNeedler(weapon) ? 2 : 0,
     );
   }
 

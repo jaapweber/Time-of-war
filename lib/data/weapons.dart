@@ -1093,7 +1093,7 @@ List<Weapon> rifles = [
       weaponSpecialisation: 'Rifles',
       mass: 6.000,
       notes:
-          '1 TO ATTACK ROLL, Misfire on Fumble (delivers 1X/1S damage to user)'),
+          '-1 TO ATTACK ROLL, Misfire on Fumble (delivers 1X/1S damage to user)'),
   Weapon(
     weaponName: 'RIFLE (TK ASSAULT)',
     armorPiercing: 4,

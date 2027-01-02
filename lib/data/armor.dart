@@ -11,7 +11,8 @@ Armor findArmorFromData(String name) {
   return listofarmor.firstWhere((armor) => armor.name == name);
 }
 
-//Size:   'VeryLarge',  'Large',
+// Battle armor is Large, like a horse or a car (p. 178); power armor (light)
+// stays Medium.
 
 List<BattleArmor> listOfBattleArmor = [
   
@@ -51,7 +52,7 @@ Movement Modifier: –1/–2/–3, Jump Capable
 
 BattleArmor(
   name: 'Corona (Clan)',
-  size: 'VeryLarge',
+  size: 'Large',
   armor: createBattleArmorLocations(
       integrity: 8, melee: 9, bal: 7, energy: 7, explosive: 7),
 ),
@@ -67,7 +68,7 @@ Movement Modifier: Full
 
 BattleArmor(
   name: 'Golem',
-  size: 'VeryLarge',
+  size: 'Large',
   armor: createBattleArmorLocations(
       integrity: 16, melee: 10, bal: 10, energy: 9, explosive: 9),
 ),
@@ -83,7 +84,7 @@ Movement Modifier: half normal
 
 BattleArmor(
   name: 'Grenadier',
-  size: 'VeryLarge',
+  size: 'Large',
   armor: createBattleArmorLocations(
       integrity: 9, melee: 9, bal: 8, energy: 7, explosive: 7),
 ),
@@ -100,7 +101,7 @@ Movement Modifier: half normal
 
 BattleArmor(
   name: 'Hauberk',
-  size: 'Monstrous',
+  size: 'Large',
   armor: createBattleArmorLocations(
       integrity: 11, melee: 9, bal: 8, energy: 8, explosive: 8),
 ),
@@ -116,7 +117,7 @@ Movement Modifier: half normal
 
 BattleArmor(
   name: 'Kobold',
-  size: 'Monstrous',
+  size: 'Large',
   armor: createBattleArmorLocations(
       integrity: 5, melee: 7, bal: 7, energy: 6, explosive: 6),
 ),
@@ -150,7 +151,7 @@ Movement Modifier: Full, Jump Capable
 
 BattleArmor(
   name: 'Phalanx',
-  size: 'Monstrous',
+  size: 'Large',
   armor: createBattleArmorLocations(
       integrity: 6, melee: 8, bal: 7, energy: 6, explosive: 6),
 ),
@@ -169,7 +170,7 @@ Movement Modifier: –2/–4/–6
 
 BattleArmor(
   name: 'Rottweiler QUAD',
-  size: 'Medium',
+  size: 'Large',
   armor: createBattleArmorLocations(
       integrity: 6, melee: 8, bal: 7, energy: 6, explosive: 6),
 ),
@@ -221,7 +222,7 @@ Movement Modifier: +3/+6/+9
 
 BattleArmor(
   name: 'Void',
-  size: 'VeryLarge',
+  size: 'Large',
   armor: createBattleArmorLocations(
       integrity: 5, melee: 7, bal: 7, energy: 6, explosive: 6),
 ),
@@ -336,7 +337,7 @@ BattleArmor(
 
 BattleArmor(
   name: 'Kanzuchi',
-  size: 'VeryLarge',
+  size: 'Large',
   armor: createBattleArmorLocations(
       integrity: 15, melee: 10, bal: 9, energy: 9, explosive: 9),
 ),
@@ -364,7 +365,7 @@ BattleArmor(
 
 BattleArmor(
   name: 'Gnome (Clan)',
-  size: 'VeryLarge',
+  size: 'Large',
   armor: createBattleArmorLocations(
       integrity: 14, melee: 10, bal: 9, energy: 9, explosive: 8),
 ),

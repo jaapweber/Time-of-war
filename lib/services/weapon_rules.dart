@@ -106,6 +106,54 @@ class WeaponRules {
     return RangeBand.outOfRange;
   }
 
+  static String _plainNotes(Weapon weapon) =>
+      _notes(weapon).replaceAll('–', '-');
+
+  /// The modifier for [band], which some weapons have of their own.
+  static int rangeModifier(Weapon weapon, RangeBand band) {
+    final own = RegExp(
+      r'RANGE MODIFIERS:\s*([+-]\d+)/([+-]\d+)/([+-]\d+)/([+-]\d+)',
+    ).firstMatch(_plainNotes(weapon));
+    if (own == null) return band.modifier;
+    return switch (band) {
+      RangeBand.short => int.parse(own.group(1)!),
+      RangeBand.medium => int.parse(own.group(2)!),
+      RangeBand.long => int.parse(own.group(3)!),
+      RangeBand.extreme => int.parse(own.group(4)!),
+      _ => band.modifier,
+    };
+  }
+
+  static int? _number(Weapon weapon, String pattern) {
+    final match = RegExp(pattern).firstMatch(_plainNotes(weapon));
+    return match == null ? null : int.parse(match.group(1)!);
+  }
+
+  /// Mortars cannot hit anything closer than this (p. 274).
+  static int minimumRange(Weapon weapon) =>
+      _number(weapon, r'MINIMUM RANGE:\s*(\d+)') ?? 0;
+
+  /// Turns the weapon cannot fire after a shot.
+  static int rechargeTurns(Weapon weapon) =>
+      _number(weapon, r'RECHARGE:\s*(\d+)') ?? 0;
+
+  static bool isNeedler(Weapon weapon) => _notes(weapon).contains('NEEDLER:');
+
+  static int? uselessFromBar(Weapon weapon) =>
+      _number(weapon, r'NO EFFECT VS\. BAR (\d+)');
+
+  /// What a fumble does to the weapon (pp. 265-268).
+  static String? fumbleEffect(Weapon weapon) {
+    final notes = _notes(weapon);
+    if (notes.contains('MISFIRE')) {
+      return 'The weapon misfires: 1X/1S damage to the shooter (p. 265).';
+    }
+    if (notes.contains('JOF') || notes.contains('JAM ON FUMBLE')) {
+      return 'The weapon jams (p. 265).';
+    }
+    return null;
+  }
+
   /// Ammo or power shots one attack uses (pp. 173-175).
   static int shotsUsed(
     FireMode mode, {

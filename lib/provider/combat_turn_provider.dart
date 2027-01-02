@@ -14,23 +14,35 @@ class CombatTurn {
   final Set<String> poweredWeapons;
   final List<Grapple> grapples;
 
+  /// Turn in which a weapon that has to recharge may fire again.
+  final Map<String, int> readyInTurn;
+
   const CombatTurn({
     this.number = 1,
     this.attackers = const {},
     this.poweredWeapons = const {},
     this.grapples = const [],
+    this.readyInTurn = const {},
   });
 
   CombatTurn copyWith({
     Map<String, Set<String>>? attackers,
     Set<String>? poweredWeapons,
     List<Grapple>? grapples,
+    Map<String, int>? readyInTurn,
   }) => CombatTurn(
     number: number,
     attackers: attackers ?? this.attackers,
     poweredWeapons: poweredWeapons ?? this.poweredWeapons,
     grapples: grapples ?? this.grapples,
+    readyInTurn: readyInTurn ?? this.readyInTurn,
   );
+
+  /// Turns until the weapon may fire, 0 when it is ready.
+  int rechargeLeft(String weaponKey) {
+    final ready = readyInTurn[weaponKey] ?? 0;
+    return ready > number ? ready - number : 0;
+  }
 
   bool isHolding(String grappler, String grappled) =>
       grapples.contains((grappler: grappler, grappled: grappled));
@@ -56,8 +68,16 @@ class CombatTurn {
 class CombatTurnNotifier extends StateNotifier<CombatTurn> {
   CombatTurnNotifier() : super(const CombatTurn());
 
-  void nextTurn() =>
-      state = CombatTurn(number: state.number + 1, grapples: state.grapples);
+  void nextTurn() => state = CombatTurn(
+    number: state.number + 1,
+    grapples: state.grapples,
+    readyInTurn: state.readyInTurn,
+  );
+
+  /// After a shot the weapon skips [turns] turns.
+  void recharge(String weaponKey, int turns) => state = state.copyWith(
+    readyInTurn: {...state.readyInTurn, weaponKey: state.number + turns + 1},
+  );
 
   void registerAttack(String attacker, String target) {
     final known = state.attackers[target] ?? const <String>{};

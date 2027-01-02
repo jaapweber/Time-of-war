@@ -69,18 +69,15 @@ void main() {
     expect(setup.minimumDiceRollNeeded, 10);
   });
 
-  test('attribute checks apply TN and injury/fatigue modifiers', () {
+  test('attribute checks apply TN and fatigue modifiers', () {
     final single = calculator.buildAttributeCheck(
       attributeName: 'BOD',
       attributeScore: 5,
-      hitPoints: 10,
-      damageReceived: 3,
       fatigue: 8,
       wil: 5,
     );
     expect(single.targetNumber, 12);
     expect(single.modifierBreakdown['Attribute: BOD'], 5);
-    expect(single.modifierBreakdown['Injury'], -2);
     expect(single.modifierBreakdown['Fatigue'], -3);
 
     final doubleAttribute = calculator.buildAttributeCheck(

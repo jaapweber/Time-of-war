@@ -8,7 +8,10 @@ import '../models/person.dart';
 import '../models/skills.dart';
 import '../provider/persons_provider.dart';
 import '../services/action_check_calculator.dart';
+import '../services/combat_calculator.dart';
 import '../services/equipment_rules.dart';
+import '../services/roll_rules.dart';
+import 'bonus_dice_row.dart';
 
 class ActionCheckDialog extends ConsumerStatefulWidget {
   final int personIndex;
@@ -52,7 +55,15 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
   int _edgeBeforeRoll = 0;
   int _edgeAfterRoll = 0;
   int? _naturalRoll;
+  List<int> _bonusDice = const [];
   EquipmentItem? _gear;
+
+  /// The check relies on arms or hands, so wounds there count.
+  late bool _usesHands = ActionCheckCalculator.usesHands(
+    widget.skill == null
+        ? [widget.attribute1, widget.attribute2]
+        : [widget.skill!.link1, widget.skill!.link2],
+  );
 
   late final TextEditingController _rollController;
   late final TextEditingController _customModController;
@@ -107,6 +118,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
 
   void _setNaturalRoll(int? value) {
     setState(() {
+      _bonusDice = const [];
       if (value == null) {
         _naturalRoll = null;
       } else {
@@ -164,6 +176,7 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
             condition: _condition,
             edgeBurnedBeforeRoll: _edgeBeforeRoll,
             customModifier: _customModifier,
+            woundedHands: _usesHands,
             equipment: _gear == null
                 ? null
                 : (_gear!.name, _gear!.skillBonus!),
@@ -176,13 +189,14 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
             condition: _condition,
             edgeBurnedBeforeRoll: _edgeBeforeRoll,
             customModifier: _customModifier,
+            woundedHands: _usesHands,
           );
 
     final ActionCheckResult? result =
         (_naturalRoll != null && _naturalRoll! >= 2 && _naturalRoll! <= 12)
         ? ActionCheckCalculator.evaluateActionRoll(
             setup: setup,
-            naturalRoll: _naturalRoll!,
+            naturalRoll: _naturalRoll! + BonusDice.sum(_bonusDice),
             edgeBurnedAfterRoll: _edgeBeforeRoll == 0 ? _edgeAfterRoll : 0,
           )
         : null;
@@ -230,6 +244,18 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                 hasSpecialty: hasSpecialty,
                 availableEdge: availableEdge,
               ),
+              if (CombatCalculator.handArmInjuryModifier(
+                    person,
+                    offhand: false,
+                  ) !=
+                  0)
+                SwitchListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Uses arms or hands: wounds count'),
+                  value: _usesHands,
+                  onChanged: (value) => setState(() => _usesHands = value),
+                ),
               if (gearOptions.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 const Text(
@@ -627,7 +653,10 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
                   }
                   final parsed = int.tryParse(val);
                   if (parsed != null && parsed >= 2 && parsed <= 12) {
-                    setState(() => _naturalRoll = parsed);
+                    setState(() {
+                      _naturalRoll = parsed;
+                      _bonusDice = const [];
+                    });
                   }
                 },
               ),
@@ -678,15 +707,12 @@ class _ActionCheckDialogState extends ConsumerState<ActionCheckDialog> {
           }),
         ),
         if (_naturalRoll == 12)
-          const Padding(
-            padding: EdgeInsets.only(top: 6.0),
-            child: Text(
-              'Natural 12! Stunning Success — roll an extra 1D6 (keep rolling on 6s) and add it to your result.',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.deepOrange,
-              ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: BonusDiceRow(
+              keyPrefix: 'action_bonus',
+              dice: _bonusDice,
+              onChanged: (dice) => setState(() => _bonusDice = dice),
             ),
           ),
         if (_naturalRoll != null &&

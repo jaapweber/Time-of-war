@@ -81,7 +81,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await toggle('Battle Armor');
+    // Somebody with a suit is wearing it by default (#83).
+    expect(tester.widget<Switch>(switchFor('Battle Armor')).value, isTrue);
     expect(find.text('Extended Life Support'), findsNothing);
     await toggle('Exoskeleton');
     await toggle('Extended Life Support');
