@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/armor.dart';
+import '../models/continuous_effect.dart';
 import '../models/damage.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
@@ -115,11 +116,25 @@ class _TakeFireState extends ConsumerState<TakeFire> {
             );
             applyLocationDamageAndEffects(
               context: context,
-              ref: ref,
               personIndex: widget.personIndex,
               totalDamage: result.finalDamage,
               location: widget.dropDownValue,
             );
+            if (widget.totalDamage.isContinuous) {
+              ref
+                  .read(personsNotifierProvider.notifier)
+                  .addContinuousEffect(
+                    widget.personIndex,
+                    ContinuousEffect.fromHit(
+                      widget.totalDamage,
+                      source: 'Weapon (${widget.dropDownValue})',
+                      location: widget.dropDownValue,
+                      battleArmor: protection.any(
+                        (layer) => layer.type == 'Battle Armor',
+                      ),
+                    ),
+                  );
+            }
             widget.function('1');
           },
           child: const Text('Apply hit'),

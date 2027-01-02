@@ -148,7 +148,7 @@ void main() {
       final armor = result[0] as Armor;
       final remainingDamage = result[1] as Damage;
 
-      expect(armor.integrity, 8);
+      expect(armor.integrity, 9); // (6 - 2) / 4 = 1 (p. 188)
       expect(remainingDamage.damage, 4);
       expect(remainingDamage.armorPiercing, 0);
     });

@@ -2,7 +2,6 @@
 
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 import '../models/armor.dart';
@@ -11,10 +10,13 @@ import '../models/person.dart';
 import '../models/skills.dart';
 import '../data/archetypes.dart';
 import '../data/skills.dart';
-import '../models/movement.dart';
 import '../models/traits.dart';
 import '../services/character_storage.dart';
 import '../services/combat_calculator.dart';
+import '../services/condition_rules.dart';
+import '../services/end_phase.dart';
+import '../services/movement_rules.dart';
+import '../models/continuous_effect.dart';
 import '../data/equipment.dart';
 
 class PersonsNotifier extends StateNotifier<List<Person>> {
@@ -36,19 +38,27 @@ class PersonsNotifier extends StateNotifier<List<Person>> {
     state = await _storage.resetToDefaults();
   }
 
+  /// Saves edits and keeps what follows from the attributes in step: hit
+  /// points, movement, and Fatigue within its limit.
   void updatePerson(int personIndex, Person updatedPerson) {
-    final newState = [...state];
-    // Keep Hit Points synchronized with BOD * 2
-    final bodIndex = updatedPerson.attributes.indexWhere(
-      (element) => element.statName == 'BOD',
+    updatedPerson.condition.hitPoints = ConditionRules.damageCapacity(
+      updatedPerson,
     );
-    if (bodIndex != -1) {
-      updatedPerson.condition.hitPoints =
-          updatedPerson.attributes[bodIndex].statValue * 2;
-    }
-    newState[personIndex] = updatedPerson;
-    state = newState;
+    updatedPerson.movement = MovementRules.ratesFor(updatedPerson);
+    _addFatigue(updatedPerson, 0);
+    state = [...state]..[personIndex] = updatedPerson;
     _save();
+  }
+
+  /// Fatigue beyond the limit knocks out and turns into Standard damage
+  /// (p. 179).
+  void _addFatigue(Person person, int points) {
+    final result = ConditionRules.addFatigue(person, points);
+    person.condition.fatigue = result.fatigue;
+    if (result.overflow > 0) {
+      person.condition.unconscious = true;
+      person.condition.damageReceived += result.overflow;
+    }
   }
 
   void deletePerson(int personIndex) {
@@ -387,27 +397,36 @@ void addEquipment(int personIndex, EquipmentItem item) {
     _save();
   }
 
+  /// Standard damage from an attack: stuns and, unless [noFatigue], tires by 1
+  /// (pp. 180, 184). A negative value corrects earlier damage.
   void damagePerson(int damage, int personIndex, bool noFatigue) {
-    final newState = [...state];
-    final condition = newState[personIndex].condition;
-    final hitPoints = condition.hitPoints;
-
-    condition.damageReceived = damage >= hitPoints
-        ? hitPoints
-        : min(condition.damageReceived + damage, hitPoints);
-
+    final person = state[personIndex];
+    person.condition.damageReceived = max(
+      person.condition.damageReceived + damage,
+      0,
+    );
     if (damage > 0) {
-      condition.stunned = true;
+      if (!noFatigue) {
+        _addFatigue(person, _fatigueWithTraits(person, 1));
+        person.condition.unconsciousCheck = true;
+      }
+      _stun(person);
     }
+    state = [...state];
+    _save();
+  }
 
-    state = newState;
+  void _stun(Person person) {
+    if (!ConditionRules.ignoresStun(person)) person.condition.stunned = true;
+  }
 
-    if (!noFatigue && damage != 0) {
-      fatiguePerson(1, personIndex);
-      toggleUnconsciousCheck(personIndex: personIndex, value: true);
-    } else {
-      _save();
+  int _fatigueWithTraits(Person person, int points) {
+    if (points <= 0) return points;
+    if (ConditionRules.hasTrait(person, 'Glass Jaw')) return points * 2;
+    if (ConditionRules.hasTrait(person, 'Toughness')) {
+      return (points * 0.5).ceil();
     }
+    return points;
   }
 
   bool addLeftHandModifier(int personIndex) {
@@ -551,27 +570,14 @@ void addEquipment(int personIndex, EquipmentItem item) {
   }
 
   /// Set [applyTraits] to false when Glass Jaw and Toughness are already
-  /// included in [damage].
+  /// included in [damage], or for a correction by hand.
   void fatiguePerson(int damage, int personIndex, {bool applyTraits = true}) {
-    List<Person> newState = [...state];
-    bool hasGlassJaw = newState[personIndex].traits.any(
-      (element) => element.traitName == 'Glass Jaw',
+    final person = state[personIndex];
+    _addFatigue(
+      person,
+      applyTraits ? _fatigueWithTraits(person, damage) : damage,
     );
-    bool hasToughness = newState[personIndex].traits.any(
-      (element) => element.traitName == 'Toughness',
-    );
-    if (applyTraits && hasGlassJaw) {
-      damage = damage * 2;
-    } else if (applyTraits && hasToughness) {
-      damage = (damage * 0.5).round();
-    }
-
-    int maxFatigue = newState[personIndex].attributes[5].statValue * 2;
-    newState[personIndex].condition.fatigue = min(
-      newState[personIndex].condition.fatigue + damage,
-      maxFatigue,
-    );
-    state = newState;
+    state = [...state];
     _save();
   }
 
@@ -585,26 +591,10 @@ void addEquipment(int personIndex, EquipmentItem item) {
     _save();
   }
 
-  void toggleBleedingCheck(int personIndex) {
-    List<Person> newState = [...state];
-    newState[personIndex].condition.bleedingCheck =
-        !newState[personIndex].condition.bleedingCheck;
-    state = newState;
-    _save();
-  }
-
   void toggleUnconsciousCheck({required int personIndex, bool? value}) {
     List<Person> newState = [...state];
     newState[personIndex].condition.unconsciousCheck =
         value ?? !newState[personIndex].condition.unconsciousCheck;
-    state = newState;
-    _save();
-  }
-
-  void toggleKnockdownCheck(int personIndex) {
-    List<Person> newState = [...state];
-    newState[personIndex].condition.knockDownCheck =
-        !newState[personIndex].condition.knockDownCheck;
     state = newState;
     _save();
   }
@@ -617,17 +607,26 @@ void addEquipment(int personIndex, EquipmentItem item) {
     _save();
   }
 
-  void passedKnockdownCheck(int personIndex) {
-    List<Person> newState = [...state];
-    newState[personIndex].condition.prone = false;
-    state = newState;
+  /// The character falls and is stunned (p. 192).
+  void failedKnockdownCheck(int personIndex) {
+    final person = state[personIndex];
+    person.condition.prone = true;
+    _stun(person);
+    state = [...state];
     _save();
   }
 
-  void failedKnockdownCheck(int personIndex) {
-    List<Person> newState = [...state];
-    newState[personIndex].condition.prone = true;
-    state = newState;
+  /// Flags a Knockdown Check that still has to be rolled.
+  void setKnockdownCheck(int personIndex, bool value) {
+    state[personIndex].condition.knockDownCheck = value;
+    state = [...state];
+    _save();
+  }
+
+  /// Flags a Bleeding Check that still has to be rolled.
+  void setBleedingCheck(int personIndex, bool value) {
+    state[personIndex].condition.bleedingCheck = value;
+    state = [...state];
     _save();
   }
 
@@ -641,9 +640,8 @@ void addEquipment(int personIndex, EquipmentItem item) {
 
   /// Any damage or Fatigue from an attack stuns (p. 184).
   void stunPerson(int personIndex) {
-    final newState = [...state];
-    newState[personIndex].condition.stunned = true;
-    state = newState;
+    _stun(state[personIndex]);
+    state = [...state];
     _save();
   }
 
@@ -727,332 +725,87 @@ void addEquipment(int personIndex, EquipmentItem item) {
     _save();
   }
 
-  void applyMovementPenalty({required int personIndex, required int penalty}) {
-    List<Person> newState = [...state];
-
-    int str = newState[personIndex].attributes[0].statValue;
-    int rfl = newState[personIndex].attributes[3].statValue;
-    int movementPenalty =
-        (newState[personIndex].movement.movementPenalty ?? 0) + penalty;
-
-    int? swim;
-    int swimskillIndex = findSkillIndex('Swimming', personIndex);
-    if (swimskillIndex != -1) {
-      swim = newState[personIndex].skills[swimskillIndex].skillLevel!;
-    }
-
-    int climb = 0;
-    int climbskillIndex = findSkillIndex('Climbing', personIndex);
-    if (climbskillIndex != -1) {
-      climb = newState[personIndex].skills[climbskillIndex].skillLevel!;
-    }
-
-    int runskill = 0;
-    int runskillIndex = findSkillIndex('Running', personIndex);
-    if (runskillIndex != -1) {
-      runskill = newState[personIndex].skills[runskillIndex].skillLevel!;
-    }
-
-    int walk = max(str + rfl - movementPenalty, 0);
-    int run = 10 + walk + runskill;
-    int sprint = run * 2;
-    int climbskill = (walk / 2).ceil() + climb;
-    int crawl = (walk / 4).ceil();
-    int evade = run;
-    int swimskill = (swim != null)
-        ? max(walk + swim - movementPenalty, 0)
-        : max((walk / 2).floor() - movementPenalty, 0);
-
-    if (walk == 0) {
-      run = 0;
-      sprint = 0;
-      climbskill = 0;
-      crawl = 0;
-      evade = 0;
-      swimskill = 0;
-    }
-
-    newState[personIndex].movement = Movement(
-      walk: walk,
-      run: run,
-      sprint: sprint,
-      climb: climbskill,
-      crawl: crawl,
-      evade: evade,
-      swim: swimskill,
-      movementPenalty: movementPenalty,
-    );
-    state = newState;
-    _save();
-  }
-
-  void checkContiousness(int personIndex, BuildContext context) {
-    List<Person> newState = [...state];
-    int bod = newState[personIndex].attributes[1].statValue;
-    int wil = newState[personIndex].attributes[5].statValue;
-    int fatigue = newState[personIndex].condition.fatigue;
-    int fatigueModifier = max(fatigue - wil, 0);
-    int injuryModifier = getInjuryModifier(personIndex);
-    int rollModifier = bod + wil - injuryModifier - fatigueModifier;
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Consciousness Check'),
-        content: Text('TN = 12\nRoll 2D6 plus $rollModifier'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              failedConsiousCheck(personIndex);
-              toggleUnconsciousCheck(personIndex: personIndex, value: false);
-              Navigator.pop(context);
-            },
-            child: const Text('Failed'),
-          ),
-          TextButton(
-            onPressed: () {
-              passedConsiousCheck(personIndex);
-              toggleUnconsciousCheck(personIndex: personIndex, value: false);
-              Navigator.pop(context);
-            },
-            child: const Text('Passed'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  int getFatigueModifier(int personIndex) {
-    int wil = state[personIndex].attributes[5].statValue;
-    int fatigue = state[personIndex].condition.fatigue;
-    return max(fatigue - wil, 0);
-  }
-
-  int getInjuryModifier(int personIndex) {
-    int hp = state[personIndex].condition.hitPoints;
-    int damageReceived = state[personIndex].condition.damageReceived;
-    if (damageReceived == 0) return 0;
-    if (damageReceived < (hp / 4).ceil()) return 1;
-    if (damageReceived < (hp / 2).ceil()) return 2;
-    if (damageReceived < (hp * 0.75).ceil()) return 3;
-    if (damageReceived < hp) return 4;
-    return 1000;
-  }
-
-  void checkKnockdown(int personIndex, BuildContext context) {
-    List<Person> newState = [...state];
-    int rfl = newState[personIndex].attributes[3].statValue;
-    int injuryModifier = getInjuryModifier(personIndex);
-    int rollModifier = rfl - injuryModifier;
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Knockdown Check'),
-        content: Text('TN = 12\nRoll 2D6 plus $rollModifier'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              toggleKnockdownCheck(personIndex);
-              newState[personIndex].condition.prone = true;
-              state = newState;
-              _save();
-              Navigator.pop(context);
-            },
-            child: const Text('Failed'),
-          ),
-          TextButton(
-            onPressed: () {
-              toggleKnockdownCheck(personIndex);
-              newState[personIndex].condition.prone = false;
-              state = newState;
-              _save();
-              Navigator.pop(context);
-            },
-            child: const Text('Passed'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void checkBleeding(
-    int personIndex,
-    BuildContext context, {
-    int? attackStandardDamage,
-  }) {
+  /// Meters per turn lost to a leg or foot wound (p. 191). Returns true when
+  /// Walking would drop below 0, which shatters the limb.
+  bool applyMovementPenalty({required int personIndex, required int penalty}) {
     final person = state[personIndex];
-
-    // Page 184: Once bleeding, no further Bleeding Checks are required
-    if (person.condition.bleeding) {
-      return;
-    }
-
-    final bodIndex = person.attributes.indexWhere((a) => a.statName == 'BOD');
-    final int bod = bodIndex != -1 ? person.attributes[bodIndex].statValue : 0;
-    final int bleedingThreshold = (bod / 2).ceil();
-    final int damageToCheck =
-        attackStandardDamage ?? person.condition.damageReceived;
-
-    if (damageToCheck <= bleedingThreshold) {
-      return;
-    }
-
-    const int targetNumber = 12;
-    final int netModifier =
-        bod; // Page 184: unmodified BOD Single Attribute Check
-    final int needRoll = (targetNumber - netModifier).clamp(3, 13);
-    int? selectedRoll;
-
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          final int? total = selectedRoll != null
-              ? selectedRoll! + netModifier
-              : null;
-          final bool? passed = selectedRoll != null
-              ? (selectedRoll != 2 && total! >= targetNumber)
-              : null;
-
-          return AlertDialog(
-            title: const Text('Bleeding Check (Unmodified BOD)'),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${person.name} suffered $damageToCheck Standard damage '
-                    '(exceeds BOD/2 threshold of $bleedingThreshold).',
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    needRoll > 12
-                        ? 'Need 12 + Edge/Bonus (TN $targetNumber)'
-                        : 'Need $needRoll+ on 2D6',
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Modifier Breakdown (p. 184):',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        Text('• Base Single Attribute TN: $targetNumber'),
-                        Text('• BOD Attribute: ${bod >= 0 ? '+$bod' : '$bod'}'),
-                        const Text(
-                          '• Injury / Fatigue Mods: +0 (Unmodified check)',
-                        ),
-                        Text(
-                          '• Net Roll Modifier: ${netModifier >= 0 ? '+$netModifier' : '$netModifier'}',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Tap physical 2D6 roll:',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 4,
-                    runSpacing: 4,
-                    children: [
-                      for (int roll = 2; roll <= 12; roll++)
-                        SizedBox(
-                          width: 40,
-                          height: 36,
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              backgroundColor: selectedRoll == roll
-                                  ? Colors.amber
-                                  : null,
-                            ),
-                            onPressed: () =>
-                                setDialogState(() => selectedRoll = roll),
-                            child: Text(
-                              '$roll',
-                              style: TextStyle(
-                                fontWeight: selectedRoll == roll
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (selectedRoll != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      'Roll $selectedRoll ${netModifier >= 0 ? '+ $netModifier' : '- ${netModifier.abs()}'} = $total vs TN $targetNumber',
-                    ),
-                    Text(
-                      passed! ? 'PASSED — Not Bleeding' : 'FAILED — Bleeding (1 Standard damage per End Phase)',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: passed
-                            ? Colors.green.shade800
-                            : Colors.red.shade800,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  failedBleedingCheck(personIndex);
-                  Navigator.of(dialogContext).pop();
-                },
-                child: const Text('Failed (Bleeding)'),
-              ),
-              FilledButton(
-                onPressed: () {
-                  if (passed == false) {
-                    failedBleedingCheck(personIndex);
-                  } else {
-                    passedBleedingCheck(personIndex);
-                  }
-                  Navigator.of(dialogContext).pop();
-                },
-                child: Text(
-                  selectedRoll == null
-                      ? 'Passed'
-                      : (passed! ? 'Confirm Passed' : 'Confirm Bleeding'),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
+    final lost = (person.movement.movementPenalty ?? 0) + penalty;
+    final shattered = MovementRules.walkingBeforeFloor(person, lost) < 0;
+    person.movement = MovementRules.ratesFor(person, penalty: max(lost, 0));
+    state = [...state];
+    _save();
+    return shattered;
   }
 
-  /// Applies 1 point of End-Phase bleeding damage (p. 184) and triggers a UI rebuild.
-  void applyBleedingTurnDamage(int personIndex) {
-    if (personIndex < 0 || personIndex >= state.length) return;
-    final newState = [...state];
-    final person = newState[personIndex];
-    final maxHp = person.condition.hitPoints;
-    person.condition.damageReceived = (person.condition.damageReceived + 1)
-        .clamp(0, maxHp);
-    state = newState;
+  /// Takes away one treated wound together with its modifier or movement loss.
+  void healWound(int personIndex, String wound) {
+    final person = state[personIndex];
+    final condition = person.condition;
+    if (!(condition.wounds?.remove(wound) ?? false)) return;
+    switch (wound) {
+      case 'LA':
+        condition.leftArmModifier = max(condition.leftArmModifier - 1, 0);
+      case 'RA':
+        condition.rightArmModifier = max(condition.rightArmModifier - 1, 0);
+      case 'LH':
+        condition.leftHandModifier = max(condition.leftHandModifier - 2, 0);
+      case 'RH':
+        condition.rightHandModifier = max(condition.rightHandModifier - 2, 0);
+      case 'LL' || 'RL':
+        applyMovementPenalty(personIndex: personIndex, penalty: -2);
+      case 'LF' || 'RF':
+        applyMovementPenalty(personIndex: personIndex, penalty: -1);
+    }
+    state = [...state];
     _save();
+  }
+
+  void addContinuousEffect(int personIndex, ContinuousEffect effect) {
+    final condition = state[personIndex].condition;
+    condition.continuousEffects = [...condition.continuousEffects, effect];
+    state = [...state];
+    _save();
+  }
+
+  void removeContinuousEffect(int personIndex, int effectIndex) {
+    final condition = state[personIndex].condition;
+    condition.continuousEffects = [...condition.continuousEffects]
+      ..removeAt(effectIndex);
+    state = [...state];
+    _save();
+  }
+
+  /// Bleeding, Continuous damage and recovery at the end of a turn
+  /// (pp. 180-181, 189). [rested] is a Complex Action with at most walking.
+  /// Returns true when the damage calls for a Consciousness Check.
+  bool applyEndPhase(int personIndex, {bool rested = false}) {
+    final person = state[personIndex];
+    final wasUnconscious = person.condition.unconscious;
+    final outcome = EndPhase.resolve(person);
+
+    for (final wear in outcome.armorWear) {
+      if (wear.battleArmorLocation case final location?) {
+        damageArmor(personIndex, location, wear.tacticalDamage);
+      } else {
+        degradeArmor(personIndex, wear.armorIndex);
+      }
+    }
+    person.condition.damageReceived += outcome.standardDamage;
+    _addFatigue(person, outcome.fatigue);
+    person.condition.continuousEffects = outcome.remainingEffects;
+
+    if (rested || wasUnconscious) {
+      person.condition.fatigue = max(
+        person.condition.fatigue -
+            CombatCalculator.attributeScore(person, 'BOD'),
+        0,
+      );
+    }
+    final needsCheck = outcome.standardDamage > 0 || outcome.fatigue > 0;
+    if (needsCheck) person.condition.unconsciousCheck = true;
+    state = [...state];
+    _save();
+    return needsCheck;
   }
 
   /// Fully heals all Standard damage, Fatigue, specific wounds, limb/sensory
@@ -1080,21 +833,8 @@ void addEquipment(int personIndex, EquipmentItem item) {
     person.condition.poorHearing = false;
     person.condition.poorVision = false;
 
-    final str =
-        person.attributes
-            .where((a) => a.statName == 'STR')
-            .firstOrNull
-            ?.statValue ??
-        5;
-    final rfl =
-        person.attributes
-            .where((a) => a.statName == 'RFL')
-            .firstOrNull
-            ?.statValue ??
-        5;
-    person.movement.walk = str + rfl;
-    person.movement.run = 10 + str + rfl;
-    person.movement.sprint = 20 + ((str + rfl) * 2);
+    person.condition.continuousEffects = [];
+    person.movement = MovementRules.ratesFor(person, penalty: 0);
 
     state = newState;
     _save();

@@ -3,17 +3,7 @@ import 'dart:math';
 import '../models/damage.dart';
 
 Damage modifyDamageForMoSandEffect(Damage inputDamage, int distance) {
-  Damage myDamageValue = Damage(
-    inputDamage.armorPiercing,
-    inputDamage.damageType,
-    inputDamage.damage,
-    inputDamage.damageEffect,
-    inputDamage.range,
-    inputDamage.mos,
-    inputDamage.fireMode,
-    inputDamage.shotsFired,
-    incendiary: inputDamage.incendiary,
-  );
+  final Damage myDamageValue = inputDamage.copy();
 
   final int myDamage = inputDamage.damage;
   final int myShots = inputDamage.shotsFired ?? 0;

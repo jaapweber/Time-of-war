@@ -7,7 +7,10 @@ import '../models/person.dart';
 import '../provider/persons_provider.dart';
 import '../utils/createChoices.dart';
 import '../utils/printWounds.dart';
+import '../services/condition_rules.dart';
 import 'condition.dart';
+import 'condition_checks.dart';
+import 'end_phase_dialog.dart';
 import 'medical_treatment_dialog.dart';
 import 'myCard.dart';
 
@@ -228,7 +231,7 @@ class FatigueGensture extends StatelessWidget {
         );
         ref
             .read(personsNotifierProvider.notifier)
-            .fatiguePerson(value ?? 0, personIndex);
+            .fatiguePerson(value ?? 0, personIndex, applyTraits: false);
       },
       child: Fatigue(personIndex: personIndex),
     );
@@ -409,6 +412,7 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
               ),
             ],
           ),
+          _StatusAndEndPhase(person: person, personIndex: personIndex),
           if (hasMedicalActions) ...[
             const SizedBox(height: 6),
             Wrap(
@@ -416,19 +420,6 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
               runSpacing: 4,
               children: [
                 if (bleeding) ...[
-                  OutlinedButton.icon(
-                    icon: const Icon(
-                      Icons.water_drop,
-                      color: Colors.red,
-                      size: 16,
-                    ),
-                    label: const Text('End Phase: +1 Bleeding Damage'),
-                    onPressed: () {
-                      ref
-                          .read(personsNotifierProvider.notifier)
-                          .applyBleedingTurnDamage(personIndex);
-                    },
-                  ),
                   OutlinedButton.icon(
                     icon: const Icon(
                       Icons.healing,
@@ -551,6 +542,74 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
         ],
       ),
       'Combat Data',
+    );
+  }
+}
+
+/// Dead or lingering effects, checks that still wait for a roll, and the End
+/// Phase.
+class _StatusAndEndPhase extends StatelessWidget {
+  final Person person;
+  final int personIndex;
+
+  const _StatusAndEndPhase({required this.person, required this.personIndex});
+
+  @override
+  Widget build(BuildContext context) {
+    final condition = person.condition;
+    final dead = ConditionRules.isDead(person);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (dead)
+          Chip(
+            label: const Text(
+              'DEAD',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            backgroundColor: Colors.red.shade900,
+            visualDensity: VisualDensity.compact,
+          ),
+        if (condition.prone)
+          const Chip(
+            label: Text('Prone'),
+            visualDensity: VisualDensity.compact,
+          ),
+        for (final effect in condition.continuousEffects)
+          Chip(
+            avatar: const Icon(
+              Icons.local_fire_department,
+              size: 16,
+              color: Colors.deepOrange,
+            ),
+            label: Text('${effect.source} ${effect.summary}'),
+            visualDensity: VisualDensity.compact,
+          ),
+        if (!dead) ...[
+          for (final (pending, label) in [
+            (condition.bleedingCheck, 'Bleeding Check'),
+            (condition.knockDownCheck, 'Knockdown Check'),
+            (condition.unconsciousCheck, 'Consciousness Check'),
+          ])
+            if (pending)
+              FilledButton.icon(
+                icon: const Icon(Icons.casino_outlined, size: 16),
+                label: Text(label),
+                onPressed: () =>
+                    ConditionChecks.of(context, personIndex).runPending(),
+              ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.hourglass_bottom, size: 16),
+            label: const Text('End Phase'),
+            onPressed: () => showEndPhaseDialog(context, personIndex),
+          ),
+        ],
+      ],
     );
   }
 }

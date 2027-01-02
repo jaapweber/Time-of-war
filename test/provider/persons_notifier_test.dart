@@ -205,7 +205,7 @@ void main() {
     });
 
     test(
-      'passedKnockdownCheck and failedKnockdownCheck update prone state',
+      'failedKnockdownCheck makes prone and stuns (p. 192)',
       () async {
         final notifier = PersonsNotifier();
         await Future<void>.delayed(Duration.zero);
@@ -216,8 +216,7 @@ void main() {
         notifier.failedKnockdownCheck(index);
         expect(notifier.state[index].condition.prone, isTrue);
 
-        notifier.passedKnockdownCheck(index);
-        expect(notifier.state[index].condition.prone, isFalse);
+        expect(notifier.state[index].condition.stunned, isTrue);
       },
     );
   });

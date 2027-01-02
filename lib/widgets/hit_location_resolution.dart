@@ -1,304 +1,133 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/armor.dart';
 import '../models/damage.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
+import '../services/condition_rules.dart';
+import 'attribute_check_dialog.dart';
+import 'condition_checks.dart';
 
-Future<void> showRoll1D6FatigueDialog(
-  BuildContext context,
-  WidgetRef ref,
-  int personIndex,
-) async {
-  final rootContext = Navigator.of(context, rootNavigator: true).context;
-  int? rolledFatigue;
+const _headEffects =
+    'Roll 1D6:\n1-4: Dazed (1D6 Fatigue)\n5: Deafened\n6: Blinded';
+const _chestEffects =
+    'Roll 1D6:\n1-3: No extra effect\n4: Dazed (1D6 Fatigue)\n'
+    '5: Knockdown Check\n6: Internal Damage (1D6 and a Bleeding Check)';
+const _abdomenEffects =
+    'Roll 1D6:\n1-2: No extra effect\n3-4: Dazed (1D6 Fatigue)\n'
+    '5: Knockdown Check\n6: Internal Damage (1D6 and a Bleeding Check)';
 
-  await showDialog<void>(
-    context: rootContext,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Roll 1D6 Fatigue'),
-      content: const Text('Select 1D6 Fatigue damage:'),
-      actions: [
-        for (int roll = 1; roll <= 6; roll++)
-          TextButton(
-            onPressed: () {
-              rolledFatigue = roll;
-              ref
-                  .read(personsNotifierProvider.notifier)
-                  .fatiguePerson(roll, personIndex);
-              Navigator.of(dialogContext).pop();
-            },
-            child: Text('$roll'),
-          ),
-      ],
-    ),
-  );
-
-  if (rolledFatigue != null && rootContext.mounted) {
-    final notifier = ref.read(personsNotifierProvider.notifier);
-    notifier.toggleUnconsciousCheck(personIndex: personIndex, value: true);
-    notifier.checkContiousness(personIndex, rootContext);
-  }
-}
-
-Future<void> showRoll1D6DamageDialog(
-  BuildContext context,
-  WidgetRef ref,
-  int personIndex, {
-  bool forceInternalBleedingCheck = false,
-}) async {
-  final rootContext = Navigator.of(context, rootNavigator: true).context;
-  int? rolledDamage;
-
-  await showDialog<void>(
-    context: rootContext,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Torso Internal Damage (1D6)'),
-      content: const Text('Select 1D6 additional standard damage:'),
-      actions: [
-        for (int roll = 1; roll <= 6; roll++)
-          TextButton(
-            onPressed: () {
-              rolledDamage = roll;
-              ref
-                  .read(personsNotifierProvider.notifier)
-                  .damagePerson(roll, personIndex, true);
-              Navigator.of(dialogContext).pop();
-            },
-            child: Text('$roll'),
-          ),
-      ],
-    ),
-  );
-
-  if (rolledDamage != null && rootContext.mounted) {
-    final notifier = ref.read(personsNotifierProvider.notifier);
-    if (forceInternalBleedingCheck) {
-      final person = ref.read(personsNotifierProvider)[personIndex];
-      final bodIdx = person.attributes.indexWhere((a) => a.statName == 'BOD');
-      final int bod = bodIdx != -1 ? person.attributes[bodIdx].statValue : 0;
-      final int threshold = (bod / 2).ceil();
-      // Ensure the internal bleeding check opens even if 1D6 <= BOD/2
-      notifier.checkBleeding(
-        personIndex,
-        rootContext,
-        attackStandardDamage:
-            rolledDamage! > threshold ? rolledDamage! : threshold + 1,
-      );
-    } else {
-      notifier.checkBleeding(
-        personIndex,
-        rootContext,
-        attackStandardDamage: rolledDamage!,
-      );
-    }
-  }
-}
-
-Future<void> showHeadHitDialog(
-  BuildContext context,
-  WidgetRef ref,
-  int personIndex,
-) async {
-  final rootContext = Navigator.of(context, rootNavigator: true).context;
-  final shouldRollFatigue = await showDialog<bool>(
-    context: rootContext,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Head Hit Effect'),
-      content: const Text(
-        'Roll 1D6:\n1-4: 1D6 Fatigue damage\n5: Level 3 Poor Hearing\n6: Level 3 Poor Vision',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: const Text('1-4: Fatigue'),
-        ),
-        TextButton(
-          onPressed: () {
-            ref
-                .read(personsNotifierProvider.notifier)
-                .setTemporaryPoorHearing(personIndex, true);
-            Navigator.of(dialogContext).pop(false);
-          },
-          child: const Text('5: Poor Hearing'),
-        ),
-        TextButton(
-          onPressed: () {
-            ref
-                .read(personsNotifierProvider.notifier)
-                .setTemporaryPoorVision(personIndex, true);
-            Navigator.of(dialogContext).pop(false);
-          },
-          child: const Text('6: Poor Vision'),
-        ),
-      ],
-    ),
-  );
-
-  if (shouldRollFatigue == true && rootContext.mounted) {
-    await showRoll1D6FatigueDialog(rootContext, ref, personIndex);
-  }
-}
-
-Future<void> showTorsoHitDialog(
-  BuildContext context,
-  WidgetRef ref,
-  int personIndex,
-) async {
-  final rootContext = Navigator.of(context, rootNavigator: true).context;
-  String result = '';
-  final shouldFollowUp = await showDialog<bool>(
-    context: rootContext,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Torso Hit Effect (Roll 1D6)'),
-      content: const Text(
-        '1-3: No extra effect\n4: 1D6 Fatigue damage\n5: Knockdown check\n6: 1D6 standard damage & check for internal bleeding',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: const Text('1-3: No effect'),
-        ),
-        TextButton(
-          onPressed: () {
-            result = 'fatigue';
-            Navigator.of(dialogContext).pop(true);
-          },
-          child: const Text('4: Fatigue'),
-        ),
-        TextButton(
-          onPressed: () {
-            ref
-                .read(personsNotifierProvider.notifier)
-                .toggleKnockdownCheck(personIndex);
-            Navigator.of(dialogContext).pop(false);
-          },
-          child: const Text('5: Knockdown'),
-        ),
-        TextButton(
-          onPressed: () {
-            result = 'damage';
-            Navigator.of(dialogContext).pop(true);
-          },
-          child: const Text('6: Damage & Bleed'),
-        ),
-      ],
-    ),
-  );
-
-  if (shouldFollowUp == true && rootContext.mounted) {
-    if (result == 'damage') {
-      await showRoll1D6DamageDialog(
-        rootContext,
-        ref,
-        personIndex,
-        forceInternalBleedingCheck: true,
-      );
-    } else if (result == 'fatigue') {
-      await showRoll1D6FatigueDialog(rootContext, ref, personIndex);
-    }
-  }
-}
-
-void applyLocationDamageAndEffects({
+/// Applies what got through the armor to [location]: damage or Fatigue, the
+/// wound effect, and then the checks it calls for (pp. 184, 190-192).
+Future<void> applyLocationDamageAndEffects({
   required BuildContext context,
-  required WidgetRef ref,
   required int personIndex,
   required Damage totalDamage,
   required String location,
-}) {
-  if (totalDamage.damage <= 0) {
-    return;
-  }
+}) async {
+  if (totalDamage.damage <= 0) return;
 
-  final notifier = ref.read(personsNotifierProvider.notifier);
+  final checks = ConditionChecks.of(context, personIndex);
+  final notifier = checks.notifier;
 
-  if (CombatCalculator.isSubduingDamage(totalDamage)) {
+  if (totalDamage.isSubduing) {
     final fatigue = CombatCalculator.computeLocationFatigue(
       damageOnLocation: totalDamage.damage,
       location: location,
-      person: ref.read(personsNotifierProvider)[personIndex],
+      person: checks.person,
     );
     notifier.fatiguePerson(fatigue, personIndex, applyTraits: false);
     notifier.stunPerson(personIndex);
     notifier.toggleUnconsciousCheck(personIndex: personIndex, value: true);
-    if (context.mounted) {
-      notifier.checkContiousness(personIndex, context);
-    }
-    return;
+    return checks.runPending();
   }
 
-  final person = ref.read(personsNotifierProvider)[personIndex];
-  final int newDamage = CombatCalculator.computeLocationDamage(
+  final damage = CombatCalculator.computeLocationDamage(
     damageOnLocation: totalDamage.damage,
     location: location,
-    person: person,
+    person: checks.person,
   );
-
-  switch (location) {
-    case 'Head':
-      if (newDamage > 0) {
-        notifier.addWound(personIndex, location);
-      }
-      showHeadHitDialog(context, ref, personIndex);
-    case 'Chest':
-    case 'Abdomen':
-      if (newDamage > 0) {
-        notifier.addWound(personIndex, location);
-      }
-      showTorsoHitDialog(context, ref, personIndex);
-    case 'Left arm':
-      final shattered = notifier.addLeftArmModifier(personIndex);
-      if (shattered) {
-        notifier.toggleBleedingCheck(personIndex);
-      }
-    case 'Right arm':
-      final shattered = notifier.addRightArmModifier(personIndex);
-      if (shattered) {
-        notifier.toggleBleedingCheck(personIndex);
-      }
-    case 'Left leg':
-    case 'Right leg':
-      if (newDamage > 0) {
-        notifier.addWound(personIndex, location);
-      }
-      notifier.applyMovementPenalty(personIndex: personIndex, penalty: 2);
-      notifier.toggleKnockdownCheck(personIndex);
-      if (ref.read(personsNotifierProvider)[personIndex].movement.walk == 0) {
-        notifier.toggleBleedingCheck(personIndex);
-      }
-    case 'Left foot':
-    case 'Right foot':
-      if (newDamage > 0) {
-        notifier.addWound(personIndex, location);
-      }
-      notifier.applyMovementPenalty(personIndex: personIndex, penalty: 1);
-      notifier.toggleKnockdownCheck(personIndex);
-      if (ref.read(personsNotifierProvider)[personIndex].movement.walk == 0) {
-        notifier.checkBleeding(personIndex, context);
-      }
-    case 'Right hand':
-      final shattered = notifier.addRightHandModifier(personIndex);
-      if (shattered) {
-        notifier.toggleBleedingCheck(personIndex);
-      }
-    case 'Left hand':
-      final shattered = notifier.addLeftHandModifier(personIndex);
-      if (shattered) {
-        notifier.toggleBleedingCheck(personIndex);
-      }
+  notifier.damagePerson(damage, personIndex, false);
+  if (ConditionRules.causesBleedingCheck(checks.person, damage)) {
+    notifier.setBleedingCheck(personIndex, true);
   }
 
-  totalDamage.damage = newDamage;
-  notifier.damagePerson(totalDamage.damage, personIndex, false);
+  switch (location) {
+    case 'Head' || 'Chest' || 'Abdomen':
+      notifier.addWound(personIndex, location);
+      await _rollLocationEffect(checks, location);
+    case 'Left arm':
+      if (notifier.addLeftArmModifier(personIndex)) {
+        notifier.setBleedingCheck(personIndex, true);
+      }
+    case 'Right arm':
+      if (notifier.addRightArmModifier(personIndex)) {
+        notifier.setBleedingCheck(personIndex, true);
+      }
+    case 'Left hand' || 'Right hand':
+      final left = location == 'Left hand';
+      final shattered = left
+          ? notifier.addLeftHandModifier(personIndex)
+          : notifier.addRightHandModifier(personIndex);
+      if (shattered) notifier.setBleedingCheck(personIndex, true);
+      await checks.grip(left: left);
+    case 'Left leg' || 'Right leg' || 'Left foot' || 'Right foot':
+      notifier.addWound(personIndex, location);
+      final shattered = notifier.applyMovementPenalty(
+        personIndex: personIndex,
+        penalty: location.endsWith('leg') ? 2 : 1,
+      );
+      notifier.setKnockdownCheck(personIndex, true);
+      if (shattered) notifier.setBleedingCheck(personIndex, true);
+  }
 
-  if (context.mounted) {
-    notifier.checkBleeding(
-      personIndex,
-      context,
-      attackStandardDamage: newDamage,
-    );
+  await checks.runPending();
+}
+
+Future<void> _rollLocationEffect(
+  ConditionChecks checks,
+  String location,
+) async {
+  if (!checks.context.mounted || ConditionRules.isDead(checks.person)) return;
+  final roll = await showD6Dialog(
+    checks.context,
+    title: '$location Hit Effect',
+    explanation: switch (location) {
+      'Head' => _headEffects,
+      'Chest' => _chestEffects,
+      _ => _abdomenEffects,
+    },
+  );
+  if (roll == null || !checks.context.mounted) return;
+
+  final notifier = checks.notifier;
+  final index = checks.personIndex;
+  switch (locationEffectFor(location, roll)) {
+    case LocationEffect.none:
+      break;
+    case LocationEffect.deafened:
+      notifier.setTemporaryPoorHearing(index, true);
+    case LocationEffect.blinded:
+      notifier.setTemporaryPoorVision(index, true);
+    case LocationEffect.knockdown:
+      notifier.setKnockdownCheck(index, true);
+    case LocationEffect.dazed:
+      final points = await showD6Dialog(
+        checks.context,
+        title: 'Dazed',
+        explanation: 'Roll 1D6 extra Fatigue:',
+      );
+      if (points != null) notifier.fatiguePerson(points, index);
+    case LocationEffect.internal:
+      final points = await showD6Dialog(
+        checks.context,
+        title: 'Internal Damage',
+        explanation: 'Roll 1D6 extra Standard damage:',
+      );
+      if (points != null) {
+        notifier.damagePerson(points, index, true);
+        notifier.setBleedingCheck(index, true);
+      }
   }
 }
 

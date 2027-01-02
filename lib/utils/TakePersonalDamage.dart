@@ -24,17 +24,7 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
     maxIntegrity: inputArmor.maxIntegrity,
     armorIndex: inputArmor.armorIndex,
   );
-  Damage damage = Damage(
-    inputDamage.armorPiercing,
-    inputDamage.damageType,
-    inputDamage.damage,
-    inputDamage.damageEffect,
-    inputDamage.range,
-    inputDamage.mos,
-    inputDamage.fireMode,
-    inputDamage.shotsFired,
-    incendiary: inputDamage.incendiary,
-  );
+  Damage damage = inputDamage.copy();
 
   if (protection.type != 'Barrier') {
     return [protection, damage];
@@ -44,43 +34,18 @@ List damageBarrier(Armor inputArmor, Damage inputDamage) {
       return [protection, damage];
     } //Barrier destroyed
 
-    final barrierBar = protection.ballistic;
-    int integrityLoss;
-    if (barrierBar <= 1) {
-      integrityLoss = damage.damage > 0 ? damage.damage : 0;
-    } else {
-      integrityLoss = (damage.damage / barrierBar).round();
-    }
-    if (damage.armorPiercing >= barrierBar && damage.damage > 0) {
-      integrityLoss = integrityLoss < 1 ? 1 : integrityLoss;
-    }
-    if (integrityLoss > 0) {
-      protection.integrity = max(protection.integrity! - integrityLoss, 0);
-    }
+    final bar = protection.ballistic;
+    final integrity = protection.integrity!;
+    final penalty = max(bar - damage.armorPiercing, 0);
+    damage.damage = max(damage.damage - penalty, 0);
+    damage.armorPiercing = max(damage.armorPiercing - penalty, 0);
 
-    if (damage.armorPiercing < protection.ballistic) {
-      // Barrier absorbs damage
-      int newDamage = max(
-        (damage.damage + damage.armorPiercing) - protection.ballistic,
-        0,
-      );
-      int newAP = max(
-        damage.armorPiercing + damage.armorPiercing - protection.ballistic,
-        0,
-      );
-      damage.damage = newDamage;
-      damage.armorPiercing = newAP;
-      if (protection.integrity! <= 0) {
-        protection.integrity = 0;
-      }
-      // Degrade barrier integrity
-
-      return [protection, damage];
-    }
-    if (damage.armorPiercing >= protection.ballistic) {
-      // -> Damage flies through barrier (full damage)
-      return [protection, damage];
-    }
+    // What gets past the BAR wears the barrier down, divided by its BAR and
+    // rounded normally. BAR 0 is gone after any damaging hit (pp. 186-188).
+    final loss = bar > 0
+        ? (damage.damage / bar).round()
+        : (damage.damage > 0 ? integrity : 0);
+    protection.integrity = max(integrity - loss, 0);
   }
   return [protection, damage];
 }
@@ -103,17 +68,7 @@ List damagePersonalArmor(Armor inputArmor, Damage inputDamage) {
     maxIntegrity: inputArmor.maxIntegrity,
     armorIndex: inputArmor.armorIndex,
   );
-  Damage damage = Damage(
-    inputDamage.armorPiercing,
-    inputDamage.damageType,
-    inputDamage.damage,
-    inputDamage.damageEffect,
-    inputDamage.range,
-    inputDamage.mos,
-    inputDamage.fireMode,
-    inputDamage.shotsFired,
-    incendiary: inputDamage.incendiary,
-  );
+  Damage damage = inputDamage.copy();
 
   int bar = 0;
   (damage.damageType == 'B') ? bar = protection.ballistic : {};
@@ -198,17 +153,7 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
     extendedLifeSupport: inputArmor.extendedLifeSupport,
     fireResistant: inputArmor.fireResistant,
   );
-  Damage damage = Damage(
-    inputDamage.armorPiercing,
-    inputDamage.damageType,
-    inputDamage.damage,
-    inputDamage.damageEffect,
-    inputDamage.range,
-    inputDamage.mos,
-    inputDamage.fireMode,
-    inputDamage.shotsFired,
-    incendiary: inputDamage.incendiary,
-  );
+  Damage damage = inputDamage.copy();
 
   if (protection.type != 'Battle Armor') {
     return [protection, damage];

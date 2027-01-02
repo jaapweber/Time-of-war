@@ -56,7 +56,7 @@ Trait(traitName: 'Introvert', traitValue: -1), // -1 social skill checks
 Trait(traitName: 'Patient', traitValue: 1), // +1 for skills that take time or focus (complex actions), max +4 careful aim, doulbe modifier for extra time
 Trait(traitName: 'Impatient', traitValue: -1), // -1 skills that take time or focus (complex actions), max +2 for careful aim, no modifiers for extra time
 
-Trait(traitName: 'Pain Resistance', traitValue: 3), // -1 injury modifier, ignore stun while fatigue + damage received <= BOD
+Trait(traitName: 'Pain Resistance', traitValue: 3), // +1 on Injury modifiers, ignores Stun while damage + fatigue < BOD (p. 121)
 Trait(traitName: 'Poison Resistance', traitValue: 2), //+2 attribute checks for poisons, alcohol, drugs
 
 Trait(traitName: 'Tech Empathy', traitValue: 3), // -10%xp for tech skills (na char creatie) +1 tech skill out of combat
