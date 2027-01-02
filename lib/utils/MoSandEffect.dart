@@ -2,28 +2,28 @@ import 'dart:math';
 
 import '../models/damage.dart';
 
-Damage modifyDamageForMoSandEffect(Damage Inputdamage, int distance) {
+Damage modifyDamageForMoSandEffect(Damage inputDamage, int distance) {
   Damage myDamageValue = Damage(
-    Inputdamage.armorPiercing,
-    Inputdamage.damageType,
-    Inputdamage.damage,
-    Inputdamage.damageEffect,
-    Inputdamage.range,
-    Inputdamage.MoS,
-    Inputdamage.fireMode,
-    Inputdamage.shotsFired,
-    incendiary: Inputdamage.incendiary,
+    inputDamage.armorPiercing,
+    inputDamage.damageType,
+    inputDamage.damage,
+    inputDamage.damageEffect,
+    inputDamage.range,
+    inputDamage.mos,
+    inputDamage.fireMode,
+    inputDamage.shotsFired,
+    incendiary: inputDamage.incendiary,
   );
 
-  final int myDamage = Inputdamage.damage;
-  final int myShots = Inputdamage.shotsFired ?? 0;
-  final int myMoS = Inputdamage.MoS ?? 0;
-  final String effect = (Inputdamage.damageEffect ?? '').trim();
-  final String fireMode = Inputdamage.fireMode ?? '';
+  final int myDamage = inputDamage.damage;
+  final int myShots = inputDamage.shotsFired ?? 0;
+  final int myMoS = inputDamage.mos ?? 0;
+  final String effect = (inputDamage.damageEffect ?? '').trim();
+  final String fireMode = inputDamage.fireMode ?? '';
 
   if (effect.contains('A')) {
     myDamageValue.damage = max(myDamage - distance, 0);
-    myDamageValue.armorPiercing = max(Inputdamage.armorPiercing - distance, 0);
+    myDamageValue.armorPiercing = max(inputDamage.armorPiercing - distance, 0);
   } else if (effect.contains('B')) {
     if (fireMode == 'Burst' || fireMode == 'Controlled') {
       myDamageValue.damage = myDamage + min(myShots, myMoS);

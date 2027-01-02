@@ -22,7 +22,7 @@ class SkillsList extends ConsumerWidget {
     required this.personIndex,
   });
 
-  Widget showSkill(index) {
+  Widget showSkill(int index) {
     String text;
     String? sub = person.skills[index].subSkill;
     String? spec = person.skills[index].specialisation;
@@ -264,7 +264,7 @@ class SkillsListSmall extends ConsumerWidget {
     required this.personIndex,
   });
 
-  Widget showSkill(index) {
+  Widget showSkill(int index) {
     String text;
     String? sub = person.skills[index].subSkill;
     String? spec = person.skills[index].specialisation;
@@ -454,7 +454,7 @@ class SkillsListEditState extends ConsumerState<SkillsListEdit> {
     widget.onSkillChanged(widget.person.skills);
   });
 
-  Widget showSkill(index) {
+  Widget showSkill(int index) {
     String text;
     String? sub = widget.person.skills[index].subSkill;
     String? spec = widget.person.skills[index].specialisation;

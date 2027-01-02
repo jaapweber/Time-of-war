@@ -1,8 +1,8 @@
 import '../models/person.dart';
 
-Person momo = Person.fromJson(Momonosuke);
+Person momo = Person.fromJson(archetypeMomonosuke);
 
-var Momonosuke = {
+var archetypeMomonosuke = {
   "id": "f44d1f70-fad0-11ed-8e19-cdf79bcd00f6",
   "name": "Momonosuke",
   "squad": null,

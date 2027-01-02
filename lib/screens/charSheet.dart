@@ -127,7 +127,7 @@ class CharSheetState extends ConsumerState<CharSheet> {
               WeaponDataTile(personIndex: personIndex),
             ],
             if (MediaQuery.of(context).size.width <= 660) ...[
-              WeaponDataTileSmall(personIndex: personIndex),
+              WeaponDataTile(personIndex: personIndex, compact: true),
             ],
             if (MediaQuery.of(context).size.width <= 1180) ...[
               EquipmentInventoryWidget(personIndex: personIndex),

@@ -5,35 +5,35 @@ import 'package:material_ui/material_ui.dart';
 import '../models/skills.dart';
 import '../data/skills.dart';
 
-class addSkill extends StatefulWidget {
-  addSkill({super.key, required this.onaddSkill});
+class AddSkill extends StatefulWidget {
+  AddSkill({super.key, required this.onaddSkill});
   List<Skill> myList = skillList;
 
   final Function onaddSkill;
 
   @override
-  State<addSkill> createState() => _addSkillState();
+  State<AddSkill> createState() => _AddSkillState();
 }
 
-class _addSkillState extends State<addSkill> {
+class _AddSkillState extends State<AddSkill> {
   final queryController = TextEditingController();
   final TextEditingController _intFieldController = TextEditingController();
-  final TextEditingController SpecSkillFieldController =
+  final TextEditingController specSkillFieldController =
       TextEditingController();
-  final TextEditingController SubSkillFieldController = TextEditingController();
+  final TextEditingController subSkillFieldController = TextEditingController();
 
   var selected = 'Add Skill';
 
-  var selectedSkill;
-  var valueInt;
-  var subskill;
-  var specskill;
+  Skill? selectedSkill;
+  int? valueInt;
+  String? subskill;
+  String? specskill;
 
   @override
   void dispose() {
     _intFieldController.dispose();
-    SpecSkillFieldController.dispose();
-    SubSkillFieldController.dispose();
+    specSkillFieldController.dispose();
+    subSkillFieldController.dispose();
     super.dispose();
   }
 
@@ -83,7 +83,7 @@ class _addSkillState extends State<addSkill> {
                     ? value = ''
                     : {
                         setState(() {
-                          valueInt = int.parse(value);
+                          valueInt = int.tryParse(value);
                         }),
                       };
               },
@@ -98,7 +98,7 @@ class _addSkillState extends State<addSkill> {
                   subskill = (value);
                 });
               },
-              controller: SubSkillFieldController,
+              controller: subSkillFieldController,
               decoration: const InputDecoration(
                 hintText: "Subskill description",
               ),
@@ -111,7 +111,7 @@ class _addSkillState extends State<addSkill> {
                   specskill = (value);
                 });
               },
-              controller: SpecSkillFieldController,
+              controller: specSkillFieldController,
               decoration: const InputDecoration(
                 hintText: "Specialisation description",
               ),
@@ -142,12 +142,11 @@ class _addSkillState extends State<addSkill> {
                       widget.onaddSkill(
                         setSkill(
                           name: selected,
-                          skillLevel: valueInt,
+                          skillLevel: valueInt ?? 0,
                           spec: specskill,
                           subskill: subskill,
                         ),
                       );
-                      //codeDialog = valueText;
                       Navigator.pop(context);
                     });
                   },

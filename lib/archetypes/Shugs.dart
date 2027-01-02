@@ -1,8 +1,8 @@
 import '../models/person.dart';
 
-Person shugs = Person.fromJson(Shugs);
+Person shugs = Person.fromJson(archetypeShugs);
 
-var Shugs = {
+var archetypeShugs = {
   "id": "1b170903-bcfd-1da3-9b02-47674b774116",
   "name": "Tsukino Seiichi",
   "squad": "Arion's Fury",

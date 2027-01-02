@@ -1,7 +1,7 @@
 import '../models/armor.dart';
 import '../models/person.dart';
 
-List<Armor> BAheadIndex(Person person) {
+List<Armor> baHeadIndex(Person person) {
   List<Armor> protection = [];
 
   var i = 0;
@@ -18,15 +18,15 @@ List<Armor> BAheadIndex(Person person) {
         : i = person.armor.length;
   }
   //   printArmorProtectionNames(protection);
-  Armor BAlocation =
+  Armor baLocation =
       person.battleArmor!.armor.firstWhere((element) => element.name == 'Head');
-  List<Armor> BAProtection =
+  List<Armor> baProtection =
       protection.where((element) => element.type == 'Barrier').toList();
-  BAProtection.add(BAlocation);
-  return BAProtection;
+  baProtection.add(baLocation);
+  return baProtection;
 }
 
-List<Armor> BAchestIndex(Person person) {
+List<Armor> baChestIndex(Person person) {
   List<Armor> protection = [];
 
   var i = 0;
@@ -43,15 +43,15 @@ List<Armor> BAchestIndex(Person person) {
           }
         : i = person.armor.length;
   }
-  Armor BAlocation = person.battleArmor!.armor
+  Armor baLocation = person.battleArmor!.armor
       .firstWhere((element) => element.name == 'Chest');
-  List<Armor> BAProtection =
+  List<Armor> baProtection =
       protection.where((element) => element.type == 'Barrier').toList();
-  BAProtection.add(BAlocation);
-  return BAProtection;
+  baProtection.add(baLocation);
+  return baProtection;
 }
 
-List<Armor> BAllegIndex(Person person) {
+List<Armor> baLeftLegIndex(Person person) {
   List<Armor> protection = [];
 
   var i = 0;
@@ -68,15 +68,15 @@ List<Armor> BAllegIndex(Person person) {
           }
         : i = person.armor.length;
   }
-  Armor BAlocation = person.battleArmor!.armor
+  Armor baLocation = person.battleArmor!.armor
       .firstWhere((element) => element.name == 'Left leg');
-  List<Armor> BAProtection =
+  List<Armor> baProtection =
       protection.where((element) => element.type == 'Barrier').toList();
-  BAProtection.add(BAlocation);
-  return BAProtection;
+  baProtection.add(baLocation);
+  return baProtection;
 }
 
-List<Armor> BArlegIndex(Person person) {
+List<Armor> baRightLegIndex(Person person) {
   List<Armor> protection = [];
 
   var i = 0;
@@ -93,15 +93,15 @@ List<Armor> BArlegIndex(Person person) {
           }
         : i = person.armor.length;
   }
-  Armor BAlocation = person.battleArmor!.armor
+  Armor baLocation = person.battleArmor!.armor
       .firstWhere((element) => element.name == 'Right leg');
-  List<Armor> BAProtection =
+  List<Armor> baProtection =
       protection.where((element) => element.type == 'Barrier').toList();
-  BAProtection.add(BAlocation);
-  return BAProtection;
+  baProtection.add(baLocation);
+  return baProtection;
 }
 
-List<Armor> BArarmIndex(Person person) {
+List<Armor> baRightArmIndex(Person person) {
   List<Armor> protection = [];
 
   var i = 0;
@@ -119,15 +119,15 @@ List<Armor> BArarmIndex(Person person) {
         : i = person.armor.length;
   }
   //   printArmorProtectionNames(protection);
-  Armor BAlocation = person.battleArmor!.armor
+  Armor baLocation = person.battleArmor!.armor
       .firstWhere((element) => element.name == 'Right arm');
-  List<Armor> BAProtection =
+  List<Armor> baProtection =
       protection.where((element) => element.type == 'Barrier').toList();
-  BAProtection.add(BAlocation);
-  return BAProtection;
+  baProtection.add(baLocation);
+  return baProtection;
 }
 
-List<Armor> BAlarmIndex(Person person) {
+List<Armor> baLeftArmIndex(Person person) {
   List<Armor> protection = [];
 
   var i = 0;
@@ -145,12 +145,12 @@ List<Armor> BAlarmIndex(Person person) {
         : i = person.armor.length;
   }
   //   printArmorProtectionNames(protection);
-  Armor BAlocation = person.battleArmor!.armor
+  Armor baLocation = person.battleArmor!.armor
       .firstWhere((element) => element.name == 'Left arm');
-  List<Armor> BAProtection =
+  List<Armor> baProtection =
       protection.where((element) => element.type == 'Barrier').toList();
-  BAProtection.add(BAlocation);
-  return BAProtection;
+  baProtection.add(baLocation);
+  return baProtection;
 }
 
 
@@ -290,22 +290,22 @@ List<Armor> protectionForLocation(
   if (battleArmor && person.battleArmor != null) {
     switch (location) {
       case 'Head':
-        return BAheadIndex(person);
+        return baHeadIndex(person);
       case 'Chest':
       case 'Abdomen':
-        return BAchestIndex(person);
+        return baChestIndex(person);
       case 'Left arm':
       case 'Left hand':
-        return BAlarmIndex(person);
+        return baLeftArmIndex(person);
       case 'Right arm':
       case 'Right hand':
-        return BArarmIndex(person);
+        return baRightArmIndex(person);
       case 'Left leg':
       case 'Left foot':
-        return BAllegIndex(person);
+        return baLeftLegIndex(person);
       case 'Right leg':
       case 'Right foot':
-        return BArlegIndex(person);
+        return baRightLegIndex(person);
       default:
         return [];
     }

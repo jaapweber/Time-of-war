@@ -1,8 +1,8 @@
 import '../models/person.dart';
 
-Person chris = Person.fromJson(Chris);
+Person chris = Person.fromJson(archetypeChris);
 
-var Chris = {
+var archetypeChris = {
   "id": "c095d2e0-fcc3-11ed-a380-13188ffad809",
   "name": "Chris",
   "squad": null,

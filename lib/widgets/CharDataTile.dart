@@ -64,13 +64,13 @@ class CharDataTile extends ConsumerWidget {
             children: <Widget>[
               CharName(person: person),
               if (width > 570)
-                CombatDataBig(context, person, index, ref)
+                combatDataBig(context, person, index, ref)
               else
-                CombatDataSmall(context, person, index, ref),
+                combatDataSmall(context, person, index, ref),
               if (width > 1187)
                 WeaponDataTile(personIndex: index)
               else if (width > 920)
-                WeaponDataTileSmall(personIndex: index),
+                WeaponDataTile(personIndex: index, compact: true),
               const Spacer(),
               IconButton(
                 tooltip: 'Delete character',

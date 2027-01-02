@@ -4,16 +4,16 @@ import '../data/weapons.dart';
 
 import '../models/weapon.dart';
 
-class addWeapon extends StatefulWidget {
-  const addWeapon({super.key, required this.onAddWeapon});
+class AddWeapon extends StatefulWidget {
+  const AddWeapon({super.key, required this.onAddWeapon});
 
   final Function onAddWeapon;
 
   @override
-  State<addWeapon> createState() => _addWeaponState();
+  State<AddWeapon> createState() => _AddWeaponState();
 }
 
-class _addWeaponState extends State<addWeapon> {
+class _AddWeaponState extends State<AddWeapon> {
   final queryController = TextEditingController();
   List<Weapon> myList = listofWeapons;
 

@@ -1,8 +1,8 @@
 import '../models/person.dart';
 
-Person grim = Person.fromJson(Grim);
+Person grim = Person.fromJson(archetypeGrim);
 
-var Grim = {
+var archetypeGrim = {
   
     "id": "5630ff20-fcc2-11ed-a3c9-23a6a230efd5",
     "name": "'Grim' Harold",

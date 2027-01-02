@@ -43,7 +43,7 @@ Widget _buildSensoryAndWoundsDisplay(Person person) {
   );
 }
 
-Widget CombatDataBig(
+Widget combatDataBig(
   BuildContext context,
   Person person,
   int personIndex,
@@ -130,7 +130,7 @@ Widget CombatDataBig(
   );
 }
 
-Widget CombatDataSmall(
+Widget combatDataSmall(
   BuildContext context,
   Person person,
   int personIndex,

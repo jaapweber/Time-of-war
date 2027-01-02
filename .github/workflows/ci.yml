@@ -21,8 +21,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      # Warnings and errors fail the build; existing style infos do not yet.
-      - run: flutter analyze --no-fatal-infos
+      - run: flutter analyze
 
   test:
     runs-on: ubuntu-latest

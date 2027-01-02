@@ -71,7 +71,7 @@ class armorsListState extends ConsumerState<armorsList> {
               },
               itemCount: widget.armor.length,
               itemBuilder: (BuildContext ctxt, int index) {
-                return ArmorTile(
+                return armorTile(
                   armor: widget.armor,
                   index: index,
                   context: context,
@@ -91,7 +91,7 @@ class armorsListState extends ConsumerState<armorsList> {
     widget.onArmorChanged(widget.armor);
   });
 
-  Widget ArmorTile({
+  Widget armorTile({
     required List<Armor> armor,
     required int index,
     required BuildContext context,
