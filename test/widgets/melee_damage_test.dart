@@ -131,6 +131,10 @@ void main() {
     await tap(tester, inCard('Select Hit Location'));
     await tap(tester, find.text(location).last);
     await tap(tester, inCard('Apply hit'));
+    // Every hit asks for a Consciousness Check; pass it.
+    expect(find.textContaining('Consciousness Check: '), findsOneWidget);
+    await tap(tester, find.byKey(const Key('check_roll_12')));
+    await tap(tester, find.text('Apply Effect'));
   }
 
   testWidgets('an armed hit damages, stuns and fatigues the defender (#1)', (
@@ -146,7 +150,8 @@ void main() {
     expect(bravo.condition.damageReceived, 3); // 6 * 0.5
     expect(bravo.condition.fatigue, 1);
     expect(bravo.condition.stunned, isTrue);
-    expect(bravo.condition.unconsciousCheck, isTrue);
+    expect(bravo.condition.unconsciousCheck, isFalse);
+    expect(bravo.condition.unconscious, isFalse);
     expect(alpha.condition.damageReceived, 0);
     expect(alpha.condition.stunned, isFalse);
 
@@ -198,7 +203,6 @@ void main() {
     expect(alpha.condition.damageReceived, 0);
     expect(alpha.condition.stunned, isTrue);
     expect(bravo.condition.fatigue, 0);
-    expect(find.text('Consciousness Check'), findsOneWidget);
   });
 
   testWidgets('a mutual hit is fixed once the first hit is applied (#1)', (

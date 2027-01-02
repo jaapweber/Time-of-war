@@ -316,30 +316,16 @@ class CombatCalculator {
     return [...barriers, ...bodyArmor];
   }
 
-  static Damage cloneDamage(Damage input) {
-    return Damage(
-      input.armorPiercing,
-      input.damageType,
-      input.damage,
-      input.damageEffect,
-      input.range,
-      input.mos,
-      input.fireMode,
-      input.shotsFired,
-      incendiary: input.incendiary,
-    );
-  }
-
   static ArmorResolutionResult resolveArmorLayers(
     List<Armor> layers,
     Damage inputDamage,
   ) {
-    var currentDamage = cloneDamage(inputDamage);
+    var currentDamage = inputDamage.copy();
     final steps = <ArmorLayerStep>[];
     final updatedLayers = <Armor>[];
 
     for (final layer in layers) {
-      final damageBefore = cloneDamage(currentDamage);
+      final damageBefore = currentDamage.copy();
       final List result;
       if (layer.type == 'Barrier') {
         result = damageBarrier(layer, currentDamage);
@@ -425,6 +411,14 @@ class CombatCalculator {
     );
   }
 
+  /// Standard damage without a hit location, after Glass Jaw and Toughness.
+  static int scaleByTraits(int damage, Person person) =>
+      computeLocationDamage(
+        damageOnLocation: damage,
+        location: 'Chest',
+        person: person,
+      );
+
   static int _scaleForLocation(
     int damage,
     String location,
@@ -507,7 +501,7 @@ class CombatCalculator {
       case HandedNess.ambidextrous:
         return min(rightTotal, leftTotal) * -1;
       case null:
-        return 1000;
+        return 0;
     }
   }
 
@@ -805,7 +799,9 @@ class CombatCalculator {
       }
     }
 
-    final blast = weapon.damageEffect == 'A' ? 2 : 0;
+    // Splash and area-effect are one modifier (p. 178).
+    final effect = weapon.damageEffect ?? '';
+    final blast = effect.contains('A') || effect.contains('S') ? 2 : 0;
     var coverMod = coverModifier(defenderCover);
     var losMod = 0;
     var aimedAllowed = true;

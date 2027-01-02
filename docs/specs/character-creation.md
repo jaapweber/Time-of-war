@@ -65,6 +65,9 @@ Wanneer een karakter wordt aangemaakt of aangepast (`CharSheetEdit` / `PersonsNo
   * Running MP: `10 + STR + RFL + level in Running` (`p. 168`), aangepast door Injury Modifiers (`p. 183`).
   * Sprinting MP: `2 × Running MP` (`p. 183`).
   * Crawling MP: `ceil(Walking MP ÷ 4)` (`p. 183`).
+  * Climbing MP: `ceil(Walking MP ÷ 2) + level in Climbing`; zonder de skill de helft, naar beneden afgerond (`p. 168`).
+  * Swimming MP: `Walking MP + level in Swimming`; zonder de skill de helft van Walking MP, naar beneden afgerond (`p. 168`).
+  * Evading MP: gelijk aan Running MP.
 * **Thrown Weapon Ranges (`lib/data/weapons.dart`):**
   * Standaard: `(STR + DEX) × 1 / 2 / 3 / 4` (Short / Medium / Long / Extreme).
   * Uitzonderingen via weapon notes (bijv. *Dart*: half range; *Spear*: double range; *Shuriken*: Extreme = `6×` Short).

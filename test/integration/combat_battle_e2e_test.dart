@@ -286,35 +286,13 @@ void main() {
 
       await _tapVisible(tester, find.text('Apply hit'));
 
-      // Dismiss all post-damage dialogs (Torso/Head hit, Consciousness, Bleeding, Knockdown)
-      while (find.byType(AlertDialog).evaluate().isNotEmpty) {
-        if (find.text('1-3: No effect').evaluate().isNotEmpty) {
-          await tester.tap(find.text('1-3: No effect').first);
-        } else if (find.text('Confirm Passed').evaluate().isNotEmpty) {
-          await tester.tap(find.text('Confirm Passed').first);
-        } else if (find.text('Passed').evaluate().isNotEmpty) {
-          await tester.tap(find.text('Passed').first);
-        } else if (find.text('OK').evaluate().isNotEmpty) {
-          await tester.tap(find.text('OK').first);
-        } else {
-          final NavigatorState nav = tester.state(find.byType(Navigator).last);
-          nav.pop();
-        }
+      // A Chest hit rolls 1D6 for an extra effect, then a Consciousness Check.
+      await tester.tap(find.byKey(const Key('d6_1')));
+      await tester.pumpAndSettle();
+      while (find.text('Apply Effect').evaluate().isNotEmpty) {
+        await tester.tap(find.byKey(const Key('check_roll_12')));
         await tester.pumpAndSettle();
-      }
-
-      // Dismiss the Chest follow-up and any Consciousness/Bleeding dialogs
-      // triggered by taking damage.
-      if (find.text('No effect').evaluate().isNotEmpty) {
-        await tester.tap(find.text('No effect').first);
-        await tester.pumpAndSettle();
-      }
-      while (find.text('Passed').evaluate().isNotEmpty) {
-        await tester.tap(find.text('Passed').first);
-        await tester.pumpAndSettle();
-      }
-      while (find.text('OK').evaluate().isNotEmpty) {
-        await tester.tap(find.text('OK').first);
+        await tester.tap(find.text('Apply Effect'));
         await tester.pumpAndSettle();
       }
 

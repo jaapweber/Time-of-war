@@ -9,6 +9,7 @@ import '../data/skills.dart';
 import '../models/person.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
+import '../services/condition_rules.dart';
 
 enum MedicalProcedure { stopBleeding, stabilize, surgery, fieldStim }
 
@@ -98,15 +99,6 @@ class _MedicalTreatmentDialogState
     return targets.toSet().toList();
   }
 
-  /// Base Injury Modifier per p. 182: -1 per 25% (or fraction thereof) of 2*BOD
-  int _patientBaseInjuryModifier(Person patient) {
-    final bod = CombatCalculator.attributeScore(patient, 'BOD');
-    final capacity = max(bod * 2, 1);
-    final damage = patient.condition.damageReceived;
-    if (damage <= 0) return 0;
-    return -((damage * 4) / capacity).ceil();
-  }
-
   int _medicSkillAndAttrModifier(Person medic, String skillName) {
     final skillData = findSkillFromData(skillName);
     final skillIdx = medic.skills.indexWhere((s) => s.skillName == skillName);
@@ -159,7 +151,7 @@ class _MedicalTreatmentDialogState
     final surgeryLevel = (skillIdx != -1
         ? (medic.skills[skillIdx].skillLevel ?? 0)
         : 0);
-    final patientInj = _patientBaseInjuryModifier(patient); // negative
+    final patientInj = ConditionRules.injuryModifier(patient); // negative
     final specificMod = _hasSpecificWounds ? -2 : 0;
     // Page 193: 12 minus (surgeon skill + injury mod + specific wound mod), min 2h
     final baseHours = (12 - (surgeryLevel + patientInj + specificMod)).clamp(
@@ -196,12 +188,14 @@ class _MedicalTreatmentDialogState
         notifier.fatiguePerson(
           newFatigue - currentFatigue,
           widget.patientIndex,
+          applyTraits: false,
         );
       case FieldStimType.clanStimpatch:
         final newFatigue = max(currentFatigue - 3, 0);
         notifier.fatiguePerson(
           newFatigue - currentFatigue,
           widget.patientIndex,
+          applyTraits: false,
         );
         if (patient.condition.stunned) {
           notifier.toggleStun(widget.patientIndex);
@@ -211,6 +205,7 @@ class _MedicalTreatmentDialogState
         notifier.fatiguePerson(
           newFatigue - currentFatigue,
           widget.patientIndex,
+          applyTraits: false,
         );
         if (patient.condition.stunned) {
           notifier.toggleStun(widget.patientIndex);
@@ -220,6 +215,7 @@ class _MedicalTreatmentDialogState
         notifier.fatiguePerson(
           newFatigue - currentFatigue,
           widget.patientIndex,
+          applyTraits: false,
         );
         if (patient.condition.stunned) {
           notifier.toggleStun(widget.patientIndex);
@@ -264,7 +260,7 @@ class _MedicalTreatmentDialogState
         (patient.condition.wounds ?? const <String>[]).contains(
           _surgicalTarget,
         )) {
-      patient.condition.wounds!.remove(_surgicalTarget);
+      notifier.healWound(widget.patientIndex, _surgicalTarget);
     }
   }
 
@@ -292,7 +288,7 @@ class _MedicalTreatmentDialogState
         : skillData.targetNumber;
 
     final int medicMod = _medicSkillAndAttrModifier(medic, skillName);
-    final int patientInjuryMod = _patientBaseInjuryModifier(patient);
+    final int patientInjuryMod = ConditionRules.injuryModifier(patient);
     final int equipMod = _equipmentModifier();
     final int outOfCombatMod =
         (_procedure == MedicalProcedure.stabilize && _outOfCombat) ? 2 : 0;

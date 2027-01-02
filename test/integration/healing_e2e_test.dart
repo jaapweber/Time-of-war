@@ -169,9 +169,24 @@ void main() {
       // -----------------------------------------------------------------------
       // STEP 1: End-Phase Bleeding Damage (+1 Standard Damage)
       // -----------------------------------------------------------------------
-      await tester.tap(find.text('End Phase: +1 Bleeding Damage'));
+      await tester.tap(find.text('End Phase'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('• Bleeding: 1 Standard damage, 1 Fatigue'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Apply End Phase'));
       await tester.pumpAndSettle();
       expect(personsNotifier.state[charlesIdx].condition.damageReceived, 8);
+      // Every turn of bleeding also costs 1 Fatigue (p. 181).
+      expect(personsNotifier.state[charlesIdx].condition.fatigue, 6);
+
+      // The damage calls for a Consciousness Check (p. 184).
+      await tester.tap(find.byKey(const Key('check_roll_11')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply Effect'));
+      await tester.pumpAndSettle();
+      expect(personsNotifier.state[charlesIdx].condition.unconscious, isFalse);
 
       // -----------------------------------------------------------------------
       // STEP 2: Administer Clan Stimpatch (-3 Fatigue, Negate Stun) via Dialog
@@ -191,7 +206,7 @@ void main() {
       await tester.tap(find.text('Administer Dose'));
       await tester.pumpAndSettle();
 
-      expect(personsNotifier.state[charlesIdx].condition.fatigue, 2);
+      expect(personsNotifier.state[charlesIdx].condition.fatigue, 3);
       expect(personsNotifier.state[charlesIdx].condition.stunned, isFalse);
       expect(personsNotifier.state[charlesIdx].condition.bleeding, isTrue);
 

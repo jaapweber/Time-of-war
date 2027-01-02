@@ -1,4 +1,5 @@
 import '../utils/json_validation.dart';
+import 'continuous_effect.dart';
 
 enum Encumberance {
   normal,
@@ -41,6 +42,9 @@ class Condition {
   bool poorVision;
   List<String>? wounds = [];
 
+  /// Lingering damage for the End Phase (pp. 180-181); bleeding is separate.
+  List<ContinuousEffect> continuousEffects;
+
   Condition({
     required this.hitPoints,
     this.damageReceived = 0,
@@ -71,7 +75,9 @@ class Condition {
     this.poorHearing = false,
     this.poorVision = false,
     List<String>? wounds,
-  }) : wounds = wounds ?? <String>[];
+    List<ContinuousEffect>? continuousEffects,
+  }) : wounds = wounds ?? <String>[],
+       continuousEffects = continuousEffects ?? <ContinuousEffect>[];
 
   Map<String, dynamic> toJson() {
     return {
@@ -104,6 +110,9 @@ class Condition {
       'wounds': wounds,
       'poorHearing': poorHearing,
       'poorVision': poorVision,
+      'continuousEffects': [
+        for (final effect in continuousEffects) effect.toJson(),
+      ],
     };
   }
 
@@ -147,6 +156,10 @@ class Condition {
       wounds: json['wounds'] != null ? List<String>.from(json['wounds']) : [],
       poorHearing: (json['poorHearing'] as bool?) ?? false,
       poorVision: (json['poorVision'] as bool?) ?? false,
+      continuousEffects: [
+        for (final effect in (json['continuousEffects'] as List?) ?? const [])
+          ContinuousEffect.fromJson(Map<String, dynamic>.from(effect as Map)),
+      ],
     );
   }
 }

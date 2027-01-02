@@ -90,7 +90,7 @@ Beide partijen passen modifiers toe alsof zij zelf de aanvaller zijn:
 ## 3. Damage Effects, Continuous Damage & End Phase (`pp. 179–189`)
 * **Standard Damage Hit (`p. 180`, `p. 182`, `p. 184`):** Geeft de schade + **`1` Fatigue** + **Stun** + vereist **Consciousness Check**.
 * **Subduing (`D`) Hit (`p. 182`, `p. 184`):** Schade gaat volledig naar **Fatigue** (geen extra +1 Fatigue), geeft **Stun** + vereist **Consciousness Check**.
-* **Base Injury Modifier (`p. 182–183`):** `-1` per `25%` (of deel daarvan) van Standard damage capacity. Verlaagt ook Walking/Running MP. *(Met Hit Locations: niet op gewone acties, wél op Consciousness/Knockdown/Healing.)*
+* **Base Injury Modifier (`p. 182–183`):** `-1` per `25%` (of deel daarvan) van Standard damage capacity: `ceil(4 × damage ÷ capacity)`, maximaal `-4`. Verlaagt ook Walking/Running MP. *(Met Hit Locations: niet op gewone acties, wél op Consciousness/Knockdown/Healing.)*
 * **Fatigue Modifier (`p. 183`):** `-(Fatigue - WIL)` zodra `Fatigue > WIL`. Geen effect op MP.
 * **Consciousness Check (`p. 184`):** Single Attribute Check (`TN 12`) met modifier `WIL + BOD + Injury Mod + Fatigue Mod`.
 * **Bleeding (`p. 181`, `p. 184`):** Bij Standard damage `> ceil(BOD ÷ 2)` een ongemodificeerde BOD-check. Bij falen: `1` Standard damage (+1 Fatigue) en een Consciousness Check per End Phase, zonder Stun, tot gestopt met MedTech.
@@ -109,8 +109,11 @@ Beide partijen passen modifiers toe alsof zij zelf de aanvaller zijn:
 
 * De treffer zelf doet bij wapens eerst de volle schade.
 * **Falling (`p. 181–182`):** `≤ 5m`: geen schade (wel Stun bij ongecontroleerde val). `> 5m`: `AP = round(0.1 × m)` (max `10M`), `BD = ceil(0.2 × m)`. Zachte ondergrond: halveer AP en BD (ceil).
+* **Knockdown Check (`p. 192`):** Single Attribute Check op RFL (`TN 12`) met Injury- en Fatigue-modifiers. Mislukt: prone en Stun. Wie al prone is, rolt niet.
+* *Afspraak app:* Continuous damage van wapens en vuur raakt elke End Phase dezelfde locatie, met de armor en multiplier van die locatie. Het boek noemt geen locatie.
 * **Traits (`p. 184`):**
   * *Glass Jaw:* Physical `× 1.5` (ceil), Fatigue `× 2`.
   * *Toughness:* Physical `× 0.75` (ceil), Fatigue `× 0.5` (ceil).
+  * *Fit / Handicap:* Fatigue door inspanning en Continuous damage `× 0.5` (naar beneden) of `× 2`.
   * *Pain Resistance:* `+1` op Injury-modifiers; negeert Stun zolang damage `< BOD` (`p. 121`, `p. 184`; niet bij gelijk). Standard en Fatigue tellen daarbij samen, zo lezen we `p. 121`; `p. 184` is minder duidelijk.
 * **End Phase Fatigue Recovery (`p. 189`):** Complex Action (max Walk) herstelt `BOD` punten Fatigue. Bewusteloze karakters herstellen ook `BOD` Fatigue per End Phase.
