@@ -1,6 +1,6 @@
 // ignore_for_file: file_names, non_constant_identifier_names
 
-import 'dart:core';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,20 +12,22 @@ import '../models/weapon.dart';
 import '../provider/environment_provider.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
+import '../services/weapon_rules.dart';
 import '../utils/MoSandEffect.dart';
 import '../utils/armorLocation.dart';
 import '../utils/modifiers.dart';
-import '../widgets/addWeapon.dart';
 import '../widgets/battleArmorDiagram.dart';
 import '../widgets/combatDataWidget.dart';
 import '../widgets/cover_barrier_dialog.dart';
 import '../widgets/encumbrance_dropdown.dart';
 import '../widgets/hit_location_dropdown.dart';
-import '../widgets/enterDamage.dart';
 import '../widgets/myCard.dart';
 import '../widgets/takeFire.dart';
-import '../widgets/weaponDataTile.dart';
+import '../widgets/ranged_weapon_card.dart';
+import '../widgets/stepper_box.dart';
+import '../utils/combat_pair.dart';
 import 'home_screen.dart';
+import 'melee.dart';
 
 class RangedCombatFire extends ConsumerStatefulWidget {
   const RangedCombatFire({super.key});
@@ -37,10 +39,8 @@ class RangedCombatFire extends ConsumerStatefulWidget {
 
 class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   Damage totalDamage = Damage(0, 'B', 0, ' ', 0, 0, ' ', 0);
-  int selectedweaponIndex = 0;
-  String? _selectedWeapon = 'Select Weapon';
+  int? _weaponIndex;
   int defenderIndex = 0;
-  int targetNumber = 0;
   int skillModifiers = 0;
   String defenderCover = 'none';
   String defenderSize = 'Medium';
@@ -57,7 +57,6 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   int carefulaim = 0;
   int carefulMax = 3;
   String moveAttacker = 'Stand';
-  bool attackerSurprised = false;
   String losMode = 'direct';
   int customModifier = 0;
   int? naturalRoll;
@@ -66,12 +65,16 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   bool fromBehind = false;
   String moveDefender = 'Stand';
   int defenderDistanceMoved = 0;
-  int defenderTN = 0;
+  bool defenderSurprised = false;
+
+  /// Meters from the impact point, for area-effect weapons.
+  int? _blastDistance;
+  int? _scatterRoll;
   bool BA = false;
   List<Armor> protection = [];
-  String _selectedMode = 'Select Mode';
-  int shots = 0;
-  int shotsPerMeter = 0;
+  FireMode _fireMode = FireMode.single;
+  int shots = 2;
+  int shotsPerMeter = 1;
 
   static const List<String> _moveModes = <String>[
     'Stand',
@@ -96,30 +99,81 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     }
   }
 
+  /// Drops everything that belonged to the previous weapon.
+  void _clearWeapon() {
+    _weaponIndex = null;
+    _fireMode = FireMode.single;
+    totalDamage = Damage(0, 'B', 0, ' ', totalDamage.range, 0, ' ', 0);
+    _clearRoll();
+  }
+
+  void _clearRoll() {
+    naturalRoll = null;
+    _scatterRoll = null;
+    _blastDistance = null;
+    totalDamage.mos = 0;
+  }
+
+  void _selectWeapon(Person attacker, int index) {
+    final weapon = attacker.weapons[index];
+    setState(() {
+      _clearWeapon();
+      _weaponIndex = index;
+      totalDamage = Damage(
+        weapon.armorPiercing,
+        weapon.damageType,
+        weapon.damage,
+        weapon.damageEffect ?? ' ',
+        totalDamage.range,
+        0,
+        FireMode.single.label,
+        1,
+        incendiary: (weapon.notes ?? '').toUpperCase().contains('INCENDIARY'),
+        special: WeaponRules.specialDamageOf(weapon),
+      );
+    });
+  }
+
+  void _setFireMode(Weapon weapon, FireMode mode) {
+    setState(() {
+      _fireMode = mode;
+      shots = switch (mode) {
+        FireMode.controlled => 3,
+        FireMode.burst => weapon.burst ?? 1,
+        _ => shots,
+      };
+      shotsPerMeter = 1;
+      if (mode == FireMode.burst || mode == FireMode.suppression) {
+        aimed = false;
+      }
+    });
+  }
+
+  /// A new defender has not been measured yet.
+  void _clearDefender() {
+    defenderSurprised = false;
+    defenderSize = 'Medium';
+    defenderDistanceMoved = 0;
+    fromBehind = false;
+  }
+
   void _swapCombatants(List<Person> persons) {
     if (attackerIndex == null || persons.length < 2) return;
     setState(() {
       final oldAttacker = attackerIndex!;
       final formerAttackerMove = moveAttacker;
-      final formerDefenderMove = moveDefender;
-      final preservedRange = totalDamage.range;
 
       attackerIndex = defenderIndex;
       defenderIndex = oldAttacker;
 
       // The new attacker has not picked a weapon yet.
-      totalDamage = Damage(0, 'B', 0, ' ', preservedRange, 0, ' ', 0);
-      moveAttacker = formerDefenderMove;
+      _clearWeapon();
+      _clearDefender();
+      moveAttacker = moveDefender;
       moveDefender = formerAttackerMove;
-      defenderDistanceMoved = 0;
-
-      _selectedWeapon = 'Select Weapon';
-      _selectedMode = 'Select Mode';
-      selectedweaponIndex = 0;
       BA = false;
       aimed = false;
       carefulaim = 0;
-      naturalRoll = null;
       dropDownValue = 'Location';
       protection = protectionForLocation(
         persons[defenderIndex],
@@ -129,19 +183,15 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     });
   }
 
-  int _defenderMovementPenalty() {
-    final moveDistMod = CombatCalculator.targetMovementModifier(
-      defenderDistanceMoved,
-    );
-    final defPerson = ref.read(personsNotifierProvider)[defenderIndex];
-    final moveModeMod = CombatCalculator.movementDefenseModifier(
-      defPerson,
-      moveDefender,
-      isMelee: false,
-    );
-    final conditionMod = (defPerson.condition.stunned) ? 2 : 0;
-    return moveDistMod + moveModeMod + conditionMod;
-  }
+  int _defenderModifier(Person defender) =>
+      CombatCalculator.calculateRangedOwnDefenseModifier(
+        person: defender,
+        moveMode: moveDefender,
+        size: defenderSize,
+        distanceMoved: defenderDistanceMoved,
+        stunned: defender.condition.stunned,
+        surprised: defenderSurprised,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -163,12 +213,9 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
 
     // Safely resolve route argument (handles direct URL / browser refresh)
     if (attackerIndex == null) {
-      final routeArg = ModalRoute.of(context)?.settings.arguments;
-      if (routeArg is int && routeArg >= 0 && routeArg < persons.length) {
-        attackerIndex = routeArg;
-      } else {
-        attackerIndex = 0;
-      }
+      final pair = CombatPair.from(ModalRoute.of(context)?.settings.arguments);
+      attackerIndex = pair.attacker;
+      defenderIndex = pair.defender ?? 0;
       if (defenderIndex == attackerIndex && persons.length > 1) {
         defenderIndex = attackerIndex == 0 ? 1 : 0;
       }
@@ -181,13 +228,13 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     final Person defender = persons[defenderIndex];
     defenderCover = defender.coverLevel;
 
-    // Reset selected weapon if switching to an attacker who doesn't own it
-    if (_selectedWeapon != 'Select Weapon' &&
-        !attacker.weapons.any((w) => w.weaponName == _selectedWeapon)) {
-      _selectedWeapon = 'Select Weapon';
-      selectedweaponIndex = 0;
-      _selectedMode = 'Select Mode';
+    // The weapon may have been removed on another screen.
+    if (_weaponIndex case final index? when index >= attacker.weapons.length) {
+      _clearWeapon();
     }
+    final weapon = _weaponIndex == null
+        ? null
+        : attacker.weapons[_weaponIndex!];
 
     final bool hasPatient = attacker.traits.any(
       (t) => t.traitName == 'Patient',
@@ -198,10 +245,9 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     carefulMax = hasPatient ? 4 : (hasImpatient ? 2 : 3);
     if (carefulaim > carefulMax) carefulaim = carefulMax;
 
-    final int effectiveDefenderTN = defenderTN + _defenderMovementPenalty();
     final toHitResult = CombatCalculator.calculateRangedToHitModifiers(
       attacker: attacker,
-      selectedWeaponIndex: selectedweaponIndex,
+      selectedWeaponIndex: _weaponIndex ?? -1,
       range: totalDamage.range,
       moveAttacker: moveAttacker,
       defenderCover: defenderCover,
@@ -213,9 +259,9 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       secondTarget: target,
       friendlyInMelee: friendly,
       fromBehind: fromBehind,
-      fireMode: _selectedMode,
+      fireMode: _fireMode,
       shotsPerMeter: shotsPerMeter,
-      defenderTN: effectiveDefenderTN,
+      defenderTN: _defenderModifier(defender),
       skillModifiers: skillModifiers,
       carefulAim: carefulaim,
       losMode: losMode,
@@ -227,15 +273,28 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       totalDamage.mos = modifiedRoll - toHitResult.targetNumber;
     }
 
-    final Damage modDam = modifyDamageForMoSandEffect(totalDamage, 0);
-    if (_selectedWeapon != 'Select Weapon' &&
-        selectedweaponIndex >= 0 &&
-        selectedweaponIndex < attacker.weapons.length) {
-      final weapon = attacker.weapons[selectedweaponIndex];
+    totalDamage.fireMode = _fireMode.label;
+    totalDamage.shotsFired = _fireMode == FireMode.single ? 1 : shots;
+
+    final missed =
+        naturalRoll != null &&
+        (naturalRoll == 2 || (totalDamage.mos ?? 0) < 0);
+    final isBlast = (totalDamage.damageEffect ?? '').contains('A');
+    // A missed indirect shot lands MoF meters away (p. 174).
+    final int? scatter = missed && losMode.startsWith('indirect')
+        ? (totalDamage.mos ?? 0).abs()
+        : null;
+    final int blastDistance = isBlast ? _blastDistance ?? scatter ?? 0 : 0;
+
+    final Damage modDam = modifyDamageForMoSandEffect(
+      totalDamage,
+      blastDistance,
+    );
+    if (weapon != null) {
       modDam.armorPiercing = CombatCalculator.effectiveArmorPiercing(
         armorPiercing: modDam.armorPiercing,
         range: totalDamage.range ?? 0,
-        weaponRangeLong: weapon.rangeLong,
+        weaponRangeLong: WeaponRules.rangesFor(attacker, weapon)?.long,
         weaponNotes: weapon.notes,
       );
     }
@@ -269,10 +328,34 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
         ),
         const SizedBox(height: 8),
         _buildAttackerIdentityCard(persons, attacker),
+        RangedWeaponCard(
+          attacker: attacker,
+          weaponIndex: _weaponIndex,
+          onWeaponSelected: (index) => _selectWeapon(attacker, index),
+          onWeaponAdded: (added) => ref
+              .read(personsNotifierProvider.notifier)
+              .addWeapon(attackerIndex!, added),
+          damage: totalDamage,
+          onDamageChanged: (damage) => setState(() => totalDamage = damage),
+          fireMode: _fireMode,
+          onFireModeChanged: (mode) => _setFireMode(weapon!, mode),
+          shots: shots,
+          onShotsChanged: (value) => setState(() => shots = value),
+          shotsPerMeter: shotsPerMeter,
+          onShotsPerMeterChanged: (value) =>
+              setState(() => shotsPerMeter = value),
+        ),
         _buildAttackerDataCard(attacker),
-        _buildWeaponsOverview(persons),
-        _buildSelectWeaponCard(attacker),
-        _buildToHitCard(toHitResult, modDam, activeBarrier),
+        _buildToHitCard(
+          attacker: attacker,
+          weapon: weapon,
+          toHitResult: toHitResult,
+          modDam: modDam,
+          activeBarrier: activeBarrier,
+          scatter: scatter,
+          isBlast: isBlast,
+          blastDistance: blastDistance,
+        ),
       ],
     );
 
@@ -311,6 +394,14 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
         ),
         title: Text('Ranged Combat: ${attacker.name} vs ${defender.name}'),
         actions: [
+          IconButton(
+            tooltip: 'To Melee Combat',
+            icon: const Icon(Icons.sports_martial_arts),
+            onPressed: () => Navigator.of(context).pushReplacementNamed(
+              MeleeSheet.routeName,
+              arguments: CombatPair(attackerIndex!, defenderIndex),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 8.0),
             child: FilledButton.icon(
@@ -421,19 +512,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
             onChanged: (newId) {
               if (newId == null) return;
               setState(() {
-                _selectedWeapon = 'Select Weapon';
-                _selectedMode = 'Select Mode';
-                selectedweaponIndex = 0;
-                totalDamage = Damage(
-                  0,
-                  'B',
-                  0,
-                  ' ',
-                  totalDamage.range,
-                  0,
-                  ' ',
-                  0,
-                );
+                _clearWeapon();
                 attackerIndex = persons.indexWhere((e) => e.id == newId);
               });
             },
@@ -449,8 +528,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   Widget _buildAttackerDataCard(Person attacker) {
     final bool canAim =
         losMode == 'direct' &&
-        _selectedMode != 'Burst' &&
-        _selectedMode != 'Suppression';
+        _fireMode != FireMode.burst &&
+        _fireMode != FireMode.suppression;
 
     return myCard(
       Column(
@@ -529,7 +608,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                   }),
                 ),
               ),
-              _stepperBox(
+              StepperBox(
                 label: 'Careful Aim (Max $carefulMax)',
                 value: carefulaim,
                 min: 0,
@@ -537,7 +616,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 onChanged: (val) => setState(() => carefulaim = val),
               ),
               EncumbranceDropdown(personIndex: attackerIndex!),
-              _stepperBox(
+              StepperBox(
                 label: 'GM Mod',
                 value: customModifier,
                 min: -10,
@@ -559,12 +638,6 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 (v) => ref
                     .read(personsNotifierProvider.notifier)
                     .toggleStun(attackerIndex!),
-                activeColor: Colors.red,
-              ),
-              _compactSwitch(
-                'Surprised',
-                attackerSurprised,
-                (v) => attackerSurprised = v,
                 activeColor: Colors.red,
               ),
               _compactSwitch('Off-hand', offhand, (v) => offhand = v),
@@ -595,208 +668,43 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     );
   }
 
-  Widget _buildWeaponsOverview(List<Person> persons) {
-    final width = MediaQuery.of(context).size.width;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (width > 1250)
-          WeaponDataTile(personIndex: attackerIndex!)
-        else if (width > 1100)
-          WeaponDataTile(personIndex: attackerIndex!, compact: true)
-        else
-          WeaponDataTile(personIndex: attackerIndex!, compact: true),
-        TextButton.icon(
-          onPressed: () {
-            showDialog(
-              context: context,
-              builder: (context) {
-                return AddWeapon(
-                  onAddWeapon: (weapon) {
-                    setState(() {
-                      persons[attackerIndex!].weapons.add(weapon);
-                    });
-                  },
-                );
-              },
-            );
-          },
-          icon: const Icon(Icons.add),
-          label: const Text('Add weapon'),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSelectWeaponCard(Person attacker) {
-    final weaponList = attacker.weapons;
-    final List<String> weaponNames = ['Select Weapon'];
-    for (final w in weaponList) {
-      weaponNames.add(w.weaponName);
-    }
-
-    final Weapon? selectedWeaponObj =
-        (_selectedWeapon != 'Select Weapon' &&
-            selectedweaponIndex >= 0 &&
-            selectedweaponIndex < weaponList.length)
-        ? weaponList[selectedweaponIndex]
+  Widget _buildToHitCard({
+    required Person attacker,
+    required Weapon? weapon,
+    required RangedToHitResult toHitResult,
+    required Damage modDam,
+    required Armor? activeBarrier,
+    required int? scatter,
+    required bool isBlast,
+    required int blastDistance,
+  }) {
+    final notifier = ref.read(personsNotifierProvider.notifier);
+    final stunned = attacker.condition.stunned;
+    final String? blocked = weapon == null
+        ? 'Choose a weapon'
+        : stunned
+        ? 'Stunned: no attack'
+        : toHitResult.isOutOfRange
+        ? 'Out of range'
         : null;
-
-    return myCard(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SizedBox(
-                width: 210,
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey('weapon_${attacker.id}_$_selectedWeapon'),
-                  isExpanded: true,
-                  dropdownColor: const Color.fromARGB(250, 255, 214, 64),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    labelText: 'Weapon',
-                  ),
-                  initialValue: _selectedWeapon,
-                  items: weaponNames.map<DropdownMenuItem<String>>((value) {
-                    return DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(value, style: const TextStyle(fontSize: 13)),
-                    );
-                  }).toList(),
-                  onChanged: (newValue) {
-                    setState(() {
-                      _selectedWeapon = newValue;
-                      final weaponIndex = weaponList.indexWhere(
-                        (e) => e.weaponName == _selectedWeapon,
-                      );
-                      if (weaponIndex != -1) {
-                        totalDamage.damage = weaponList[weaponIndex].damage;
-                        totalDamage.armorPiercing =
-                            weaponList[weaponIndex].armorPiercing;
-                        totalDamage.damageEffect =
-                            weaponList[weaponIndex].damageEffect ?? ' ';
-                        totalDamage.damageType =
-                            weaponList[weaponIndex].damageType;
-                        totalDamage.incendiary =
-                            (weaponList[weaponIndex].notes ?? '')
-                                .toUpperCase()
-                                .contains('INCENDIARY');
-                        totalDamage.mos = 0;
-                        totalDamage.fireMode = ' ';
-                        totalDamage.shotsFired = 0;
-                        selectedweaponIndex = weaponIndex;
-                      }
-                      _selectedMode = 'Select Mode';
-                      shots = 0;
-                      shotsPerMeter = 0;
-                    });
-                  },
-                ),
-              ),
-              EnterDamage(
-                damage: totalDamage,
-                onDamageChanged: (Damage damage) {
-                  setState(() {
-                    totalDamage = damage;
-                  });
-                },
-              ),
-            ],
-          ),
-          if (selectedWeaponObj != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6.0),
-              child: Text(
-                'Skill: ${selectedWeaponObj.weaponSkill}'
-                '${selectedWeaponObj.shots != null ? ' | Ammo: ${selectedWeaponObj.shots}' : ''}',
-                style: const TextStyle(fontSize: 13),
-              ),
-            ),
-          if (totalDamage.damageEffect == 'B' && selectedWeaponObj != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6.0),
-              child: Wrap(
-                spacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text('Burst: ${selectedWeaponObj.burst ?? 0}'),
-                  Text('Recoil: ${selectedWeaponObj.recoil ?? 0}'),
-                  DropdownButton<String>(
-                    value: _selectedMode,
-                    underline: Container(),
-                    dropdownColor: const Color.fromARGB(250, 255, 214, 64),
-                    items:
-                        const [
-                          'Select Mode',
-                          'Single',
-                          'Controlled',
-                          'Burst',
-                          'Suppression',
-                        ].map((value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text(
-                              value,
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                          );
-                        }).toList(),
-                    onChanged: (newValue) {
-                      setState(() {
-                        _selectedMode = newValue!;
-                        totalDamage.fireMode = newValue;
-                        if (newValue == 'Burst' || newValue == 'Suppression') {
-                          aimed = false;
-                        }
-                      });
-                    },
-                  ),
-                  EnterBurstDamage(
-                    burstRating: selectedWeaponObj.burst ?? 0,
-                    mode: _selectedMode,
-                    onShotsChanged: (int shotsVar, int shotsPerMeterVar) {
-                      setState(() {
-                        shots = shotsVar;
-                        totalDamage.shotsFired = shotsVar;
-                        shotsPerMeter = shotsPerMeterVar;
-                      });
-                    },
-                    shots: totalDamage.shotsFired ?? 0,
-                    shotsPerMeter: shotsPerMeter,
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-      'Weapon & Fire Mode',
+    final minimumRoll = max(
+      toHitResult.targetNumber - toHitResult.totalModifier,
+      3,
     );
-  }
-
-  Widget _buildToHitCard(
-    RangedToHitResult toHitResult,
-    Damage modDam,
-    Armor? activeBarrier,
-  ) {
-    final minimumRoll = (toHitResult.targetNumber - toHitResult.totalModifier)
-        .clamp(3, 30);
-    final RangedToHitResult? rollResult = naturalRoll != null
-        ? CombatCalculator.evaluateRangedRoll(
+    final roll = blocked == null ? naturalRoll : null;
+    final rollResult = roll == null
+        ? null
+        : CombatCalculator.evaluateRangedRoll(
             result: toHitResult,
-            naturalRoll: naturalRoll!,
-          )
-        : null;
-
-    final bool isHit =
-        naturalRoll != null &&
-        naturalRoll != 2 &&
-        (naturalRoll! + toHitResult.totalModifier >= toHitResult.targetNumber);
+            naturalRoll: roll,
+          );
+    final isHit = roll != null && roll != 2 && (totalDamage.mos ?? 0) >= 0;
+    final shotsUsed = WeaponRules.shotsUsed(
+      _fireMode,
+      shots: shots,
+      burstRating: weapon?.burst ?? 1,
+    );
+    final ammo = weapon?.shots;
 
     return myCard(
       Column(
@@ -805,23 +713,45 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                minimumRoll > 12
-                    ? 'Need 12 + Bonus!'
-                    : 'Need $minimumRoll+ on 2D6',
-                style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
-                key: const Key('ranged_need_roll'),
-              ),
-              Chip(
-                label: Text(
-                  'TN ${toHitResult.targetNumber} | Net '
-                  '${toHitResult.totalModifier >= 0 ? '+' : ''}${toHitResult.totalModifier}',
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+              Flexible(
+                child: Text(
+                  blocked ??
+                      (minimumRoll > 12
+                          ? 'Need 12 + Bonus!'
+                          : 'Need $minimumRoll+ on 2D6'),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: blocked == null ? null : Colors.red.shade800,
+                  ),
+                  key: const Key('ranged_need_roll'),
                 ),
               ),
+              if (weapon != null)
+                Chip(
+                  label: Text(
+                    'TN ${toHitResult.targetNumber} | Net '
+                    '${toHitResult.totalModifier >= 0 ? '+' : ''}${toHitResult.totalModifier}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
             ],
           ),
+          if (stunned) ...[
+            const Text(
+              'Shaking off Stun takes a Simple Action, without a roll (p. 184).',
+            ),
+            const SizedBox(height: 4),
+            FilledButton.tonal(
+              onPressed: () => notifier.toggleStun(attackerIndex!),
+              child: const Text('Shake off Stun'),
+            ),
+          ] else if (toHitResult.isOutOfRange)
+            Text(
+              'The target is beyond Extreme range. No attack is allowed '
+              '(p. 171).',
+            )
+          else if (weapon != null && (totalDamage.range ?? 0) == 0)
+            const Text('No range set yet: no range modifier.'),
           const SizedBox(height: 6),
           const Text(
             'You rolled (2D6):',
@@ -832,30 +762,31 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
             spacing: 4,
             runSpacing: 4,
             children: [
-              for (int roll = 2; roll <= 12; roll++)
+              for (int value = 2; value <= 12; value++)
                 SizedBox(
                   width: 40,
                   height: 34,
                   child: OutlinedButton(
-                    key: Key('ranged_roll_$roll'),
+                    key: Key('ranged_roll_$value'),
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.zero,
-                      backgroundColor: naturalRoll == roll
-                          ? Colors.amber
-                          : null,
+                      foregroundColor: Colors.black87,
+                      backgroundColor: roll == value ? Colors.amber : null,
                       side: BorderSide(
-                        color: naturalRoll == roll
-                            ? Colors.black87
-                            : Colors.black26,
-                        width: naturalRoll == roll ? 1.5 : 1,
+                        color: roll == value ? Colors.black87 : Colors.black26,
+                        width: roll == value ? 1.5 : 1,
                       ),
                     ),
-                    onPressed: () => setState(() => naturalRoll = roll),
+                    onPressed: blocked != null
+                        ? null
+                        : () => setState(() {
+                            _clearRoll();
+                            naturalRoll = value;
+                          }),
                     child: Text(
-                      '$roll',
+                      '$value',
                       style: TextStyle(
-                        color: Colors.black87,
-                        fontWeight: naturalRoll == roll
+                        fontWeight: roll == value
                             ? FontWeight.bold
                             : FontWeight.normal,
                       ),
@@ -864,18 +795,11 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 ),
             ],
           ),
-          if (naturalRoll != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              'You rolled: $naturalRoll',
-              key: const Key('ranged_natural_roll'),
-            ),
-          ],
           if (rollResult != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4.0),
               child: Text(
-                naturalRoll == 2
+                roll == 2
                     ? 'FUMBLE!'
                     : rollResult.isCoverHit
                     ? 'COVER HIT! (Missed target due to cover — apply damage to barrier)'
@@ -893,10 +817,19 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 ),
               ),
             ),
-          Text(
-            'MoS/MoF: ${totalDamage.mos ?? 0}',
-            key: const Key('ranged_mos_mof'),
-          ),
+          if (scatter != null) ..._buildScatter(scatter),
+          if (isBlast)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: StepperBox(
+                label: 'Target to impact (m)',
+                value: blastDistance,
+                min: 0,
+                max: 50,
+                onChanged: (value) => setState(() => _blastDistance = value),
+              ),
+            ),
+          const SizedBox(height: 4),
           Text(
             'Modified Outgoing Damage: '
             '${modDam.armorPiercing}${modDam.damageType}/${modDam.damage}'
@@ -907,34 +840,27 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
           Wrap(
             spacing: 8,
             runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              OutlinedButton.icon(
-                icon: const Icon(Icons.remove_circle_outline, size: 18),
-                onPressed:
-                    attackerIndex == null ||
-                        selectedweaponIndex < 0 ||
-                        _selectedWeapon == 'Select Weapon'
-                    ? null
-                    : () {
-                        final shotsUsed =
-                            _selectedMode == 'Burst' ||
-                                _selectedMode == 'Controlled'
-                            ? (_selectedMode == 'Controlled'
-                                  ? 3
-                                  : (totalDamage.shotsFired ?? 1))
-                            : _selectedMode == 'Suppression'
-                            ? (shotsPerMeter > 0 ? shotsPerMeter : 1)
-                            : 1;
-                        ref
-                            .read(personsNotifierProvider.notifier)
-                            .consumeWeaponAmmo(
-                              attackerIndex!,
-                              selectedweaponIndex,
-                              shotsUsed,
-                            );
-                      },
-                label: const Text('Deduct Ammo'),
-              ),
+              if (ammo != null)
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.remove_circle_outline, size: 18),
+                  onPressed: blocked != null || ammo == 0
+                      ? null
+                      : () => notifier.consumeWeaponAmmo(
+                          attackerIndex!,
+                          _weaponIndex!,
+                          shotsUsed,
+                        ),
+                  label: Text('Deduct Ammo ($shotsUsed of $ammo)'),
+                ),
+              if (ammo != null && ammo < shotsUsed)
+                Text(
+                  ammo == 0
+                      ? 'Empty: reload first.'
+                      : 'Only $ammo left for $shotsUsed shots.',
+                  style: TextStyle(color: Colors.red.shade800),
+                ),
               if (rollResult != null &&
                   rollResult.isCoverHit &&
                   activeBarrier != null)
@@ -959,6 +885,31 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
       'To Hit & Outgoing Damage',
     );
   }
+
+  /// A missed indirect shot lands elsewhere; the player rolls the direction.
+  List<Widget> _buildScatter(int meters) => [
+    Text(
+      'Scatters $meters m (p. 174). Roll 1D6 for the direction:',
+      style: const TextStyle(fontWeight: FontWeight.w600),
+    ),
+    const SizedBox(height: 4),
+    Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        for (int value = 1; value <= 6; value++)
+          ChoiceChip(
+            key: Key('scatter_$value'),
+            label: Text('$value'),
+            selected: _scatterRoll == value,
+            selectedColor: Colors.amber,
+            onSelected: (_) => setState(() => _scatterRoll = value),
+          ),
+      ],
+    ),
+    if (_scatterRoll case final direction?)
+      Text('$meters m ${WeaponRules.scatterDirection(direction)}.'),
+  ];
 
   // ===========================================================================
   // RIGHT COLUMN: DEFENDER WIDGETS
@@ -993,6 +944,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
               if (newId == null) return;
               setState(() {
                 defenderIndex = persons.indexWhere((e) => e.id == newId);
+                _clearDefender();
                 BA = false;
                 protection = protectionForLocation(
                   persons[defenderIndex],
@@ -1016,12 +968,12 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
     required Armor? barrier,
     required ArmorLayerStep? afterBarrierStep,
   }) {
-    final Weapon? weapon =
-        (_selectedWeapon != 'Select Weapon' &&
-            selectedweaponIndex >= 0 &&
-            selectedweaponIndex < attacker.weapons.length)
-        ? attacker.weapons[selectedweaponIndex]
-        : null;
+    final Weapon? weapon = _weaponIndex == null
+        ? null
+        : attacker.weapons[_weaponIndex!];
+    final ranges = weapon == null
+        ? null
+        : WeaponRules.rangesFor(attacker, weapon);
 
     return myCard(
       Column(
@@ -1032,7 +984,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              _stepperBox(
+              StepperBox(
                 label: 'Range (m)',
                 value: totalDamage.range ?? 0,
                 min: 0,
@@ -1040,28 +992,15 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 step: 5,
                 onChanged: (val) => setState(() => totalDamage.range = val),
               ),
-              if (weapon != null) ...[
-                _rangePresetChip('PB (1m)', 1),
-                _rangePresetChip(
-                  'Short (${weapon.rangeShort}m)',
-                  weapon.rangeShort,
-                ),
-                if (weapon.rangeMedium != null)
-                  _rangePresetChip(
-                    'Med (${weapon.rangeMedium}m)',
-                    weapon.rangeMedium!,
-                  ),
-                if (weapon.rangeLong != null)
-                  _rangePresetChip(
-                    'Long (${weapon.rangeLong}m)',
-                    weapon.rangeLong!,
-                  ),
-                if (weapon.rangeExtreme != null)
-                  _rangePresetChip(
-                    'Ext (${weapon.rangeExtreme}m)',
-                    weapon.rangeExtreme!,
-                  ),
-              ],
+              if (ranges != null)
+                for (final (label, meters) in [
+                  ('PB', 1),
+                  ('Short', ranges.short),
+                  ('Med', ranges.medium),
+                  ('Long', ranges.long),
+                  ('Ext', ranges.extreme),
+                ])
+                  _rangePresetChip('$label (${meters}m)', meters),
             ],
           ),
           const SizedBox(height: 10),
@@ -1092,7 +1031,7 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                   },
                 ),
               ),
-              _stepperBox(
+              StepperBox(
                 label: 'Defender Moved (m)',
                 value: defenderDistanceMoved,
                 min: 0,
@@ -1136,6 +1075,20 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 ),
               ),
               _compactSwitch(
+                'Stunned',
+                defender.condition.stunned,
+                (_) => ref
+                    .read(personsNotifierProvider.notifier)
+                    .toggleStun(defenderIndex),
+                activeColor: Colors.red,
+              ),
+              _compactSwitch(
+                'Surprised',
+                defenderSurprised,
+                (v) => defenderSurprised = v,
+                activeColor: Colors.red,
+              ),
+              _compactSwitch(
                 'Hit from behind',
                 fromBehind,
                 (v) => fromBehind = v,
@@ -1143,15 +1096,16 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
             ],
           ),
           const Divider(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 16,
             children: [
               Text(
                 'Cover Level: ${defender.coverLevel.toUpperCase()}',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(
-                'Defender Mod: ${_defenderMovementPenalty() >= 0 ? '+' : ''}${_defenderMovementPenalty()}',
+                'Defender Mod: ${_defenderModifier(defender) >= 0 ? '+' : ''}${_defenderModifier(defender)}',
                 style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ],
@@ -1271,8 +1225,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   }) {
     final bool canAim =
         losMode == 'direct' &&
-        _selectedMode != 'Burst' &&
-        _selectedMode != 'Suppression';
+        _fireMode != FireMode.burst &&
+        _fireMode != FireMode.suppression;
 
     return myCard(
       Column(
@@ -1364,9 +1318,8 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
                 setState(() {
                   // Keep the weapon and fire mode, so the next attack only
                   // needs a roll and a location.
-                  totalDamage.mos = 0;
+                  _clearRoll();
                   dropDownValue = 'Location';
-                  naturalRoll = null;
                 });
               },
               dropDownValue: dropDownValue,
@@ -1382,53 +1335,6 @@ class RangedCombatFireState extends ConsumerState<RangedCombatFire> {
   // ===========================================================================
   // SHARED iPad-FRIENDLY UI HELPERS
   // ===========================================================================
-
-  Widget _stepperBox({
-    required String label,
-    required int value,
-    required int min,
-    required int max,
-    int step = 1,
-    bool showSign = false,
-    required ValueChanged<int> onChanged,
-  }) {
-    final String display = showSign && value > 0 ? '+$value' : '$value';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.black26),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('$label: ', style: const TextStyle(fontSize: 12)),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            icon: const Icon(Icons.remove, size: 16),
-            onPressed: value > min
-                ? () => onChanged((value - step).clamp(min, max))
-                : null,
-          ),
-          Text(
-            display,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-          ),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            icon: const Icon(Icons.add, size: 16),
-            onPressed: value < max
-                ? () => onChanged((value + step).clamp(min, max))
-                : null,
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _rangePresetChip(String label, int meters) {
     final bool isSelected = totalDamage.range == meters;

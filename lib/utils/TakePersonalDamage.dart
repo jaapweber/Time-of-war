@@ -5,6 +5,7 @@ import 'dart:math';
 
 import '../models/armor.dart';
 import '../models/damage.dart';
+import '../services/weapon_rules.dart';
 
 List damageBarrier(Armor inputArmor, Damage inputDamage) {
   Armor protection = Armor(
@@ -124,6 +125,7 @@ int battleArmorBar(Armor armor, Damage damage) {
     'B' => armor.ballistic,
     'E' => armor.energy,
     'X' => armor.explosive,
+    _ when damage.special == SpecialDamage.radium => armor.ballistic,
     _ => 0,
   };
   if (armor.fireResistant && damage.incendiary) bar = 10;
@@ -162,12 +164,20 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
     return [protection, damage];
   } // No Armor on location --> Apply personal damage
 
-  // Subduing and Fatigue-only attacks do not harm tactical armor (p. 186).
-  final isSubduing = (damage.damageEffect ?? '').toUpperCase().contains('D');
-  // Special damage (gas, sonic, radium) has no BAR column, so the suit takes no
-  // tactical damage; its effects on the wearer are up to the gamemaster.
-  final hasBar = const {'M', 'B', 'E', 'X'}.contains(damage.damageType);
-  if (isSubduing || !hasBar) {
+  // Sonic weapons meet BAR 5; what is left tires the wearer. The suit itself
+  // is not harmed.
+  if (damage.special == SpecialDamage.sonic) {
+    damage.damage = max(damage.damage + damage.armorPiercing - 5, 0);
+    damage.armorPiercing = 0;
+    return [protection, damage];
+  }
+
+  // Subduing attacks do not harm tactical armor (p. 186). Flash, gas and stun
+  // do nothing to a closed suit; only radium has a BAR to beat.
+  final hasBar =
+      const {'M', 'B', 'E', 'X'}.contains(damage.damageType) ||
+      damage.special == SpecialDamage.radium;
+  if (damage.isSubduing || !hasBar) {
     damage.damage = 0;
     return [protection, damage];
   }
@@ -189,3 +199,28 @@ List damageBattleArmor(Armor inputArmor, Damage inputDamage) {
       max(tacticalDamage - 1, 0) * (protection.exoskeleton ? 3 : 1);
   return [protection, damage];
 }
+
+/// Why a Special attack does what it does against battle armor, for the
+/// player. `null` for ordinary damage.
+String? battleArmorSpecialNote(Damage damage) => switch (damage.special) {
+  SpecialDamage.sonic =>
+    'Sonic: the suit counts as BAR 5 and takes no damage. The rest tires the '
+        'wearer. No effect in an atmosphere thinner than Thin (p. 269).',
+  SpecialDamage.flash =>
+    'Flash: battle armor has BAR 10 against it, so it has no effect '
+        '(pp. 282-284).',
+  SpecialDamage.gas =>
+    'Gas: a closed suit keeps it out, so it has no effect (pp. 238, 318).',
+  SpecialDamage.stun =>
+    'Stun ordnance: no effect on battle armor, unless the GM decides '
+        'otherwise.',
+  SpecialDamage.radium =>
+    'Radium: uses the Ballistic BAR. If damage gets through, the wearer also '
+        'receives a dose of radium poison (p. 320).',
+  null =>
+    damage.damageType == 'S'
+        ? 'Special damage has no BAR for battle armor: no effect.'
+        : damage.isSubduing
+        ? 'Subduing damage does not harm battle armor (p. 186).'
+        : null,
+};

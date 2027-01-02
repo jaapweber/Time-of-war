@@ -6,6 +6,7 @@ import 'screens/ranged.dart';
 import 'screens/charSheet.dart';
 import 'screens/home_screen.dart';
 import 'screens/melee.dart';
+import 'utils/combat_pair.dart';
 
 void main() {
   runApp(const ProviderScope(child: MyApp()));
@@ -22,8 +23,12 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(primarySwatch: Colors.amber),
       home: const Home(),
       routes: {
-        MeleeSheet.routeName: (context) =>
-            MeleeSheet(ModalRoute.of(context)!.settings.arguments as int),
+        MeleeSheet.routeName: (context) {
+          final pair = CombatPair.from(
+            ModalRoute.of(context)?.settings.arguments,
+          );
+          return MeleeSheet(pair.attacker, defenderIndex: pair.defender);
+        },
         RangedCombatFire.routeName: (context) => const RangedCombatFire(),
         CharSheet.routeName: (context) => const CharSheet(),
         CharSheetEdit.routeName: (context) => CharSheetEdit(),

@@ -106,8 +106,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap(find.byKey(const ValueKey('weapon_Alpha_Select Weapon')));
-    await tap(find.text('TEST RIFLE').last);
+    await tap(find.byKey(const Key('weapon_option_Alpha_TEST RIFLE')));
+    await tap(find.textContaining('PB ('));
     // Untrained: 8 + 1 (point-blank) - 4 = +5 against TN 12, so 11 is MoS 4.
     await tap(find.byKey(const Key('ranged_roll_11')));
     expect(find.text('SUCCESS (MoS +4)'), findsOneWidget);

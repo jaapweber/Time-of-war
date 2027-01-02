@@ -43,7 +43,7 @@ Armor FlakVest = findArmorFromData('Flak Vest');
 Armor PlasteelBoots = findArmorFromData('Plasteel Boots');
 Weapon TKASSAULT = findWeaponFromData('RIFLE (TK ASSAULT)');
 Weapon AutoPistol = findWeaponFromData('AUTO-PISTOL (MAGNUM)');
-Weapon Dart = addThrowingWeaponFromData(name: 'DART', str: 4, dex: 5);
+Weapon Dart = findWeaponFromData('DART');
 
 List<Skill> skillsMechwarrior = [
   setSkill(name: 'Art', skillLevel: 0, subskill: 'Painting'),

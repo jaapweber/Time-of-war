@@ -7,7 +7,7 @@ Damage modifyDamageForMoSandEffect(Damage inputDamage, int distance) {
 
   final int myDamage = inputDamage.damage;
   final int myShots = inputDamage.shotsFired ?? 0;
-  final int myMoS = inputDamage.mos ?? 0;
+  final int myMoS = max(inputDamage.mos ?? 0, 0);
   final String effect = (inputDamage.damageEffect ?? '').trim();
   final String fireMode = inputDamage.fireMode ?? '';
 

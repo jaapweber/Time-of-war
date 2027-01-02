@@ -47,7 +47,7 @@ class _AddWeaponState extends State<AddWeapon> {
                   title: Text(weapon.weaponName),
                   trailing: Text(weapon.weaponSkill),
                   onTap: () {
-                    widget.onAddWeapon(weapon);
+                    widget.onAddWeapon(weapon.copy());
 
                     Navigator.pop(context);
                   },
