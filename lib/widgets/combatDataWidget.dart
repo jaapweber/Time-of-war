@@ -11,6 +11,7 @@ import '../services/condition_rules.dart';
 import 'condition.dart';
 import 'condition_checks.dart';
 import 'end_phase_dialog.dart';
+import 'falling_dialog.dart';
 import 'medical_treatment_dialog.dart';
 import 'myCard.dart';
 
@@ -590,6 +591,14 @@ class _StatusAndEndPhase extends StatelessWidget {
             icon: const Icon(Icons.hourglass_bottom, size: 16),
             label: const Text('End Phase'),
             onPressed: () => showEndPhaseDialog(context, personIndex),
+          ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.south, size: 16),
+            label: const Text('Fall'),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => FallingDialog(personIndex: personIndex),
+            ),
           ),
         ],
       ],

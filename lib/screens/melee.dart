@@ -1,14 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/armor.dart';
 import '../models/damage.dart';
 import '../models/person.dart';
+import '../provider/combat_turn_provider.dart';
+import '../provider/environment_provider.dart';
+import '../provider/house_rules_provider.dart';
 import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
+import '../services/melee_rules.dart';
+import '../services/weapon_rules.dart';
 import '../widgets/combatDataWidget.dart';
 import '../widgets/encumbrance_dropdown.dart';
 import '../widgets/melee_hit_card.dart';
+import '../widgets/grapple_card.dart';
 import '../widgets/myCard.dart';
+import '../widgets/stepper_box.dart';
+import '../widgets/weapon_picker.dart';
 import '../utils/combat_pair.dart';
 import 'home_screen.dart';
 import 'ranged.dart';
@@ -42,8 +51,15 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
   String _hitLocation = 'Location';
   int _attackerCustomMod = 0;
   int? _attackerRoll;
+  bool _attackerBlind = false;
+  bool _attackerPicked = false;
+
+  /// The fighters strike at each other through the defender's linked barrier.
+  bool _throughBarrier = false;
 
   // Defender state
+  bool _defenderBlind = false;
+  bool _defenderPicked = false;
   String _defenderWeapon = 'Unarmed';
   String _defenderMove = 'Stand';
   bool _defenderImmobile = false;
@@ -126,6 +142,8 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
         surprised: _attackerSurprised,
         offhand: _attackerOffhand,
         customMod: _attackerCustomMod,
+        blind: _attackerBlind,
+        picked: _attackerPicked,
       );
       attackerIndex = defenderIndex;
       _attackerWeapon = _defenderWeapon;
@@ -133,12 +151,17 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       _attackerSurprised = _defenderSurprised;
       _attackerOffhand = _defenderOffhand;
       _attackerCustomMod = _defenderCustomMod;
+      _attackerBlind = _defenderBlind;
+      _attackerPicked = _defenderPicked;
       defenderIndex = attacker.index;
       _defenderWeapon = attacker.weapon;
       _defenderMove = attacker.move;
       _defenderSurprised = attacker.surprised;
       _defenderOffhand = attacker.offhand;
       _defenderCustomMod = attacker.customMod;
+      _defenderBlind = attacker.blind;
+      _defenderPicked = attacker.picked;
+      _throughBarrier = false;
 
       // These describe the previous attack, so the new one starts clean.
       _attackType = 'Standard';
@@ -192,6 +215,21 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     final defOptions = _weaponOptionsFor(defender);
     if (!defOptions.contains(_defenderWeapon)) _defenderWeapon = 'Unarmed';
 
+    if (_attackType == 'Subdue' &&
+        !MeleeRules.canSubdue(attacker, _attackerWeapon)) {
+      _attackType = 'Standard';
+    }
+
+    final turn = ref.watch(combatTurnProvider);
+    final grapple = turn.between(attacker.id, defender.id);
+    final barrier = ref
+        .watch(environmentNotifierProvider)
+        .where(
+          (b) => b.id == defender.activeBarrierId && (b.integrity ?? 0) > 0,
+        )
+        .firstOrNull;
+    final striking = _throughBarrier ? barrier : null;
+
     final applied = _appliedExchange;
 
     final attEval = applied?.attacker ??
@@ -211,11 +249,12 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       offhand: _attackerOffhand,
       fromBehind: _fromBehind,
       friendlyInMelee: _friendlyInMelee,
-      aimed: _aimed && _attackType != 'Grapple',
+      aimed: _aimed && !_attackerBlind && _attackType != 'Grapple',
       hitLocation: _hitLocation,
       isGrappleAttempt: _attackType == 'Grapple',
-      isGrappler: false,
-      isGrappled: false,
+      isGrappler: grapple?.grappler == attacker.id,
+      isGrappled: grapple?.grappled == attacker.id,
+      blind: _attackerBlind,
       customModifier: _attackerCustomMod,
       naturalRoll: _attackerRoll,
     );
@@ -241,8 +280,9 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       aimed: false,
       hitLocation: 'Location',
       isGrappleAttempt: false,
-      isGrappler: false,
-      isGrappled: false,
+      isGrappler: grapple?.grappler == defender.id,
+      isGrappled: grapple?.grappled == defender.id,
+      blind: _defenderBlind,
       customModifier: _defenderCustomMod,
       naturalRoll: _defenderRoll,
     );
@@ -284,9 +324,30 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
         exchangeResult?.outcome != MeleeExchangeOutcome.mutualHit ||
         applied != null ||
         defenderNegates == false;
-    Widget? hitCard(int index, Damage? damage, String role, String location) {
-      if (!hitsAreFinal || damage == null) return null;
+    Widget? hitCard(int index, Damage? raw, String role, String location) {
+      if (!hitsAreFinal || raw == null) return null;
       final id = persons[index].id;
+      final strikerIsAttacker = index == defenderIndex;
+      var damage = raw;
+      int? barrierLeft;
+      if (striking != null) {
+        if (MeleeRules.stoppedByBarrier(
+          strikerIsAttacker ? attacker : defender,
+          strikerIsAttacker ? _attackerWeapon : _defenderWeapon,
+          striking,
+        )) {
+          return myCard(
+            Text(
+              'An attack with AP 0 cannot get through ${striking.name} '
+              '(BAR ${striking.ballistic}, p. 176).',
+            ),
+            'Stopped by the barrier',
+          );
+        }
+        final result = CombatCalculator.resolveArmorLayers([striking], raw);
+        damage = result.finalDamage;
+        barrierLeft = result.updatedLayers.first.integrity ?? 0;
+      }
       return MeleeHitCard(
         key: ValueKey(
           'melee_hit_${id}_${damage.armorPiercing}_${damage.damage}_$location',
@@ -296,7 +357,15 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
         damage: damage,
         initialLocation: location,
         applied: applied?.appliedTo.contains(id) ?? false,
+        knockdown:
+            ref.watch(houseRulesProvider).meleeKnockdown &&
+            (raw.mos ?? 0) >= 3,
         onApplied: () => setState(() {
+          if (striking != null && barrierLeft != null) {
+            ref
+                .read(environmentNotifierProvider.notifier)
+                .setBarrierIntegrity(striking.id, barrierLeft);
+          }
           _appliedExchange = (
             attacker: attEval,
             defender: defEval,
@@ -317,7 +386,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       defenderIndex,
       exchangeResult?.damageToDefender,
       'defender',
-      _aimed ? _hitLocation : 'Location',
+      _aimed && !_attackerBlind ? _hitLocation : 'Location',
     );
 
     final bool isWide = MediaQuery.of(context).size.width >= 960;
@@ -340,10 +409,33 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
           index: attackerIndex,
           onChanged: (newIdx) => setState(() {
             attackerIndex = newIdx;
+            _attackerPicked = false;
             _startNewExchange();
           }),
         ),
-        _buildAttackerOptionsCard(attacker, attOptions),
+        _buildWeaponCard(
+          attacker,
+          selected: _attackerWeapon,
+          picked: _attackerPicked,
+          keyPrefix: 'att_wep',
+          onSelected: (name) => setState(() {
+            _attackerWeapon = name;
+            _attackerPicked = true;
+          }),
+        ),
+        _buildAttackerOptionsCard(attacker, barrier),
+        if (turn.isOverLimit(attacker.id, defender.id))
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              '${defender.name} already has four attackers this turn. A fifth '
+              'is not allowed (p. 175).',
+              style: TextStyle(
+                color: Colors.red.shade800,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
         _buildRollCard(
           title: 'Attacker Roll (2D6)',
           eval: attEval,
@@ -353,6 +445,9 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
             if (applied != null) _startNewExchange();
             _attackerRoll = r;
             _defenderChoice = null;
+            ref
+                .read(combatTurnProvider.notifier)
+                .registerAttack(attacker.id, defender.id);
           }),
           keyPrefix: 'melee_att_roll',
         ),
@@ -377,10 +472,22 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
           index: defenderIndex,
           onChanged: (newIdx) => setState(() {
             defenderIndex = newIdx;
+            _defenderPicked = false;
+            _throughBarrier = false;
             _startNewExchange();
           }),
         ),
-        _buildDefenderOptionsCard(defender, defOptions),
+        _buildWeaponCard(
+          defender,
+          selected: _defenderWeapon,
+          picked: _defenderPicked,
+          keyPrefix: 'def_wep',
+          onSelected: (name) => setState(() {
+            _defenderWeapon = name;
+            _defenderPicked = true;
+          }),
+        ),
+        _buildDefenderOptionsCard(defender),
         _defenderImmobile
             ? myCard(
                 const Padding(
@@ -461,6 +568,13 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
               defenderCol,
             ],
             const SizedBox(height: 12),
+            _buildTurnBar(turn),
+            if (grapple != null)
+              GrappleCard(
+                key: ValueKey('grapple_${grapple.grappler}_${grapple.grappled}'),
+                grappler: persons.firstWhere((p) => p.id == grapple.grappler),
+                grappled: persons.firstWhere((p) => p.id == grapple.grappled),
+              ),
             _buildResolutionCard(
               exchangeResult,
               defenderName: defender.name ?? 'Defender',
@@ -474,6 +588,36 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                       ),
                     ),
             ),
+            if (exchangeResult != null)
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  ?_powerButton(attackerIndex, attacker, _attackerWeapon),
+                  if (!_defenderImmobile)
+                    ?_powerButton(defenderIndex, defender, _defenderWeapon),
+                  if (_grappleFrom(exchangeResult, attacker, defender)
+                      case final hold?
+                      when hold != grapple)
+                    FilledButton.icon(
+                      icon: const Icon(Icons.sports_kabaddi, size: 18),
+                      label: Text(
+                        'Start grapple: '
+                        '${hold.grappler == attacker.id ? attacker.name : defender.name}'
+                        ' holds',
+                      ),
+                      onPressed: () {
+                        ref
+                            .read(combatTurnProvider.notifier)
+                            .startGrapple(hold.grappler, hold.grappled);
+                        setState(() {
+                          _startNewExchange();
+                          _attackType = 'Standard';
+                        });
+                      },
+                    ),
+                ],
+              ),
             if (isWide && (attackerHit != null || defenderHit != null))
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -583,10 +727,8 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     );
   }
 
-  Widget _buildAttackerOptionsCard(
-    Person attacker,
-    List<String> weaponOptions,
-  ) {
+  Widget _buildAttackerOptionsCard(Person attacker, Armor? barrier) {
+    final canSubdue = MeleeRules.canSubdue(attacker, _attackerWeapon);
     return myCard(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -596,30 +738,6 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              SizedBox(
-                width: 190,
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey('att_wep_${attacker.id}_$_attackerWeapon'),
-                  isExpanded: true,
-                  dropdownColor: const Color.fromARGB(250, 255, 214, 64),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    labelText: 'Weapon / Skill',
-                  ),
-                  initialValue: _attackerWeapon,
-                  items: weaponOptions
-                      .map(
-                        (w) => DropdownMenuItem(
-                          value: w,
-                          child: Text(w, style: const TextStyle(fontSize: 13)),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) setState(() => _attackerWeapon = v);
-                  },
-                ),
-              ),
               SizedBox(
                 width: 145,
                 child: DropdownButtonFormField<String>(
@@ -654,13 +772,22 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                     labelText: 'Attack Type',
                   ),
                   initialValue: _attackType,
-                  items: const [
-                    DropdownMenuItem(
+                  items: [
+                    const DropdownMenuItem(
                       value: 'Standard',
                       child: Text('Standard'),
                     ),
-                    DropdownMenuItem(value: 'Subdue', child: Text('Subdue')),
                     DropdownMenuItem(
+                      value: 'Subdue',
+                      enabled: canSubdue,
+                      child: Text(
+                        'Subdue',
+                        style: TextStyle(
+                          color: canSubdue ? null : Colors.black38,
+                        ),
+                      ),
+                    ),
+                    const DropdownMenuItem(
                       value: 'Grapple',
                       child: Text('Grapple (-1)'),
                     ),
@@ -671,7 +798,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 ),
               ),
               EncumbranceDropdown(personIndex: attackerIndex),
-              _stepperBox(
+              StepperBox(
                 label: 'GM Mod',
                 value: _attackerCustomMod,
                 min: -10,
@@ -681,10 +808,11 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
               ),
             ],
           ),
-          _buildSelectedWeaponSummary(
-            person: attacker,
-            weaponName: _attackerWeapon,
-          ),
+          if (!canSubdue)
+            const Text(
+              'Subdue with this weapon takes Melee Weapons 2 (p. 177).',
+              style: TextStyle(fontSize: 12),
+            ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 14,
@@ -720,9 +848,20 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 _friendlyInMelee,
                 (v) => _friendlyInMelee = v,
               ),
-              if (_attackType != 'Grapple')
+              _compactSwitch(
+                'Fighting blind (-4)',
+                _attackerBlind,
+                (v) => _attackerBlind = v,
+              ),
+              if (barrier != null)
+                _compactSwitch(
+                  'Through ${barrier.name} (BAR ${barrier.ballistic})',
+                  _throughBarrier,
+                  (v) => _throughBarrier = v,
+                ),
+              if (_attackType != 'Grapple' && !_attackerBlind)
                 _compactSwitch('Aimed Shot', _aimed, (v) => _aimed = v),
-              if (_aimed && _attackType != 'Grapple')
+              if (_aimed && _attackType != 'Grapple' && !_attackerBlind)
                 SizedBox(
                   width: 155,
                   child: DropdownButton<String>(
@@ -743,14 +882,11 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
           ),
         ],
       ),
-      'Attacker Weapon & Modifiers',
+      'Attacker Modifiers',
     );
   }
 
-  Widget _buildDefenderOptionsCard(
-    Person defender,
-    List<String> weaponOptions,
-  ) {
+  Widget _buildDefenderOptionsCard(Person defender) {
     return myCard(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -760,30 +896,6 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              SizedBox(
-                width: 190,
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey('def_wep_${defender.id}_$_defenderWeapon'),
-                  isExpanded: true,
-                  dropdownColor: const Color.fromARGB(250, 255, 214, 64),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    labelText: 'Defense Weapon / Skill',
-                  ),
-                  initialValue: _defenderWeapon,
-                  items: weaponOptions
-                      .map(
-                        (w) => DropdownMenuItem(
-                          value: w,
-                          child: Text(w, style: const TextStyle(fontSize: 13)),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) setState(() => _defenderWeapon = v);
-                  },
-                ),
-              ),
               SizedBox(
                 width: 145,
                 child: DropdownButtonFormField<String>(
@@ -809,7 +921,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 ),
               ),
               EncumbranceDropdown(personIndex: defenderIndex),
-              _stepperBox(
+              StepperBox(
                 label: 'GM Mod',
                 value: _defenderCustomMod,
                 min: -10,
@@ -818,10 +930,6 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 onChanged: (v) => setState(() => _defenderCustomMod = v),
               ),
             ],
-          ),
-          _buildSelectedWeaponSummary(
-            person: defender,
-            weaponName: _defenderWeapon,
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -854,88 +962,123 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                 _defenderOffhand,
                 (v) => _defenderOffhand = v,
               ),
+              _compactSwitch(
+                'Fighting blind (-4)',
+                _defenderBlind,
+                (v) => _defenderBlind = v,
+              ),
             ],
           ),
         ],
       ),
-      'Defender Skill & Modifiers (-1 Defending)',
+      'Defender Modifiers (-1 Defending)',
     );
   }
 
-  Widget _buildSelectedWeaponSummary({
-    required Person person,
-    required String weaponName,
+  /// What the fighter can strike with. Unarmed is the default, so nobody has
+  /// to choose first.
+  Widget _buildWeaponCard(
+    Person person, {
+    required String selected,
+    required bool picked,
+    required String keyPrefix,
+    required ValueChanged<String> onSelected,
   }) {
-    if (weaponName == 'Unarmed') {
-      final strBonus =
-          (CombatCalculator.attributeScore(person, 'STR') / 4).ceil();
-      return _weaponInfoBanner(
-        title: 'Unarmed / Martial Arts',
-        damage: 'AP/BD: 0M/$strBonus D (Subduing, STR included)',
-        notes: 'Uses Martial Arts skill.',
-      );
-    }
-
-    final idx = person.weapons.indexWhere((w) => w.weaponName == weaponName);
-    if (idx == -1) return const SizedBox.shrink();
-
-    final w = person.weapons[idx];
-    final notes = (w.notes ?? '').trim();
-    final noStr = notes.toUpperCase().contains('DO NOT ADD STR');
-    final strBonus =
-        (CombatCalculator.attributeScore(person, 'STR') / 4).ceil();
-    final baseBd = w.damage + (noStr ? 0 : strBonus);
-    final effect = (w.damageEffect ?? '').trim();
-    final isRanged =
-        w.weaponSkill != 'Melee Weapons' && w.weaponSkill != 'Martial Arts';
-
-    final badges = <String>[
-      if (isRanged) 'Ranged in melee: -2 (PB +1)',
-      if (w.armorPiercing > 0 && (!isRanged || effect.contains('S')))
-        'Hit locations: -1 AP',
-      if (noStr) 'No STR bonus',
-      if (notes.isNotEmpty) notes,
-    ];
-
-    return _weaponInfoBanner(
-      title: '${w.weaponName} (${w.weaponSkill})',
-      damage:
-          'AP/BD: ${w.armorPiercing}${w.damageType}/$baseBd$effect'
-          '${noStr ? '' : ' (${w.damage} + $strBonus STR)'}',
-      notes: badges.isEmpty ? null : badges.join(' • '),
-    );
-  }
-
-  Widget _weaponInfoBanner({
-    required String title,
-    required String damage,
-    String? notes,
-  }) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.amber.shade50,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Colors.amber.shade200),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            damage,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-          ),
-          if (notes != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              notes,
-              style: const TextStyle(fontSize: 12, color: Colors.black87),
+    final names = _weaponOptionsFor(person);
+    return myCard(
+      WeaponPicker(
+        key: ValueKey('${keyPrefix}_${person.id}'),
+        keyPrefix: keyPrefix,
+        selected: names.indexOf(selected),
+        chosen: picked,
+        onSelected: (index) => onSelected(names[index]),
+        options: [
+          for (final name in names)
+            WeaponOption(
+              id: '${person.id}_$name',
+              name: name,
+              roll: CombatCalculator.meleeSkillRollForSelection(
+                person: person,
+                selectedWeaponName: name,
+              ),
+              damage: _damageText(
+                CombatCalculator.buildMeleeDamage(
+                  actor: person,
+                  selectedWeaponName: name,
+                  netMoS: 0,
+                  forceSubdue: false,
+                ),
+              ),
+              details: Text(
+                _weaponTraits(person, name).join(' • '),
+                textAlign: TextAlign.right,
+                style: const TextStyle(fontSize: 12),
+              ),
             ),
-          ],
         ],
       ),
+      'Weapon / Skill',
+    );
+  }
+
+  static String _damageText(Damage damage) =>
+      '${damage.armorPiercing}${damage.damageType}/${damage.damage}'
+      '${(damage.damageEffect ?? '').trim()}';
+
+  /// What makes this weapon different in melee; the damage includes STR.
+  List<String> _weaponTraits(Person person, String name) {
+    final weapon = MeleeRules.weaponNamed(person, name);
+    if (weapon == null) return const ['Martial Arts', 'Subduing'];
+    final notes = (weapon.notes ?? '').trim();
+    final isRanged =
+        weapon.weaponSkill != 'Melee Weapons' &&
+        weapon.weaponSkill != 'Martial Arts';
+    final power = WeaponRules.shotsLeft(weapon);
+    return [
+      weapon.weaponSkill,
+      if (isRanged) 'Ranged in melee: -2 (PB +1)',
+      if (weapon.armorPiercing > 0 &&
+          (!isRanged || (weapon.damageEffect ?? '').contains('S')))
+        'Hit locations: -1 AP',
+      if (notes.toUpperCase().contains('DO NOT ADD STR')) 'No STR bonus',
+      if (power != null) '${isRanged ? 'Shots' : 'Power'}: $power left',
+      if (notes.isNotEmpty) notes,
+    ];
+  }
+
+  /// Ammo or power for this exchange. Melee weapons draw power once a turn,
+  /// whether they hit, miss or counterstrike (p. 264).
+  Widget? _powerButton(int personIndex, Person person, String weaponName) {
+    final index = person.weapons.indexWhere((w) => w.weaponName == weaponName);
+    if (index == -1) return null;
+    final weapon = person.weapons[index];
+    final left = WeaponRules.shotsLeft(weapon);
+    if (left == null) return null;
+
+    final perTurn =
+        weapon.weaponSkill == 'Melee Weapons' ||
+        weapon.weaponSkill == 'Martial Arts';
+    final key = '${person.id}|$weaponName';
+    final used =
+        perTurn && ref.watch(combatTurnProvider).poweredWeapons.contains(key);
+    return OutlinedButton.icon(
+      icon: const Icon(Icons.bolt, size: 18),
+      label: Text(
+        left == 0
+            ? '${person.name}: $weaponName is empty'
+            : used
+            ? '${person.name}: power used this turn ($left left)'
+            : '${person.name}: use 1 ${perTurn ? 'power' : 'shot'} '
+                  '($left left)',
+      ),
+      onPressed: left == 0 || used
+          ? null
+          : () {
+              ref
+                  .read(personsNotifierProvider.notifier)
+                  .consumeWeaponAmmo(personIndex, index, 1);
+              if (perTurn) ref.read(combatTurnProvider.notifier).usePower(key);
+            },
     );
   }
 
@@ -1036,6 +1179,68 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
     );
   }
 
+  /// Who ends up holding whom after a grapple attempt (p. 176).
+  Grapple? _grappleFrom(
+    MeleeExchangeResult result,
+    Person attacker,
+    Person defender,
+  ) {
+    if (_attackType != 'Grapple') return null;
+    return switch (result.outcome) {
+      MeleeExchangeOutcome.attackerHits => (
+        grappler: attacker.id,
+        grappled: defender.id,
+      ),
+      MeleeExchangeOutcome.defenderCounterstrike => (
+        grappler: defender.id,
+        grappled: attacker.id,
+      ),
+      _ => null,
+    };
+  }
+
+  Widget _buildTurnBar(CombatTurn turn) {
+    return Wrap(
+      spacing: 12,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          'Turn ${turn.number}',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.skip_next, size: 18),
+          label: const Text('Next turn'),
+          onPressed: () {
+            ref.read(combatTurnProvider.notifier).nextTurn();
+            setState(_startNewExchange);
+          },
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Flexible(
+              child: Text(
+                'Optional: Net MoS 3+ knocks down (p. 180)',
+                style: TextStyle(fontSize: 13),
+              ),
+            ),
+            Switch(
+              key: const Key('rule_knockdown'),
+              value: ref.watch(houseRulesProvider).meleeKnockdown,
+              activeThumbColor: Colors.green,
+              inactiveThumbColor: Colors.grey,
+              onChanged: ref
+                  .read(houseRulesProvider.notifier)
+                  .setMeleeKnockdown,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _buildResolutionCard(
     MeleeExchangeResult? result, {
     required String defenderName,
@@ -1107,48 +1312,6 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
         ],
       ),
       'Exchange Resolution',
-    );
-  }
-
-  Widget _stepperBox({
-    required String label,
-    required int value,
-    required int min,
-    required int max,
-    bool showSign = false,
-    required ValueChanged<int> onChanged,
-  }) {
-    final display = showSign && value > 0 ? '+$value' : '$value';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.black26),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('$label: ', style: const TextStyle(fontSize: 12)),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            icon: const Icon(Icons.remove, size: 16),
-            onPressed: value > min ? () => onChanged(value - 1) : null,
-          ),
-          Text(
-            display,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-          ),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            icon: const Icon(Icons.add, size: 16),
-            onPressed: value < max ? () => onChanged(value + 1) : null,
-          ),
-        ],
-      ),
     );
   }
 

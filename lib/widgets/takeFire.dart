@@ -19,12 +19,16 @@ class TakeFire extends ConsumerStatefulWidget {
   final String dropDownValue;
   final List<Armor> protection;
 
+  /// Optional rule: this hit also calls for a Knockdown Check (p. 180).
+  final bool knockdown;
+
   const TakeFire({
     required this.personIndex,
     required this.totalDamage,
     required this.function,
     required this.dropDownValue,
     required this.protection,
+    this.knockdown = false,
     super.key,
   });
 
@@ -129,6 +133,7 @@ class _TakeFireState extends ConsumerState<TakeFire> {
               personIndex: widget.personIndex,
               totalDamage: result.finalDamage,
               location: widget.dropDownValue,
+              knockdown: widget.knockdown,
             );
             final stoppedBySuit =
                 result.finalDamage.damage <= 0 &&

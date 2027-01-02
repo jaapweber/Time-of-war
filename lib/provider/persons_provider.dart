@@ -17,6 +17,7 @@ import '../services/combat_calculator.dart';
 import '../services/condition_rules.dart';
 import '../services/end_phase.dart';
 import '../services/movement_rules.dart';
+import '../services/weapon_rules.dart';
 import '../models/continuous_effect.dart';
 import '../data/equipment.dart';
 
@@ -176,11 +177,12 @@ void addEquipment(int personIndex, EquipmentItem item) {
     final person = state[personIndex];
     if (weaponIndex < 0 || weaponIndex >= person.weapons.length) return;
     final weapon = person.weapons[weaponIndex];
-    if (weapon.shots == null) return;
+    final left = WeaponRules.shotsLeft(weapon);
+    if (left == null) return;
     final newState = [...state];
     newState[personIndex].weapons[weaponIndex].shots = max(
       0,
-      weapon.shots! - max(0, shotsUsed),
+      left - max(0, shotsUsed),
     );
     state = newState;
     _save();

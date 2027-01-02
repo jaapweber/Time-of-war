@@ -21,6 +21,7 @@ class MeleeHitCard extends ConsumerStatefulWidget {
   final String initialLocation;
   final bool applied;
   final VoidCallback onApplied;
+  final bool knockdown;
 
   const MeleeHitCard({
     required this.personIndex,
@@ -28,6 +29,7 @@ class MeleeHitCard extends ConsumerStatefulWidget {
     required this.role,
     required this.applied,
     required this.onApplied,
+    this.knockdown = false,
     this.initialLocation = 'Location',
     super.key,
   });
@@ -103,6 +105,7 @@ class _MeleeHitCardState extends ConsumerState<MeleeHitCard> {
                 function: (_) => widget.onApplied(),
                 dropDownValue: _location,
                 protection: _protection,
+                knockdown: widget.knockdown,
               ),
             ],
           ],
