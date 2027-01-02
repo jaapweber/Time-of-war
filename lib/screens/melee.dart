@@ -278,16 +278,41 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
         exchangeResult?.outcome != MeleeExchangeOutcome.mutualHit ||
         applied != null ||
         defenderNegates == false;
-    final hits = <(int, Damage, String)>[
-      if (hitsAreFinal && exchangeResult?.damageToDefender != null)
-        (
-          defenderIndex,
-          exchangeResult!.damageToDefender!,
-          _aimed ? _hitLocation : 'Location',
+    Widget? hitCard(int index, Damage? damage, String role, String location) {
+      if (!hitsAreFinal || damage == null) return null;
+      final id = persons[index].id;
+      return MeleeHitCard(
+        key: ValueKey(
+          'melee_hit_${id}_${damage.armorPiercing}_${damage.damage}_$location',
         ),
-      if (hitsAreFinal && exchangeResult?.damageToAttacker != null)
-        (attackerIndex, exchangeResult!.damageToAttacker!, 'Location'),
-    ];
+        personIndex: index,
+        role: role,
+        damage: damage,
+        initialLocation: location,
+        applied: applied?.appliedTo.contains(id) ?? false,
+        onApplied: () => setState(() {
+          _appliedExchange = (
+            attacker: attEval,
+            defender: defEval,
+            result: exchangeResult!,
+            appliedTo: {...?_appliedExchange?.appliedTo, id},
+          );
+        }),
+      );
+    }
+
+    final attackerHit = hitCard(
+      attackerIndex,
+      exchangeResult?.damageToAttacker,
+      'attacker',
+      'Location',
+    );
+    final defenderHit = hitCard(
+      defenderIndex,
+      exchangeResult?.damageToDefender,
+      'defender',
+      _aimed ? _hitLocation : 'Location',
+    );
 
     final bool isWide = MediaQuery.of(context).size.width >= 960;
 
@@ -435,28 +460,19 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
                       ),
                     ),
             ),
-            for (final (index, damage, location) in hits)
-              MeleeHitCard(
-                key: ValueKey(
-                  'melee_hit_${persons[index].id}_${damage.armorPiercing}'
-                  '_${damage.damage}_$location',
-                ),
-                personIndex: index,
-                damage: damage,
-                initialLocation: location,
-                applied: applied?.appliedTo.contains(persons[index].id) ?? false,
-                onApplied: () => setState(() {
-                  _appliedExchange = (
-                    attacker: attEval,
-                    defender: defEval,
-                    result: exchangeResult!,
-                    appliedTo: {
-                      ...?_appliedExchange?.appliedTo,
-                      persons[index].id,
-                    },
-                  );
-                }),
-              ),
+            if (isWide && (attackerHit != null || defenderHit != null))
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: attackerHit ?? const SizedBox.shrink()),
+                  const SizedBox(width: 14),
+                  Expanded(child: defenderHit ?? const SizedBox.shrink()),
+                ],
+              )
+            else ...[
+              ?attackerHit,
+              ?defenderHit,
+            ],
             if (applied != null)
               Align(
                 alignment: Alignment.centerLeft,

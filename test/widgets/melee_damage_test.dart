@@ -74,6 +74,7 @@ void main() {
   Future<ProviderContainer> pumpMelee(
     WidgetTester tester, {
     bool armed = false,
+    double width = 1400,
     List<Armor> bravoArmor = const [],
   }) async {
     SharedPreferences.setMockInitialValues({
@@ -82,7 +83,7 @@ void main() {
         _fighter('Bravo', armor: bravoArmor).toJson(),
       ]),
     });
-    tester.view.physicalSize = const Size(1400, 3000);
+    tester.view.physicalSize = Size(width, 5000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -116,7 +117,7 @@ void main() {
   }
 
   Finder cardFor(String name) => find.ancestor(
-    of: find.text('Damage to $name'),
+    of: find.textContaining(RegExp('Damage to .*: $name')),
     matching: find.byType(MeleeHitCard),
   );
 
@@ -223,6 +224,39 @@ void main() {
     expect(alpha.condition.damageReceived, 3); // 5 * 0.5 = 2.5
     expect(find.text('Applied to Alpha.'), findsOneWidget);
     expect(find.text('Applied to Bravo.'), findsOneWidget);
+  });
+
+  for (final (width, sideBySide) in [(1400.0, true), (700.0, false)]) {
+    testWidgets('each hit shows with the side it belongs to at $width wide', (
+      tester,
+    ) async {
+      await pumpMelee(tester, armed: true, width: width);
+      await roll(tester, attacker: 4, defender: 7);
+      await tap(tester, find.text('Both take damage'));
+
+      expect(find.text('Damage to attacker: Alpha'), findsOneWidget);
+      expect(find.text('Damage to defender: Bravo'), findsOneWidget);
+      final alpha = tester.getRect(cardFor('Alpha'));
+      final bravo = tester.getRect(cardFor('Bravo'));
+      if (sideBySide) {
+        expect(alpha.top, bravo.top);
+        expect(alpha.right, lessThan(width / 2));
+        expect(bravo.left, greaterThan(width / 2));
+      } else {
+        expect(alpha.bottom, lessThanOrEqualTo(bravo.top));
+      }
+    });
+  }
+
+  testWidgets('a single hit stays in the column of the one who was hit', (
+    tester,
+  ) async {
+    await pumpMelee(tester);
+    await roll(tester, attacker: 9, defender: 3);
+    expect(tester.getRect(cardFor('Bravo')).left, greaterThan(700));
+
+    await roll(tester, attacker: 2, defender: 6);
+    expect(tester.getRect(cardFor('Alpha')).right, lessThan(700));
   });
 
   testWidgets('a successful grapple deals no damage (#1)', (tester) async {
