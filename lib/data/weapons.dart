@@ -7,21 +7,6 @@ Weapon findWeaponFromData(String name) {
   return listofWeapons.firstWhere((weapon) => weapon.weaponName == name);
 }
 
-Weapon addThrowingWeaponFromData(
-    {required String name, required int str, required int dex}) {
-  Weapon newWeapon =
-      listofWeapons.firstWhere((weapon) => weapon.weaponName == name);
-  (newWeapon.weaponSkill == 'Thrown Weapons')
-      ? {
-          newWeapon.rangeShort = (str + dex) * 1,
-          newWeapon.rangeMedium = (str + dex) * 2,
-          newWeapon.rangeLong = (str + dex) * 3,
-          newWeapon.rangeExtreme = (str + dex) * 4,
-        }
-      : {newWeapon = findWeaponFromData(name)};
-  return newWeapon;
-}
-
 List<Weapon> listofWeapons = flatten([
   thrown,
   support,

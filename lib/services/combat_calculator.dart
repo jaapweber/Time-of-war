@@ -6,10 +6,10 @@ import '../models/condition.dart';
 import '../models/damage.dart';
 import '../models/person.dart';
 import '../models/skills.dart';
-import '../models/weapon.dart';
 import '../utils/TakePersonalDamage.dart';
 import '../utils/armorLocation.dart';
 import 'action_check_calculator.dart';
+import 'weapon_rules.dart';
 
 class ArmorLayerStep {
   final Armor before;
@@ -55,13 +55,17 @@ class RangedToHitResult {
   final int targetNumber;
   final int coverModifierApplied;
   final bool isCoverHit;
+  final RangeBand? band;
 
   const RangedToHitResult({
     required this.totalModifier,
     required this.targetNumber,
     this.coverModifierApplied = 0,
     this.isCoverHit = false,
+    this.band,
   });
+
+  bool get isOutOfRange => band == RangeBand.outOfRange;
 }
 
 class MeleeToHitResult {
@@ -152,6 +156,7 @@ class CombatCalculator {
       targetNumber: result.targetNumber,
       coverModifierApplied: result.coverModifierApplied,
       isCoverHit: isCoverHit,
+      band: result.band,
     );
   }
 
@@ -582,7 +587,7 @@ class CombatCalculator {
   static int weaponAttackNoteModifier(String? notes) {
     if (notes == null || notes.trim().isEmpty) return 0;
 
-    final upper = notes.toUpperCase();
+    final upper = notes.toUpperCase().replaceAll('–', '-');
     final match = RegExp(
       r'([+-]\s*\d+)\s*TO[\s-]*(?:ATTACK|HIT)(?:\s+ROLL)?',
     ).firstMatch(upper);
@@ -661,23 +666,6 @@ class CombatCalculator {
     if (moved < 106) return -3;
     if (moved < 150) return -4;
     return -5;
-  }
-
-  static int rangeModifier(int range, Weapon weapon) {
-    final short = weapon.rangeShort;
-    final medium = weapon.rangeMedium;
-    final long = weapon.rangeLong;
-    final extreme = weapon.rangeExtreme;
-
-    if (medium == null || long == null || extreme == null) {
-      return 1000;
-    }
-    if (range <= 1) return 1;
-    if (range <= short) return 0;
-    if (range <= medium) return -2;
-    if (range <= long) return -4;
-    if (range <= extreme) return -6;
-    return 1000;
   }
 
   static int coverModifier(String value) {
@@ -773,7 +761,7 @@ class CombatCalculator {
     required bool secondTarget,
     required bool friendlyInMelee,
     required bool fromBehind,
-    required String fireMode,
+    required FireMode fireMode,
     required int shotsPerMeter,
     required int defenderTN,
     required int skillModifiers,
@@ -789,15 +777,11 @@ class CombatCalculator {
     final weapon = attacker.weapons[selectedWeaponIndex];
     final moveAttackModifier = movementAttackModifier(moveAttacker);
 
-    var rangeMod = 0;
-    if (range != null) {
-      if (weapon.weaponSkill == 'Melee Weapons' ||
-          weapon.weaponSkill == 'Martial Arts') {
-        rangeMod = range > 1 ? 1000 : 0;
-      } else {
-        rangeMod = rangeModifier(range, weapon);
-      }
-    }
+    // Without a distance there is no range modifier yet.
+    final band = range == null || range == 0
+        ? null
+        : WeaponRules.bandFor(range, WeaponRules.rangesFor(attacker, weapon));
+    final rangeMod = band?.modifier ?? 0;
 
     // Splash and area-effect are one modifier (p. 178).
     final effect = weapon.damageEffect ?? '';
@@ -811,11 +795,14 @@ class CombatCalculator {
         losMod = -4;
         aimedAllowed = false;
         break;
+      // Indirect fire counts as blind fire, so cover is not added (p. 174).
       case 'indirect_spotter':
+        coverMod = 0;
         losMod = -2;
         aimedAllowed = false;
         break;
       case 'indirect_no_spotter':
+        coverMod = 0;
         losMod = -4;
         aimedAllowed = false;
         break;
@@ -823,8 +810,7 @@ class CombatCalculator {
       default:
         losMod = 0;
     }
-    final fireModeNormalized = fireMode == 'Select Mode' ? 'Single' : fireMode;
-    if (fireModeNormalized == 'Burst' || fireModeNormalized == 'Suppression') {
+    if (fireMode == FireMode.burst || fireMode == FireMode.suppression) {
       aimedAllowed = false;
     }
     final lineMod = losMode == 'direct' && lineOfFire ? -1 : 0;
@@ -840,14 +826,16 @@ class CombatCalculator {
     final handArmMod = handArmInjuryModifier(attacker, offhand: offhand);
     final fatigueMod = fatigueModifier(attacker);
 
-    var burstMod = 0;
-    if (fireModeNormalized == 'Burst') {
-      burstMod = weapon.recoil ?? 0;
-    } else if (fireModeNormalized == 'Controlled') {
-      burstMod = -1;
-    } else if (fireModeNormalized == 'Suppression') {
-      burstMod = -6 + shotsPerMeter + (weapon.recoil ?? 0);
-    }
+    // Recoil counts for every attack of more than one shot; an Aimed Shot with
+    // a controlled burst costs 1 more (p. 173).
+    final recoil = weapon.recoil ?? 0;
+    final burstMod = switch (fireMode) {
+      FireMode.single => 0,
+      FireMode.burst => recoil,
+      FireMode.controlled => recoil + (aimedMod != 0 ? -1 : 0),
+      FireMode.suppression => -6 + shotsPerMeter + recoil,
+    };
+    final noteMod = weaponAttackNoteModifier(weapon.notes);
 
     final skillResult = weaponSkillRoll(attacker, selectedWeaponIndex);
 
@@ -871,6 +859,7 @@ class CombatCalculator {
         handArmMod +
         blast +
         burstMod +
+        noteMod +
         losMod +
         customModifier;
 
@@ -878,6 +867,7 @@ class CombatCalculator {
       totalModifier: total,
       targetNumber: skillResult.targetNumber,
       coverModifierApplied: coverMod,
+      band: band,
     );
   }
 

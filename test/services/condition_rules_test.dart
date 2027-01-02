@@ -5,6 +5,7 @@ import 'package:timeofwar/models/continuous_effect.dart';
 import 'package:timeofwar/models/damage.dart';
 import 'package:timeofwar/models/person.dart';
 import 'package:timeofwar/services/combat_calculator.dart';
+import 'package:timeofwar/services/weapon_rules.dart';
 import 'package:timeofwar/services/condition_rules.dart';
 import 'package:timeofwar/services/end_phase.dart';
 import 'package:timeofwar/services/movement_rules.dart';
@@ -315,7 +316,7 @@ void main() {
               secondTarget: false,
               friendlyInMelee: false,
               fromBehind: false,
-              fireMode: 'Single',
+              fireMode: FireMode.single,
               shotsPerMeter: 0,
               defenderTN: 0,
               skillModifiers: 0,

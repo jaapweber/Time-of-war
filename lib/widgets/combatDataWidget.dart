@@ -503,36 +503,19 @@ class CombatDataWidgetState extends ConsumerState<CombatDataWidget> {
             ),
           ],
           const SizedBox(height: 6),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: 30,
             children: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Text('Walk:'), Text('Run/Evade:'), Text('Sprint:')],
-              ),
-              const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(person.movement.walk.toString()),
-                  Text(person.movement.run.toString()),
-                  Text(person.movement.sprint.toString()),
-                ],
-              ),
-              const SizedBox(width: 30),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Text('Climb:'), Text('Crawl:'), Text('Swim:')],
-              ),
-              const SizedBox(width: 10),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(person.movement.climb.toString()),
-                  Text(person.movement.crawl.toString()),
-                  Text(person.movement.swim.toString()),
-                ],
-              ),
+              _MovementRates({
+                'Walk': person.movement.walk,
+                'Run/Evade': person.movement.run,
+                'Sprint': person.movement.sprint,
+              }),
+              _MovementRates({
+                'Climb': person.movement.climb,
+                'Crawl': person.movement.crawl,
+                'Swim': person.movement.swim,
+              }),
             ],
           ),
           Padding(
@@ -609,6 +592,30 @@ class _StatusAndEndPhase extends StatelessWidget {
             onPressed: () => showEndPhaseDialog(context, personIndex),
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _MovementRates extends StatelessWidget {
+  final Map<String, int> rates;
+
+  const _MovementRates(this.rates);
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [for (final name in rates.keys) Text('$name:')],
+        ),
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [for (final rate in rates.values) Text('$rate')],
+        ),
       ],
     );
   }

@@ -11,6 +11,7 @@ import '../models/skills.dart';
 import '../data/archetypes.dart';
 import '../data/skills.dart';
 import '../models/traits.dart';
+import '../models/weapon.dart';
 import '../services/character_storage.dart';
 import '../services/combat_calculator.dart';
 import '../services/condition_rules.dart';
@@ -641,6 +642,13 @@ void addEquipment(int personIndex, EquipmentItem item) {
   /// Any damage or Fatigue from an attack stuns (p. 184).
   void stunPerson(int personIndex) {
     _stun(state[personIndex]);
+    state = [...state];
+    _save();
+  }
+
+  void addWeapon(int personIndex, Weapon weapon) {
+    final person = state[personIndex];
+    person.weapons = [...person.weapons, weapon];
     state = [...state];
     _save();
   }

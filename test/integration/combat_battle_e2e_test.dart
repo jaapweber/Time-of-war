@@ -243,10 +243,8 @@ void main() {
       // -----------------------------------------------------------------------
       await _tapVisible(
         tester,
-        find.byKey(ValueKey('weapon_${portia.id}_Select Weapon')),
+        find.byKey(Key('weapon_option_${portia.id}_FEDERATED LONG RIFLE')),
       );
-      await tester.tap(find.text('FEDERATED LONG RIFLE').last);
-      await tester.pumpAndSettle();
 
       // Tap the Medium range preset chip (85m -> -2 range modifier)
       await _tapVisible(tester, find.text('Med (85m)'));
@@ -276,7 +274,7 @@ void main() {
       expect(find.text('Modified Outgoing Damage: 4B/5 '), findsOneWidget);
 
       // Deduct 1 round of ammo from Portia's Rifle (10 -> 9)
-      await _tapVisible(tester, find.text('Deduct Ammo'));
+      await _tapVisible(tester, find.textContaining('Deduct Ammo'));
       expect(personsNotifier.state[portiaIdx].weapons.first.shots, 9);
 
       // Select Chest hit location on Defender and apply hit through Barrier + Flak Vest
@@ -315,14 +313,15 @@ void main() {
       // Gavin selects his Gunther MP-20 SMG
       await _tapVisible(
         tester,
-        find.byKey(ValueKey('weapon_${gavin.id}_Select Weapon')),
+        find.byKey(Key('weapon_option_${gavin.id}_GUNTHER MP-20')),
       );
-      await tester.tap(find.text('GUNTHER MP-20').last);
-      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.textContaining('Short ('));
+      // Gavin was hit, so he first shakes off the Stun (p. 184).
+      await _tapVisible(tester, find.text('Shake off Stun'));
 
       // Gavin rolls a 10 and fires back
       await _tapVisible(tester, find.byKey(const Key('ranged_roll_10')));
-      await _tapVisible(tester, find.text('Deduct Ammo'));
+      await _tapVisible(tester, find.textContaining('Deduct Ammo'));
       expect(personsNotifier.state[gavinIdx].weapons.first.shots, 29);
 
       // -----------------------------------------------------------------------

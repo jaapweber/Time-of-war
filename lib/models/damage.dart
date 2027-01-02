@@ -1,3 +1,5 @@
+import '../services/weapon_rules.dart';
+
 class Damage {
   int armorPiercing;
   String damageType;
@@ -8,6 +10,9 @@ class Damage {
   String? fireMode;
   int? shotsFired;
   bool incendiary;
+
+  /// Which Special (`S`) attack this is, for the rules against battle armor.
+  final SpecialDamage? special;
 
   /// The weapon's own AP and BD, before MoS and armor. Continuous damage in
   /// later turns is based on these (p. 181).
@@ -24,6 +29,7 @@ class Damage {
     this.fireMode,
     this.shotsFired, {
     this.incendiary = false,
+    this.special,
     int? ratedArmorPiercing,
     int? ratedDamage,
   }) : ratedArmorPiercing = ratedArmorPiercing ?? armorPiercing,
@@ -39,6 +45,7 @@ class Damage {
     fireMode,
     shotsFired,
     incendiary: incendiary,
+    special: special,
     ratedArmorPiercing: ratedArmorPiercing,
     ratedDamage: ratedDamage,
   );

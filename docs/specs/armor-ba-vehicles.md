@@ -76,6 +76,15 @@
 * **Fire-Resistant Armor (`p. 187`):** biedt `BAR 10` tegen Incendiary damage.
 * **Exoskeletons zonder Extended Life Support (`p. 187`):** verlaag alle BAR-waarden met `-2` (minimaal `0`).
 
+### Type `S` tegen battle armor (`pp. 186, 238, 269, 282-284, 318, 320`)
+| Soort | Regel |
+| :--- | :--- |
+| Sonic | BAR `5`; werkt niet in een atmosfeer dunner dan Thin (`p. 269`). *Afspraak app:* wat overblijft is Fatigue voor de drager, het pak krijgt geen schade |
+| Flash | BAR `10`, dus nooit effect (`pp. 282-284`) |
+| Gas | Geen effect op een gesloten pak (`pp. 238, 318`) |
+| Stun ordnance | *Afspraak app:* geen effect, tenzij de GM anders beslist |
+| Radium | *Afspraak app:* Ballistic-BAR en de gewone regels voor battle armor. Komt er schade door, dan krijgt de drager ook een dosis radiumgif (`p. 320`) |
+
 ### Battle Armor BAR Tabel (`p. 187`)
 | Tactical Armor | BAR (Clan) | BAR (Inner Sphere) |
 | :---: | :---: | :---: |

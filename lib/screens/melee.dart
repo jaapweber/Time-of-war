@@ -9,12 +9,17 @@ import '../widgets/combatDataWidget.dart';
 import '../widgets/encumbrance_dropdown.dart';
 import '../widgets/melee_hit_card.dart';
 import '../widgets/myCard.dart';
+import '../utils/combat_pair.dart';
 import 'home_screen.dart';
+import 'ranged.dart';
 
 class MeleeSheet extends ConsumerStatefulWidget {
   final int args;
 
-  const MeleeSheet(this.args, {super.key});
+  /// The opponent from the Ranged screen, when coming from there.
+  final int? defenderIndex;
+
+  const MeleeSheet(this.args, {this.defenderIndex, super.key});
 
   static const routeName = '/MeleeSheet';
   @override
@@ -98,6 +103,7 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
   @override
   void initState() {
     attackerIndex = widget.args;
+    defenderIndex = widget.defenderIndex ?? 0;
     super.initState();
   }
 
@@ -413,6 +419,14 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
         ),
         title: Text('Melee Combat: ${attacker.name} vs ${defender.name}'),
         actions: [
+          IconButton(
+            tooltip: 'To Ranged Combat',
+            icon: const Icon(Icons.gps_fixed),
+            onPressed: () => Navigator.of(context).pushReplacementNamed(
+              RangedCombatFire.routeName,
+              arguments: CombatPair(attackerIndex, defenderIndex),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 8.0),
             child: FilledButton.icon(
@@ -938,8 +952,10 @@ class MeleeSheetState extends ConsumerState<MeleeSheet> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
               Text(
                 need > 12 ? 'Need 12 + Bonus!' : 'Need $need+ on 2D6',

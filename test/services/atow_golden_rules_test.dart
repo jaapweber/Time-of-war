@@ -10,6 +10,7 @@ import 'package:timeofwar/models/skills.dart';
 import 'package:timeofwar/models/traits.dart';
 import 'package:timeofwar/models/weapon.dart';
 import 'package:timeofwar/services/combat_calculator.dart';
+import 'package:timeofwar/services/weapon_rules.dart';
 
 // =============================================================================
 // TEST FACTORIES
@@ -216,7 +217,7 @@ void main() {
         secondTarget: false,
         friendlyInMelee: false,
         fromBehind: false,
-        fireMode: 'Single',
+        fireMode: FireMode.single,
         shotsPerMeter: 0,
         defenderTN: turn1DefMod,
         skillModifiers: 0,
@@ -253,7 +254,7 @@ void main() {
         secondTarget: false,
         friendlyInMelee: false,
         fromBehind: false,
-        fireMode: 'Single',
+        fireMode: FireMode.single,
         shotsPerMeter: 0,
         defenderTN: turn2DefMod,
         skillModifiers: 0,
@@ -543,7 +544,7 @@ void main() {
           secondTarget: false,
           friendlyInMelee: false,
           fromBehind: false,
-          fireMode: 'Single',
+          fireMode: FireMode.single,
           shotsPerMeter: 0,
           defenderTN: 0,
           skillModifiers: 0,

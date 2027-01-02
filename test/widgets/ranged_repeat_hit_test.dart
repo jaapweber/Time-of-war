@@ -96,9 +96,8 @@ void main() {
 
     await tap(
       tester,
-      find.byKey(const ValueKey('weapon_Alpha_Select Weapon')),
+      find.byKey(const Key('weapon_option_Alpha_TEST SMG')),
     );
-    await tap(tester, find.text('TEST SMG').last);
     return container;
   }
 
@@ -116,13 +115,15 @@ void main() {
     tester,
   ) async {
     final container = await pumpRanged(tester);
-    await tap(tester, find.text('Select Mode'));
-    await tap(tester, find.text('Controlled').last);
+    await tap(tester, find.text('Controlled'));
     await hitLeftArm(tester);
 
-    expect(find.byKey(const ValueKey('weapon_Alpha_TEST SMG')), findsOneWidget);
+    expect(find.text('TEST SMG'), findsOneWidget);
     expect(find.text('Modified Outgoing Damage: 4B/3B'), findsOneWidget);
-    expect(find.text('Controlled'), findsOneWidget);
+    final chip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'Controlled'),
+    );
+    expect(chip.selected, isTrue);
     expect(find.text('Apply hit'), findsNothing);
 
     Person bravo() => container.read(personsNotifierProvider)[1];
@@ -148,10 +149,7 @@ void main() {
     await hitLeftArm(tester);
     await tap(tester, find.text('Return Fire'));
 
-    expect(
-      find.byKey(const ValueKey('weapon_Bravo_Select Weapon')),
-      findsOneWidget,
-    );
+    expect(find.text('Choose a weapon'), findsOneWidget);
     expect(find.text('Modified Outgoing Damage: 0B/0 '), findsOneWidget);
   });
 

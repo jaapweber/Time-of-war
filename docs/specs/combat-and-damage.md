@@ -18,7 +18,7 @@ Elke aanval op een doelwit op `≥ 1 meter` afstand (niet in melee) is een range
 * Light Cover (5–25%): `-1` | Moderate (26–50%): `-2` | Heavy (51–75%): `-3` | Full (76–100%): `-4`
 * **Other Characters in LoF:** `-1` (maximaal één keer, ongeacht aantal karakters).
 * **Blind Fire (`p. 173`, `p. 178`):** `-4` (vervangt Full Cover, telt *niet* dubbel op). Geen Aimed Shot en geen Careful Aim toegestaan.
-* **Indirect Fire (`p. 174`, `p. 178`):** `-4` zonder spotter, `-2` met spotter (`+2` bonus). Gemiste schoten scatteren `MoF` meters in een willekeurige richting (`1D6`).
+* **Indirect Fire (`p. 174`, `p. 178`):** `-4` zonder spotter, `-2` met spotter (`+2` bonus). Telt als Blind Fire: cover komt er niet bovenop. Gemiste schoten scatteren `MoF` meters in een willekeurige richting (`1D6`).
 
 ### Attacker & Target Conditions (`p. 178`, `p. 184`)
 * **Friendly Character in Melee with Target:** `-2` bij ranged (in melee `+2`).

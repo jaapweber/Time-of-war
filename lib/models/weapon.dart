@@ -39,6 +39,9 @@ class Weapon {
       this.burst,
       this.recoil});
 
+  /// A separate copy, so ammo and edits never touch the weapon catalogue.
+  Weapon copy() => Weapon.fromJson(toJson());
+
   Map toJson() => {
         'weaponName': weaponName,
         'armorPiercing': armorPiercing,

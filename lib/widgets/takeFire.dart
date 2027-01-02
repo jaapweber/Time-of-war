@@ -10,6 +10,7 @@ import '../provider/persons_provider.dart';
 import '../services/combat_calculator.dart';
 import '../widgets/armorsList.dart';
 import '../widgets/hit_location_resolution.dart';
+import '../utils/TakePersonalDamage.dart';
 
 class TakeFire extends ConsumerStatefulWidget {
   final int personIndex;
@@ -97,6 +98,15 @@ class _TakeFireState extends ConsumerState<TakeFire> {
               style: TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
+        if (protection.any((layer) => layer.type == 'Battle Armor'))
+          if (battleArmorSpecialNote(widget.totalDamage) case final note?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                note,
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
+            ),
         armorsList(
           armor: activeProtection,
           title: 'Armor on Hitlocation',
@@ -120,7 +130,10 @@ class _TakeFireState extends ConsumerState<TakeFire> {
               totalDamage: result.finalDamage,
               location: widget.dropDownValue,
             );
-            if (widget.totalDamage.isContinuous) {
+            final stoppedBySuit =
+                result.finalDamage.damage <= 0 &&
+                widget.totalDamage.damageType == 'S';
+            if (widget.totalDamage.isContinuous && !stoppedBySuit) {
               ref
                   .read(personsNotifierProvider.notifier)
                   .addContinuousEffect(

@@ -70,6 +70,8 @@ Wanneer een karakter wordt aangemaakt of aangepast (`CharSheetEdit` / `PersonsNo
   * Evading MP: gelijk aan Running MP.
 * **Thrown Weapon Ranges (`lib/data/weapons.dart`):**
   * Standaard: `(STR + DEX) × 1 / 2 / 3 / 4` (Short / Medium / Long / Extreme).
+  * Granaten: `STR × 1 / 2 / 3 / 4`. C8 satchel charge, geworpen: `STR × 0.5 / 1 / 1.5 / 2`. *Afspraak app:* halve meters naar beneden afgerond; het boek geeft hiervoor geen regel.
+  * De app berekent deze ranges bij gebruik (`WeaponRules.rangesFor`).
   * Uitzonderingen via weapon notes (bijv. *Dart*: half range; *Spear*: double range; *Shuriken*: Extreme = `6×` Short).
 
 ---
