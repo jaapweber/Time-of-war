@@ -375,6 +375,7 @@ List<Armor> listofarmor = flatten([
   flak,
   ablative,
   ablativeFlak,
+  concealed,
   plate,
   neoChain,
   myomer,
@@ -393,6 +394,7 @@ List<Armor> flak = // 1/5/1/3
     [
   Armor(
       name: 'Flak Jacket',
+      mass: 3.5,
       material: 'flak',
       melee: 1,
       ballistic: 5,
@@ -405,6 +407,7 @@ List<Armor> flak = // 1/5/1/3
       feet: false),
   Armor(
       name: 'Flak Pants',
+      mass: 5.5,
       material: 'flak',
       melee: 1,
       ballistic: 5,
@@ -417,6 +420,7 @@ List<Armor> flak = // 1/5/1/3
       feet: false),
   Armor(
       name: 'Flak Shorts',
+      mass: 3.5,
       material: 'flak',
       melee: 1,
       ballistic: 5,
@@ -430,6 +434,7 @@ List<Armor> flak = // 1/5/1/3
       feet: false),
   Armor(
       name: 'Flak Suit',
+      mass: 8.6,
       material: 'flak',
       melee: 1,
       ballistic: 5,
@@ -442,6 +447,7 @@ List<Armor> flak = // 1/5/1/3
       feet: false),
   Armor(
       name: 'Flak Vest',
+      mass: 2.8,
       material: 'flak',
       melee: 1,
       ballistic: 5,
@@ -458,6 +464,7 @@ List<Armor> ablative = // 3/1/6/1
     [
   Armor(
       name: 'Ablative Jacket',
+      mass: 2.6,
       material: 'ablative',
       melee: 3,
       ballistic: 1,
@@ -470,6 +477,7 @@ List<Armor> ablative = // 3/1/6/1
       feet: false),
   Armor(
       name: 'Ablative Pants',
+      mass: 4,
       material: 'ablative',
       melee: 3,
       ballistic: 1,
@@ -482,6 +490,7 @@ List<Armor> ablative = // 3/1/6/1
       feet: false),
   Armor(
       name: 'Ablative Shorts',
+      mass: 2.5,
       material: 'ablative',
       melee: 3,
       ballistic: 1,
@@ -495,6 +504,7 @@ List<Armor> ablative = // 3/1/6/1
       feet: false),
   Armor(
       name: 'Ablative Suit',
+      mass: 6.3,
       material: 'ablative',
       melee: 3,
       ballistic: 1,
@@ -507,6 +517,7 @@ List<Armor> ablative = // 3/1/6/1
       feet: false),
   Armor(
       name: 'Ablative Vest',
+      mass: 2.1,
       material: 'ablative',
       melee: 3,
       ballistic: 1,
@@ -773,6 +784,7 @@ List<Armor> ablativeFlak = // 2/4/5/2
     [
   Armor(
       name: 'Ablative Flak Jacket',
+      mass: 4.1,
       material: 'ablativeFlak',
       melee: 2,
       ballistic: 4,
@@ -785,6 +797,7 @@ List<Armor> ablativeFlak = // 2/4/5/2
       feet: false),
   Armor(
       name: 'Ablative Flak Pants',
+      mass: 6.3,
       material: 'ablativeFlak',
       melee: 2,
       ballistic: 4,
@@ -797,6 +810,7 @@ List<Armor> ablativeFlak = // 2/4/5/2
       feet: false),
   Armor(
       name: 'Ablative Flak Shorts',
+      mass: 4.2,
       material: 'ablativeFlak',
       melee: 2,
       ballistic: 4,
@@ -810,6 +824,7 @@ List<Armor> ablativeFlak = // 2/4/5/2
       feet: false),
   Armor(
       name: 'Ablative Flak Suit',
+      mass: 9.8,
       material: 'ablativeFlak',
       melee: 2,
       ballistic: 4,
@@ -822,6 +837,7 @@ List<Armor> ablativeFlak = // 2/4/5/2
       feet: false),
   Armor(
       name: 'Ablative Flak Vest',
+      mass: 3.2,
       material: 'ablativeFlak',
       melee: 2,
       ballistic: 4,
@@ -834,10 +850,34 @@ List<Armor> ablativeFlak = // 2/4/5/2
       feet: false),
 ];
 
+/// Thinner versions to wear under clothes: a lower BAR, and 0.75 or 0.8 of the
+/// mass (p. 289).
+final List<Armor> concealed = [
+  for (final (name, source, bar, mass) in [
+    ('Concealed Flak', flak, (1, 4, 1, 2), 0.75),
+    ('Concealed Ablative', ablative, (2, 1, 4, 1), 0.75),
+    ('Concealed Ablative Flak', ablativeFlak, (2, 3, 3, 2), 0.8),
+  ])
+    for (final armor in source)
+      if (!armor.name!.contains('Shorts'))
+        armor.copy()
+          ..name = '$name ${armor.name!.split(' ').last}'
+          ..melee = bar.$1
+          ..ballistic = bar.$2
+          ..energy = bar.$3
+          ..explosive = bar.$4
+          ..mass = armor.mass! * mass
+          ..notes =
+              '-4 TO PERCEPTION AND -2 TO SENSOR OPERATIONS ROLLS TO SPOT '
+              'UNDER CLOTHING',
+];
+
 List<Armor> plate = // 4/6/5/4
     [
   Armor(
       name: 'Plate Suit',
+      mass: 22,
+      notes: 'ENCUMBERING',
       material: 'plate',
       melee: 4,
       ballistic: 6,
@@ -850,6 +890,7 @@ List<Armor> plate = // 4/6/5/4
       feet: false),
   Armor(
       name: 'Plate Vest',
+      mass: 8.8,
       material: 'plate',
       melee: 4,
       ballistic: 6,
@@ -866,6 +907,7 @@ List<Armor> neoChain = // 3/3/2/2
     [
   Armor(
       name: 'Neochain Jacket unhooded',
+      mass: 1.9,
       material: 'neoChain',
       melee: 3,
       ballistic: 3,
@@ -878,6 +920,7 @@ List<Armor> neoChain = // 3/3/2/2
       feet: false),
   Armor(
       name: 'Neochain Jacket hooded',
+      mass: 2.1,
       material: 'neoChain',
       melee: 3,
       ballistic: 3,
@@ -890,6 +933,7 @@ List<Armor> neoChain = // 3/3/2/2
       feet: false),
   Armor(
       name: 'Neochain Pants',
+      mass: 2.8,
       material: 'neoChain',
       melee: 3,
       ballistic: 3,
@@ -902,6 +946,7 @@ List<Armor> neoChain = // 3/3/2/2
       feet: false),
   Armor(
       name: 'Neochain Shorts',
+      mass: 1.8,
       material: 'neoChain',
       melee: 3,
       ballistic: 3,
@@ -915,6 +960,7 @@ List<Armor> neoChain = // 3/3/2/2
       feet: false),
   Armor(
       name: 'Neochain Suit',
+      mass: 4.7,
       material: 'neoChain',
       melee: 3,
       ballistic: 3,
@@ -927,6 +973,7 @@ List<Armor> neoChain = // 3/3/2/2
       feet: false),
   Armor(
       name: 'Neochain Vest',
+      mass: 1.7,
       material: 'neoChain',
       melee: 3,
       ballistic: 3,
@@ -943,6 +990,8 @@ List<Armor> myomer = //3/5/4/5
     [
   Armor(
       name: 'Myomer Suit',
+      mass: 18,
+      notes: 'ENCUMBERING',
       material: 'myomer',
       melee: 3,
       ballistic: 5,
@@ -955,6 +1004,7 @@ List<Armor> myomer = //3/5/4/5
       feet: false),
   Armor(
       name: 'Myomer Vest',
+      mass: 7.5,
       material: 'myomer',
       melee: 3,
       ballistic: 5,
@@ -1592,17 +1642,6 @@ head: true,
 notes: 'INCLUDES MILITARY COMM., IR SCANNER, NIGHT VISION, AND RANGEFINDER; REQUIRES HC MICRO POWER PACK (2 PPH); -1 TO PERCEPTION ROLLS; AV 7 VS. FLASH'),
 
 Armor(
-    melee: 3,
-    ballistic: 5,
-    energy: 4,
-    explosive: 3,
-    name: 'Fed Suns Elite JACKET',
-mass: 5, // KG
- chest: true,
-      arms: true,
-      notes: '1/2/2/1 FOR ARMS',),
-
-Armor(
     melee: 4,
     ballistic: 6,
     energy: 5,
@@ -1610,7 +1649,7 @@ Armor(
     name: 'Fed Suns Elite Vest',
 mass: 7.5, // KG
  chest: true,
-      notes: '1/2/2/1 FOR ARMS',),
+      notes: '—',),
 
 Armor(
     melee: 2,
@@ -1779,7 +1818,7 @@ Armor(
 mass: 3, // KG
  chest: true,
       arms: true,
-      notes: '1/2/2/1 FOR ARMS',),
+      notes: '—',),
 
 Armor(
     melee: 2,
@@ -1969,10 +2008,10 @@ mass: 3, // KG
       notes: 'REQUIRED TO SEAL COMBAT FLIGHT SUIT',),
 
 Armor(
-    melee: 2,
-    ballistic: 2,
-    energy: 3,
-    explosive: 1,
+    melee: 1,
+    ballistic: 5,
+    energy: 1,
+    explosive: 3,
     name: 'COMBAT SPACE SUIT',
 mass: 14, // KG
  chest: true,
@@ -2156,6 +2195,21 @@ mass: 5, // KG
       notes: 'E/I/C: 0/6/4; REQUIRES HC POWER PACK (1 PT PER 10 MIN WHEN ACTIVE)',),
 
 
+
+Armor(
+    melee: 0,
+    ballistic: 2,
+    energy: 1,
+    explosive: 2,
+    name: 'SNEAK SUIT, ECM',
+    mass: 4,
+    chest: true,
+    arms: true,
+    legs: true,
+    head: true,
+    feet: true,
+    hands: true,
+    notes: 'E/I/C: 6/0/0; REQUIRES HC POWER PACK (1 PT PER 15 MIN WHEN ACTIVE)'),
 
 Armor(
     melee: 0,

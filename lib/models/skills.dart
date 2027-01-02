@@ -35,7 +35,10 @@ class Skill {
 
   factory Skill.fromJson(dynamic json) {
     return Skill(
-      skillName: json['skillName'],
+      // Called Laser before errata v4.0 (p. 141).
+      skillName: json['skillName'] == "Gunnery / 'Mech (Laser)"
+          ? "Gunnery / 'Mech (Energy)"
+          : json['skillName'],
       tier: json['tier'],
       skillLevel: json['skillLevel'],
       link1: json['link1'],

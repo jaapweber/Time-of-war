@@ -366,7 +366,7 @@ List<Weapon> modernMelee = [
       damageType: 'E',
       damage: 5,
       damageEffect: 'D',
-      rangeShort: 1,
+      rangeShort: 2,
       weaponSkill: 'Melee Weapons',
       mass: 0.100,
       notes: 'DO NOT ADD STR DAMAGE'),
@@ -482,7 +482,7 @@ List<Weapon> modernMelee = [
     damage: 3,
     rangeShort: 1,
     weaponSkill: 'Melee Weapons',
-    mass: 0.250,
+    mass: 4.0,
   ),
 ];
 
@@ -1153,9 +1153,7 @@ List<Weapon> rifles = [
       weaponSpecialisation: 'Rifles',
       mass: 6.000,
       burst: 10,
-      recoil: -1,
-      notes:
-          '2 COMPLEX ACTIONS AND SKILL CHECK TO RECONFIGURE, LASER SIGHT AND GRENADE LAUNCHER'),
+      notes: '2 COMPLEX ACTIONS AND SKILL CHECK TO RECONFIGURE, LASER SIGHT, 5-SHOT COMPACT GRENADE LAUNCHER'),
   Weapon(
       weaponName: 'FEDERATED-BARRETT M42B (Close-in)',
       armorPiercing: 3,
@@ -1170,10 +1168,8 @@ List<Weapon> rifles = [
       weaponSkill: 'Small Arms',
       weaponSpecialisation: 'Rifles',
       mass: 5.000,
-      burst: 5,
-      recoil: -1,
-      notes:
-          '2 COMPLEX ACTIONS AND SKILL CHECK TO RECONFIGURE, SOUND/FLASH SUPPRESSOR, LASER SIGHT AND GRENADE LAUNCHER'),
+      burst: 10,
+      notes: '2 COMPLEX ACTIONS AND SKILL CHECK TO RECONFIGURE, LASER SIGHT, 5-SHOT COMPACT GRENADE LAUNCHER'),
   Weapon(
       weaponName: 'SNIPER RIFLE',
       armorPiercing: 5,
@@ -1348,7 +1344,7 @@ List<Weapon> riflesLaser = [
       weaponSkill: 'Small Arms',
       weaponSpecialisation: 'Rifles',
       mass: 9.000,
-      notes: '5 PPS, INCLUDES LASER SIGHT AND COMPACT GRENADE LAUNCHER'),
+      notes: '5 PPS, INCLUDES LASER SIGHT AND 5-SHOT COMPACT GRENADE LAUNCHER'),
   Weapon(
       weaponName: 'MAUSER 960 ASSAULT SYSTEM',
       armorPiercing: 3,
@@ -1364,8 +1360,7 @@ List<Weapon> riflesLaser = [
       mass: 10.500,
       recoil: 0,
       burst: 10,
-      notes:
-          '2 PPS, INCLUDES A DETACHABLE VIBROBLADE†† AND A COMPACT GRENADE LAUNCHER'),
+      notes: '2 PPS, INCLUDES DETACHABLE VIBROBLADE AND 6-SHOT COMPACT GRENADE LAUNCHER'),
   Weapon(
       weaponName: 'MAUSER 1200 LSS',
       armorPiercing: 4,
@@ -1381,8 +1376,7 @@ List<Weapon> riflesLaser = [
       mass: 11.000,
       burst: 5,
       recoil: 0,
-      notes:
-          '5 PPS, INCLUDES A DETACHABLE VIBROBLADE†† AND A COMPACT GRENADE LAUNCHER'),
+      notes: '5 PPS, INCLUDES DETACHABLE VIBROBLADE AND 6-SHOT COMPACT GRENADE LAUNCHER'),
   Weapon(
       weaponName: 'MAUSER IIC IAS',
       armorPiercing: 4,
@@ -1395,8 +1389,7 @@ List<Weapon> riflesLaser = [
       weaponSkill: 'Small Arms',
       weaponSpecialisation: 'Rifles',
       mass: 12.000,
-      notes:
-          '5 PPS, ENCUMBERING; INCLUDES DETACHABLE VIBROBLADE†† AND A GRENADE LAUNCHER'),
+      notes: '5 PPS, ENCUMBERING; INCLUDES DETACHABLE VIBROBLADE AND 5-SHOT GRENADE LAUNCHER'),
   Weapon(
       weaponName: 'ER LASER RIFLE',
       armorPiercing: 4,
@@ -1419,7 +1412,7 @@ List<Weapon> riflesLaser = [
       rangeShort: 60,
       rangeMedium: 180,
       rangeLong: 400,
-      rangeExtreme: 1000,
+      rangeExtreme: 800,
       weaponSkill: 'Small Arms',
       weaponSpecialisation: 'Rifles',
       mass: 6.000,
@@ -1462,8 +1455,8 @@ List<Weapon> pistolsNeedler = [
     weaponName: 'NEEDLER PISTOL',
     armorPiercing: 2,
     damageType: 'B',
-    damage: 4,
-    damageEffect: 'BS',
+    damage: 5,
+    damageEffect: 'S',
     shots: 10,
     rangeShort: 2,
     rangeMedium: 6,
@@ -1472,15 +1465,13 @@ List<Weapon> pistolsNeedler = [
     weaponSkill: 'Small Arms',
     weaponSpecialisation: 'Pistols',
     mass: 0.300,
-    burst: 5,
-    recoil: -1,
-    notes: '-2AP vs barriers and tactical armor',
+    notes: 'NEEDLER: -2 AP VS. BARRIERS',
   ),
   Weapon(
     weaponName: 'NEEDLER PISTOL (HOLD-OUT)',
     armorPiercing: 2,
     damageType: 'B',
-    damage: 4,
+    damage: 5,
     damageEffect: 'S',
     shots: 5,
     rangeShort: 2,
@@ -1490,7 +1481,7 @@ List<Weapon> pistolsNeedler = [
     weaponSkill: 'Small Arms',
     weaponSpecialisation: 'Pistols',
     mass: 0.050,
-    notes: '-2AP vs barriers and tactical armor, CANNOT BE RELOADED',
+    notes: 'NEEDLER: -2 AP VS. BARRIERS; CANNOT BE RELOADED',
   ),
   Weapon(
     weaponName: 'NEEDLER PISTOL (SEA EAGLE)',
@@ -1508,7 +1499,7 @@ List<Weapon> pistolsNeedler = [
     mass: 0.350,
     burst: 5,
     recoil: -1,
-    notes: '-2AP vs barriers and tactical armor',
+    notes: 'NEEDLER: -2 AP VS. BARRIERS',
   ),
   Weapon(
     weaponName: 'M&G FLECHETTE PISTOL',
@@ -1526,7 +1517,7 @@ List<Weapon> pistolsNeedler = [
     mass: 0.650,
     burst: 5,
     recoil: -1,
-    notes: '-2AP vs barriers and tactical armor',
+    notes: 'NEEDLER: -2 AP VS. BARRIERS',
   ),
 ];
 
@@ -1552,7 +1543,7 @@ List<Weapon> riflesNeedler = [
     weaponName: 'COMBAT SHOTGUN',
     armorPiercing: 3,
     damageType: 'B',
-    damage: 4,
+    damage: 5,
     damageEffect: 'S',
     shots: 8,
     rangeShort: 5,
@@ -1635,6 +1626,56 @@ List<Weapon> riflesNeedler = [
     notes: 'JOF',
   ),
   Weapon(
+    weaponName: 'PUMP SHOTGUN',
+    armorPiercing: 1,
+    damageType: 'B',
+    damage: 6,
+    damageEffect: 'S',
+    shots: 6,
+    rangeShort: 4,
+    rangeMedium: 10,
+    rangeLong: 20,
+    rangeExtreme: 45,
+    weaponSkill: 'Small Arms',
+    weaponSpecialisation: 'Rifles',
+    mass: 4.0,
+    recoil: -1,
+  ),
+  Weapon(
+    weaponName: 'PUMP SHOTGUN (SAWED-OFF)',
+    armorPiercing: 1,
+    damageType: 'B',
+    damage: 6,
+    damageEffect: 'S',
+    shots: 6,
+    rangeShort: 2,
+    rangeMedium: 5,
+    rangeLong: 10,
+    rangeExtreme: 22,
+    weaponSkill: 'Small Arms',
+    weaponSpecialisation: 'Rifles',
+    mass: 3.0,
+    recoil: -1,
+  ),
+  Weapon(
+    weaponName: 'M&G FLECHETTE RIFLE',
+    armorPiercing: 1,
+    damageType: 'B',
+    damage: 4,
+    damageEffect: 'BS',
+    shots: 30,
+    rangeShort: 5,
+    rangeMedium: 14,
+    rangeLong: 30,
+    rangeExtreme: 40,
+    weaponSkill: 'Small Arms',
+    weaponSpecialisation: 'Rifles',
+    mass: 1.0,
+    burst: 5,
+    recoil: -1,
+    notes: 'NEEDLER: -2 AP VS. BARRIERS',
+  ),
+  Weapon(
     weaponName: 'NEEDLER RIFLE',
     armorPiercing: 2,
     damageType: 'B',
@@ -1648,7 +1689,7 @@ List<Weapon> riflesNeedler = [
     weaponSkill: 'Small Arms',
     weaponSpecialisation: 'Rifles',
     mass: 1.000,
-    notes: '-2AP vs barriers and tactical armor',
+    notes: 'NEEDLER: -2 AP VS. BARRIERS',
   ),
   Weapon(
     weaponName: 'SHREDDER HEAVY NEEDLER RIFLE',
@@ -1664,7 +1705,7 @@ List<Weapon> riflesNeedler = [
     weaponSkill: 'Small Arms',
     weaponSpecialisation: 'Rifles',
     mass: 1.000,
-    notes: '-2AP vs barriers and tactical armor',
+    notes: 'NEEDLER: -2 AP VS. BARRIERS',
   ),
 ];
 
@@ -1730,7 +1771,7 @@ List<Weapon> gauss = [
   ),
   Weapon(
     weaponName: 'GAUSS SUBMACHINE GUN',
-    armorPiercing: 4,
+    armorPiercing: 5,
     damageType: 'B',
     damage: 4,
     damageEffect: 'B',
@@ -2164,7 +2205,7 @@ List<Weapon> support = [
     rangeMedium: 55,
     rangeLong: 130,
     rangeExtreme: 200,
-    shots: 20,
+    shots: 10,
 //465/*
 //—
     mass: 5.0,
@@ -2202,7 +2243,7 @@ List<Weapon> support = [
     rangeMedium: 45,
     rangeLong: 110,
     rangeExtreme: 180,
-    shots: 10,
+    shots: 20,
 //975/*
 //—
     mass: 12,
@@ -2357,7 +2398,7 @@ List<Weapon> support = [
     rangeShort: 55,
     rangeLong: 270,
     rangeExtreme: 475,
-    shots: 2,
+    shots: 1,
 //1,500/*
 //—
     mass: 10,
@@ -2376,7 +2417,7 @@ List<Weapon> support = [
     rangeShort: 74,
     rangeLong: 353,
     rangeExtreme: 530,
-    shots: 1,
+    shots: 2,
 //3,000/*
 //—
     mass: 20,
@@ -2419,8 +2460,7 @@ List<Weapon> support = [
 //3,500/1,000,
 //—
     mass: 35,
-    notes:
-        'ENCUMBERING; CREW: 2; +2 TO ATTACK ROLL VS. AIRBORNE TARGETS; -5 VS. ALL OTHERS',
+    notes: 'CREW: 2; +2 TO ATTACK ROLL VS. AIRBORNE TARGETS; -5 VS. ALL OTHERS',
   ),
   Weapon(
     weaponSkill: 'Support Weapons',
@@ -2967,7 +3007,7 @@ List<Weapon> battleArmorWeapons = [
     armorPiercing: 6,
     damageType: 'B',
     damage: 5,
-    damageEffect: '',
+    damageEffect: 'B',
     rangeShort: 60,
     rangeMedium: 120,
     rangeLong: 180,

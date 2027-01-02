@@ -7,6 +7,7 @@ import '../screens/charSheetEdit.dart';
 import '../screens/ranged.dart';
 import '../screens/melee.dart';
 
+import '../widgets/battle_armor_summary.dart';
 import '../widgets/combatDataWidget.dart';
 import '../provider/persons_provider.dart';
 
@@ -137,9 +138,7 @@ class CharSheetState extends ConsumerState<CharSheet> {
             if (person.battleArmor != null &&
                 person.battleArmor?.name != null) ...[
               myCard(
-                Text(
-                  "${person.battleArmor!.name!} - BAR: ${person.battleArmor!.armor[0].melee}/${person.battleArmor!.armor[0].ballistic}/${person.battleArmor!.armor[0].energy}/${person.battleArmor!.armor[0].explosive} - Integrity: ${person.battleArmor!.armor[0].integrity}",
-                ),
+                BattleArmorSummary(person: person),
                 'Battle Armor',
               ),
             ],

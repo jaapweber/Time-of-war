@@ -73,7 +73,7 @@ var archetypeReinhardt = {
       "specialisation": null
     },
     {
-      "skillName": "Gunnery / 'Mech (Laser)",
+      "skillName": "Gunnery / 'Mech (Energy)",
       "tier": null,
       "skillLevel": 4,
       "link1": "RFL",

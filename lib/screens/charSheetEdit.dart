@@ -10,6 +10,7 @@ import '../models/person.dart';
 import '../provider/persons_provider.dart';
 import '../services/encumbrance_rules.dart';
 import '../utils/download_file.dart';
+import '../widgets/battle_armor_summary.dart';
 import '../widgets/addArmor.dart';
 import '../widgets/addBattleArmor.dart';
 import '../widgets/addSkill.dart';
@@ -260,12 +261,7 @@ class CharSheetEditState extends ConsumerState<CharSheetEdit> {
             SizedBox(
               width: MediaQuery.of(context).size.width * 0.60,
               child: myCard(
-                Text(
-                  (person.battleArmor != null &&
-                          person.battleArmor?.name != null)
-                      ? '${person.battleArmor!.name!} - BAR: ${person.battleArmor!.armor[0].melee}/${person.battleArmor!.armor[0].ballistic}/${person.battleArmor!.armor[0].energy}/${person.battleArmor!.armor[0].explosive} - Integrity: ${person.battleArmor!.armor[0].integrity}'
-                      : 'Select Battle Armor',
-                ),
+                BattleArmorSummary(person: person),
                 'Battle Armor',
               ),
             ),

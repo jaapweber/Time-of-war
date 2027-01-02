@@ -107,7 +107,7 @@ void main() {
     ], const VehiclesScreen());
     await tapOn(tester, find.text('Add vehicle'));
     await tapOn(tester, find.text('Crimson Streak Hover Racer'));
-    expect(find.text('Front 3/3'), findsOneWidget);
+    expect(find.text('Front 2/2'), findsOneWidget);
     expect(find.textContaining('Rotor'), findsNothing);
 
     await tapOn(tester, find.text('Rear 1/1'));

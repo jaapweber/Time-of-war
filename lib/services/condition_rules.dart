@@ -71,12 +71,13 @@ class ConditionRules {
     );
   }
 
-  /// Fatigue from exertion and Continuous damage (pp. 184, 189).
+  /// Fatigue from exertion and Continuous damage (pp. 184, 189); half points
+  /// are dropped (errata v4.0 for p. 189).
   static int continuousFatigue(Person person, int points) {
     var result = points.toDouble();
     if (hasTrait(person, 'Glass Jaw')) result *= 2;
     if (hasTrait(person, 'Handicap')) result *= 2;
-    if (hasTrait(person, 'Toughness')) result = (result * 0.5).ceilToDouble();
+    if (hasTrait(person, 'Toughness')) result = (result * 0.5).floorToDouble();
     if (hasTrait(person, 'Fit')) result = (result * 0.5).floorToDouble();
     return result.toInt();
   }

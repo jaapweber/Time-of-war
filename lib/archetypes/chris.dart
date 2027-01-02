@@ -84,7 +84,7 @@ var archetypeChris = {
       "specialisation": null
     },
     {
-      "skillName": "Gunnery / 'Mech (Laser)",
+      "skillName": "Gunnery / 'Mech (Energy)",
       "tier": null,
       "skillLevel": 3,
       "link1": "RFL",

@@ -115,3 +115,10 @@
   * Los lagen altijd op **van buiten naar binnen** (eerst Barrier, dan buitenste Personal Armor, dan binnenste laag).
   * Elke laag met `BAR > current AP` verlaagt zowel `AP` als `BD` met `(BAR - AP)` voordat de schade doorgaat naar de volgende laag.
   * Als `BD` op `0` uitkomt, is de aanval gestopt.
+---
+
+## Vergelijking met Lostech
+
+*Lostech: The MechWarrior Equipment Guide* (FASA, 2000) hoort bij *MechWarrior, Third Edition*, de voorganger van dit spel. Bij verschil gaat *A Time of War* voor. Let op bij overnemen: Lostech rekent met TN-modifiers, dus daar is `+1` slechter. De battle armor-regels (DEX/RFL-aftrek, één Melee AP per pak, HarJel) gelden hier niet.
+
+Personal armor mag niet samen met een exoskeleton of power armor gedragen worden (errata v4.0 bij `p. 289`); de app waarschuwt.
